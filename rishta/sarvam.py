@@ -1,0 +1,269 @@
+"""One client for the Sarvam REST APIs used here: Saaras (speech to text),
+Mayura (translation), Bulbul (text to speech), Sarvam 105B (chat) and
+Sarvam Prism (decisions).
+
+Every call goes through the same path:
+  mock mode -> canned answer, no network, no cost
+  cache hit -> stored answer and its original latency, no cost
+  otherwise -> cap check, timed request, cost written to the ledger, cached
+"""
+
+import base64
+import io
+import json
+import time
+import wave
+from dataclasses import dataclass
+from typing import Callable
+
+import httpx
+
+from rishta import cost
+from rishta.cache import Cache, make_key
+from rishta.config import Settings
+
+BASE_URL = "https://api.sarvam.ai"
+
+
+class SarvamError(RuntimeError):
+    def __init__(self, product: str, status: int, body: str):
+        super().__init__(f"{product}: HTTP {status}: {body[:300]}")
+        self.status = status
+
+
+@dataclass
+class Result:
+    data: dict
+    latency_ms: float
+    inr: float
+    cached: bool = False
+    mock: bool = False
+
+
+def wav_duration(audio: bytes) -> float | None:
+    try:
+        with wave.open(io.BytesIO(audio)) as w:
+            return w.getnframes() / w.getframerate()
+    except (wave.Error, EOFError):
+        return None
+
+
+def silent_wav(seconds: float = 0.3, rate: int = 16000) -> bytes:
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(b"\x00\x00" * int(seconds * rate))
+    return buf.getvalue()
+
+
+class SarvamClient:
+    def __init__(self, settings: Settings | None = None, http: httpx.Client | None = None):
+        self.s = settings or Settings.from_env()
+        self.http = http or httpx.Client(base_url=BASE_URL, timeout=60)
+        self.cache = Cache(self.s.cache_dir, enabled=self.s.use_cache)
+        self.ledger = cost.Ledger(
+            self.s.log_dir / "cost.jsonl", self.s.daily_cap_inr, self.s.run_cap_inr
+        )
+
+    # ---- shared call path -------------------------------------------------
+
+    def _headers(self) -> dict:
+        return {"api-subscription-key": self.s.api_key}
+
+    def _call(
+        self,
+        product: str,
+        params: dict,
+        payload: bytes | None,
+        estimate: float,
+        send: Callable[[], httpx.Response],
+        actual_cost: Callable[[dict], float],
+        mock_data: dict,
+    ) -> Result:
+        if self.s.mock:
+            return Result(mock_data, latency_ms=0.0, inr=0.0, mock=True)
+
+        key = make_key(product, params, payload)
+        hit = self.cache.get(key)
+        if hit is not None:
+            return Result(hit["data"], hit["latency_ms"], inr=0.0, cached=True)
+
+        if not self.s.api_key:
+            raise RuntimeError("SARVAM_API_KEY is not set. Put it in .env or set MOCK=1.")
+        self.ledger.check(estimate, product)
+
+        t0 = time.perf_counter()
+        resp = send()
+        latency_ms = (time.perf_counter() - t0) * 1000
+        if resp.status_code >= 400:
+            raise SarvamError(product, resp.status_code, resp.text)
+
+        data = resp.json()
+        inr = actual_cost(data)
+        self.ledger.record(product, inr, {"latency_ms": round(latency_ms, 1), "key": key[:12]})
+        self.cache.put(key, {"data": data, "latency_ms": latency_ms, "inr": inr})
+        return Result(data, latency_ms, inr)
+
+    # ---- Saaras: speech to text ------------------------------------------
+
+    def stt(
+        self,
+        audio: bytes,
+        filename: str = "clip.wav",
+        mode: str = "transcribe",
+        language_code: str = "hi-IN",
+        keyterms: list[str] | None = None,
+        model: str = "saaras:v4",
+    ) -> Result:
+        """mode: transcribe | translate (Indic speech -> English) | verbatim | translit | codemix."""
+        form = {"model": model, "mode": mode, "language_code": language_code}
+        if keyterms:
+            form["keyterms"] = json.dumps(keyterms[:50], ensure_ascii=False)
+        seconds = wav_duration(audio)  # None for non-WAV: cost is then the 30 s upper bound
+        mock_text = "Did you eat, dear?" if mode == "translate" else "बेटा, खाना खाया?"
+        return self._call(
+            "stt",
+            form,
+            audio,
+            estimate=cost.stt_cost(seconds),
+            send=lambda: self.http.post(
+                "/speech-to-text",
+                headers=self._headers(),
+                data=form,
+                files={"file": (filename, audio)},
+            ),
+            actual_cost=lambda _d: cost.stt_cost(seconds),
+            mock_data={"request_id": "mock", "transcript": mock_text, "language_code": language_code},
+        )
+
+    # ---- Mayura: translation ---------------------------------------------
+
+    def translate(
+        self,
+        text: str,
+        source: str,
+        target: str,
+        mode: str = "modern-colloquial",
+        speaker_gender: str | None = None,
+        model: str = "mayura:v1",
+    ) -> Result:
+        body = {
+            "input": text,
+            "source_language_code": source,
+            "target_language_code": target,
+            "mode": mode,
+            "model": model,
+        }
+        if speaker_gender:
+            body["speaker_gender"] = speaker_gender
+        mock_text = "नानी, आपने खाना खा लिया?" if target.startswith("hi") else "Did you eat, dear?"
+        return self._call(
+            "translate",
+            body,
+            None,
+            estimate=cost.translate_cost(text),
+            send=lambda: self.http.post("/translate", headers=self._headers(), json=body),
+            actual_cost=lambda _d: cost.translate_cost(text),
+            mock_data={"request_id": "mock", "translated_text": mock_text},
+        )
+
+    # ---- Bulbul: text to speech ------------------------------------------
+
+    def tts(
+        self,
+        text: str,
+        language_code: str,
+        model: str = "bulbul:v4-flash",
+        speaker: str | None = None,
+        pace: float = 1.0,
+        loudness: float | None = None,
+        sample_rate: int = 22050,
+    ) -> Result:
+        body = {
+            "text": text,
+            "language_code": language_code,
+            "model": model,
+            "pace": pace,
+            "speech_sample_rate": sample_rate,
+        }
+        if speaker:
+            body["speaker"] = speaker
+        if loudness is not None:
+            body["loudness"] = loudness
+        return self._call(
+            "tts",
+            body,
+            None,
+            estimate=cost.tts_cost(text, model),
+            send=lambda: self.http.post("/text-to-speech", headers=self._headers(), json=body),
+            actual_cost=lambda _d: cost.tts_cost(text, model),
+            mock_data={
+                "request_id": "mock",
+                "audios": [base64.b64encode(silent_wav()).decode()],
+            },
+        )
+
+    # ---- Sarvam 105B: chat -----------------------------------------------
+
+    def chat(
+        self,
+        messages: list[dict],
+        model: str = "sarvam-105b",
+        max_tokens: int = 400,
+        temperature: float = 0.2,
+        reasoning_effort: str | None = "low",
+    ) -> Result:
+        body = {
+            "model": model,
+            "messages": messages,
+            "max_tokens": max_tokens,
+            "temperature": temperature,
+        }
+        if reasoning_effort:
+            body["reasoning_effort"] = reasoning_effort
+        prompt_chars = "".join(str(m.get("content", "")) for m in messages)
+        estimate = cost.token_cost(model, cost.estimate_tokens(prompt_chars), max_tokens)
+
+        def actual(d: dict) -> float:
+            u = d.get("usage") or {}
+            return cost.token_cost(model, u.get("prompt_tokens", 0), u.get("completion_tokens", 0))
+
+        return self._call(
+            "chat",
+            body,
+            None,
+            estimate=estimate,
+            send=lambda: self.http.post("/v2/chat/completions", headers=self._headers(), json=body),
+            actual_cost=actual,
+            mock_data={
+                "choices": [{"message": {"role": "assistant", "content": "नानी, आपने खाना खा लिया?"}}],
+                "usage": {"prompt_tokens": 0, "completion_tokens": 0},
+            },
+        )
+
+    # ---- Sarvam Prism: decisions -----------------------------------------
+
+    def decide(self, state, questions: dict, model: str = "sarvam-prism") -> Result:
+        """questions: {id: {"type": "noul"|"choice"|"score", "instructions": ..., "criteria": ...}}.
+        A "noul" answer is {"type": "noul", "noul": <probability of yes>}."""
+        body = {"model": model, "state": state, "questions": questions}
+        text = json.dumps(body, ensure_ascii=False)
+        headers = {**self._headers(), "Authorization": f"Bearer {self.s.api_key}"}
+        mock_answers = {
+            qid: {"type": "noul", "noul": 0.9} if q.get("type") == "noul"
+            else {"type": q.get("type"), "confidence": 0.5, "probabilities": {}}
+            for qid, q in questions.items()
+        }
+        return self._call(
+            "decide",
+            body,
+            None,
+            estimate=cost.token_cost(model, cost.estimate_tokens(text), 0),
+            send=lambda: self.http.post("/v2/systemone", headers=headers, json=body),
+            actual_cost=lambda d: cost.token_cost(
+                model, (d.get("usage") or {}).get("input_tokens", 0), 0
+            ),
+            mock_data={"model": model, "answers": mock_answers, "usage": {"input_tokens": 0}},
+        )

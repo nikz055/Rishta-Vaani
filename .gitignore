@@ -1,0 +1,20 @@
+# Secrets
+.env
+
+# Private planning notes never go in this repo
+CLAUDE.md
+docs/private/
+
+# Local data and generated output
+logs/
+.cache/
+out/
+recordings/
+data/private/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
