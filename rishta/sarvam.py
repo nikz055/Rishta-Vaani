@@ -40,6 +40,19 @@ class Result:
     mock: bool = False
 
 
+def chat_text(r: Result) -> str:
+    """The reply text of a chat Result, or a clear error if there is none."""
+    choice = r.data["choices"][0]
+    content = (choice.get("message") or {}).get("content")
+    if not content:
+        raise SarvamError(
+            "chat", 200,
+            f"empty reply (finish_reason={choice.get('finish_reason')}); "
+            "thinking may have used up max_tokens",
+        )
+    return content.strip()
+
+
 def wav_duration(audio: bytes) -> float | None:
     try:
         with wave.open(io.BytesIO(audio)) as w:
@@ -210,11 +223,14 @@ class SarvamClient:
     def chat(
         self,
         messages: list[dict],
-        model: str = "sarvam-105b",
+        model: str = "sarvam-105b-conversations",
         max_tokens: int = 400,
         temperature: float = 0.2,
-        reasoning_effort: str | None = "low",
+        reasoning_effort: str | None = None,
     ) -> Result:
+        """Default model never thinks, so short replies are fast and never empty.
+        With "sarvam-105b" thinking is on by default and can use up max_tokens,
+        leaving content empty (finish_reason "length"). Read replies with chat_text()."""
         body = {
             "model": model,
             "messages": messages,

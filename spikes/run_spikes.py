@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 from rishta.config import REPO_ROOT
-from rishta.sarvam import Result, SarvamClient
+from rishta.sarvam import Result, SarvamClient, chat_text
 
 OUT = REPO_ROOT / "out"
 STEPS = ["tts", "stt", "translate", "decide", "chat"]
@@ -102,7 +102,7 @@ def main() -> None:
                 {"role": "user", "content": HI_INFORMAL},
             ]
         )
-        show("105B rewrite", r, r.data["choices"][0]["message"]["content"].strip())
+        show("105B rewrite", r, chat_text(r))
 
     total = sum(r.inr for _, r, _ in rows)
     print(f"\n{len(rows)} calls, ₹{total:.4f} this run. Today so far: ₹{c.ledger.spent_today():.4f}")

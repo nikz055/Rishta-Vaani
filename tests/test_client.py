@@ -127,9 +127,27 @@ def test_stt_non_wav_is_billed_at_the_30s_upper_bound(tmp_path):
     assert r.inr == pytest.approx(30 * cost.STT_PER_MIN / 60)
 
 
+def test_empty_chat_reply_is_a_clear_error():
+    from rishta.sarvam import Result, chat_text
+
+    r = Result({"choices": [{"message": {"content": None}, "finish_reason": "length"}]}, 0, 0)
+    with pytest.raises(SarvamError, match="finish_reason=length"):
+        chat_text(r)
+    ok = Result({"choices": [{"message": {"content": "  नमस्ते \n"}}]}, 0, 0)
+    assert chat_text(ok) == "नमस्ते"
+
+
+def test_chat_defaults_to_the_no_thinking_model(tmp_path):
+    c, server = client(tmp_path)
+    c.chat([{"role": "user", "content": "hi"}])
+    body = json.loads(server.requests[0].content)
+    assert body["model"] == "sarvam-105b-conversations"
+    assert "reasoning_effort" not in body
+
+
 def test_chat_and_prism_bill_by_reported_tokens(tmp_path):
     c, server = client(tmp_path)
-    chat = c.chat([{"role": "user", "content": "hi"}])
+    chat = c.chat([{"role": "user", "content": "hi"}], model="sarvam-105b")
     assert chat.inr == pytest.approx(cost.token_cost("sarvam-105b", 1000, 1000))
     prism = c.decide("x", {"q": {"type": "noul", "instructions": "?"}})
     assert prism.inr == pytest.approx(cost.token_cost("sarvam-prism", 1000, 0))

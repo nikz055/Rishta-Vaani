@@ -111,8 +111,11 @@ class Ledger:
 
 
 def main() -> None:
+    import sys
+
     from rishta.config import Settings
 
+    sys.stdout.reconfigure(encoding="utf-8")
     s = Settings.from_env()
     ledger = Ledger(s.log_dir / "cost.jsonl", s.daily_cap_inr, s.run_cap_inr)
     totals = ledger.summary()
