@@ -42,6 +42,12 @@ and as voice. The sender's real voice can always be played too.
   my BP medicine on Sunday"), Sarvam 105B spots it and that person gets a card in their own
   language with *I'll do it*. Tapping it sends the promise back, so Nani hears "I'll bring your
   BP medicine on Sunday" in Hindi. Ordinary chat never reaches the model.
+- **A second opinion on meaning.** After the word rules, Sarvam Prism answers one question about
+  each translation: does it say the same thing? If it isn't sure, the message says so. On
+  the test lines it caught "throat" turned into "stomach", which the word rules missed.
+- **See how each message was made.** Under every translated message: which Sarvam model heard,
+  translated, checked and voiced it, Prism's score, and one tap to see what plain translation
+  would have said instead.
 - **Elders get a simple screen:** new messages play aloud by themselves, words are large,
   and one big button records a reply that sends itself when they stop talking. No typing,
   no app, no account.

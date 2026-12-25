@@ -224,3 +224,16 @@ def test_a_baby_boy_is_not_the_listener():
                        ("अरे बेटा, खाना खाया?", True), ("कैसी है बेटा?", True)]:
         h = next(h for h in _kin_hits(s, "hi") if "child_endearment" in h.concepts)
         assert _calling(s, h) is calling
+
+
+def test_how_it_was_made_and_plain_comparison(web):
+    fam = web.post("/api/families", json={"name": "Sharma family", "members": FAMILY}).json()
+    nani, ananya = fam["members"][0], fam["members"][1]
+    base = f"/api/families/{fam['id']}"
+    m = web.post(f"{base}/messages", data={"m": nani["id"], "text": "बेटा, खाना खाया?"}).json()
+    got = next(x for x in web.get(f"{base}/messages", params={"m": ananya["id"]}).json()["messages"] if x["id"] == m["id"])
+    assert got["model"] and "same_meaning" in got and got["heard_by"] == ""
+    r = web.get(f"{base}/messages/{m['id']}/plain", params={"m": ananya["id"]})
+    assert r.status_code == 200 and "plain" in r.json()
+    # the sender's own copy wasn't translated
+    assert web.get(f"{base}/messages/{m['id']}/plain", params={"m": nani["id"]}).status_code == 400

@@ -208,6 +208,23 @@ def create_app(
             return _error(404, "Open 'Before you call' first.")
         return Response(wav, media_type="audio/wav")
 
+    @app.get("/api/families/{family_id}/messages/{message_id}/plain")
+    async def family_plain(request: Request, family_id: str, message_id: str, m: str):
+        fam = families.get(family_id)
+        msg = families.find(fam, message_id) if fam else None
+        if msg is None or m not in fam.members:
+            return _error(404, "No such message.")
+        if not limiter.allow(f"{visitor_id(request)}:{family_id}"):
+            return _error(429, "Lots of requests in a short time. Please wait a few minutes.")
+        try:
+            return await asyncio.to_thread(families.plain, fam, msg, m)
+        except ValueError as e:
+            return _error(400, str(e))
+        except cost.BudgetExceeded as e:
+            return _error(429, f"Spending cap reached: {e}")
+        except SarvamError as e:
+            return _error(502, f"The language service returned an error ({e.status}).")
+
     @app.post("/api/families/{family_id}/messages/{message_id}/accept")
     async def family_accept(request: Request, family_id: str, message_id: str, m: str):
         fam = families.get(family_id)

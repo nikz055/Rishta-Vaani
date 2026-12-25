@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from fastapi import WebSocket
 
 from rishta.languages import LANGUAGES
-from rishta.message import Member, Processed, photo_text, process_message
+from rishta.message import Member, Processed, photo_text, process_message, strip_chatter
 from rishta.bulletin import make_bulletin, todays_items
 from rishta.prep import prepare_call, recent_lines
 from rishta.requests import Request, find_request, translate_task
@@ -43,6 +43,7 @@ class Message:
     original_audio: bytes | None = None
     photo: bytes | None = None
     request: Request | None = None
+    plain: dict = field(default_factory=dict)   # language -> what plain translation gave
     voices: dict = field(default_factory=dict)   # member id -> wav bytes
 
     def request_view(self, fam: "Family", member_id: str) -> dict | None:
@@ -84,6 +85,9 @@ class Message:
             "original_lang_name": LANGUAGES[self.result.source_lang],
             "notes": d.notes,
             "may_have_lost": d.lost,
+            "heard_by": self.result.heard_by,
+            "model": d.model,
+            "same_meaning": d.same_meaning,
             "original_url": f"{base}/original" if self.original_audio else None,
             "photo_url": f"{base}/photo" if self.photo else None,
             "request": self.request_view(fam, member_id),
@@ -238,9 +242,22 @@ class FamilyHub:
             raise ValueError("Couldn't read any words in that photo. Try a closer, brighter picture.")
         result = process_message(client, sender, members, text=words, from_photo=True)
         result.stages_ms = {"read_photo": r.latency_ms, **result.stages_ms}
+        result.heard_by = "Document AI"
         result.total_ms += r.latency_ms
         result.inr += r.inr
         return result
+
+    def plain(self, fam: Family, msg: Message, member_id: str) -> dict:
+        """What one plain translation call (default settings, no family profile, no
+        checks) gives for this message, to compare with what this member got."""
+        d = msg.result.deliveries.get(member_id)
+        if d is None or not d.translated:
+            raise ValueError("This message wasn't translated for you.")
+        if d.lang not in msg.plain:
+            r = self.get_client().translate(msg.result.source_text, msg.result.source_lang, d.lang)
+            msg.plain[d.lang] = strip_chatter(r.data.get("translated_text") or "")
+        text = msg.plain[d.lang]
+        return {"plain": text, "same": text.strip().rstrip(".।") == d.text.strip().rstrip(".।")}
 
     def find(self, fam: Family, message_id: str) -> Message | None:
         return next((m for m in fam.messages if m.id == message_id), None)

@@ -24,6 +24,7 @@ from rishta.sarvam import wav_duration, SarvamClient
 from rishta.turn import MAX_TRANSLATE_CHARS, TurnError, translation_settings
 
 from rishta import meaning
+from rishta.second_check import THRESHOLD as SECOND_CHECK_THRESHOLD, same_meaning
 from rishta.rules.check import normalize
 
 try:  # the relationship layer is optional: without it, translations pass through unchanged
@@ -85,6 +86,8 @@ class Delivery:
     changed: bool = False         # the relationship rewrite was used
     kept_original: bool = False   # a rewrite was rejected by the safety check
     lost: list = field(default_factory=list)  # what this copy may have lost ("medicine", "Nani")
+    model: str = ""               # which model translated it
+    same_meaning: float | None = None  # Sarvam Prism's probability that the meaning came through
 
 
 @dataclass
@@ -96,6 +99,7 @@ class Processed:
     total_ms: float = 0.0
     inr: float = 0.0
     mock: bool = False
+    heard_by: str = ""            # "Saaras", "Dictate", "Document AI" or "" for typed text
 
 
 def keyterms_for(members: list[Member]) -> list[str]:
@@ -223,7 +227,7 @@ def process_message(
         if alt:
             retries.append(("with a second model", alt, long_text))
         notes: list[dict] = []
-        used = ""
+        used, model = "", settings["model"]
         for how, s, split in retries if not first.ok else ():
             text, c, m = attempt(target, s, split)
             cost += c
@@ -232,24 +236,31 @@ def process_message(
                 continue
             again = check(text, target, ok_words)
             if len(again.losses) < len(best.losses):
-                out, best, used = text, again, how
+                out, best, used, model = text, again, how, s["model"]
             if again.ok:
                 break
         if best is not first:
             kept = ", ".join(l for l in first.labels() if l not in best.labels()) or "more of what was said"
             notes.append({"kind": "fixed", "text": f"Translated again {used} to keep {kept}"})
-        return target, out, notes, cost, was_mock
+        # A second opinion on the translation itself, before family words and pet names
+        # are adjusted (those changes are checked by rules, and would only confuse it).
+        p, c = same_meaning(client, source_text, source_lang, out, target)
+        cost += c
+        return target, out, notes, cost, was_mock, model, p
 
     t_tr = time.perf_counter()
     translations: dict[str, str] = {}
     meaning_notes: dict[str, list[dict]] = {}
+    models: dict[str, str] = {}
+    prism: dict[str, float | None] = {}
     if targets:
         with ThreadPoolExecutor(max_workers=min(4, len(targets))) as pool:
-            for target, out, notes, cost, was_mock in pool.map(translate, targets):
+            for target, out, notes, cost, was_mock, model, p in pool.map(translate, targets):
                 if not out:
                     raise TurnError("A translation came back empty. Please try again.")
                 translations[target] = out
                 meaning_notes[target] = notes
+                models[target], prism[target] = model, p
                 inr += cost
                 mock |= was_mock
         stages["translate"] = (time.perf_counter() - t_tr) * 1000
@@ -291,13 +302,20 @@ def process_message(
             notes = [n for n in notes if not (n["kind"] == "kept" and
                                               normalize(n["text"].removeprefix("Kept ").strip("'")) in lost)]
             notes.append(_lost_note(final))
+        else:
+            p = prism.get(m.lang)
+            if p is not None and p < SECOND_CHECK_THRESHOLD and not mock:
+                notes.append({"kind": "flag", "text": "A second check wasn't sure the meaning came through. Check the original"})
         deliveries[m.id] = Delivery(lang=m.lang, text=text, translated=True, notes=_dedupe(notes),
                                     changed=changed or text != out, kept_original=kept,
-                                    lost=final.labels())
+                                    lost=final.labels(), model=models.get(m.lang, ""),
+                                    same_meaning=prism.get(m.lang))
     if relate is not None and listeners:
         stages["relationship"] = (time.perf_counter() - t_rel) * 1000
 
+    heard_by = "Dictate" if "dictate" in stages else "Saaras" if "speech_to_text" in stages else ""
     return Processed(
+        heard_by=heard_by,
         source_lang=source_lang,
         source_text=source_text,
         deliveries=deliveries,

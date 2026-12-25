@@ -347,3 +347,14 @@ body.elder .play { min-height: 56px; font-size: var(--step-1); padding: 0 1.3rem
   border: 1px solid var(--line-strong); background: var(--card); color: inherit; }
 .ask-row .ask-yes { background: #16a34a; border-color: #16a34a; color: #fff; }
 .ask-row button[hidden] { display: none; }
+
+/* How this was made */
+.how { margin: 0.4rem 0 0.1rem; font-size: 0.86rem; color: var(--muted); }
+.how[hidden] { display: none; }
+.how summary { cursor: pointer; font-weight: 650; width: fit-content; }
+.how-steps { margin: 0.35rem 0 0.4rem; line-height: 1.45; }
+.how .cmp { border: 1px solid var(--line-strong); background: var(--card); color: inherit; border-radius: 999px; padding: 0.3rem 0.75rem; font-weight: 650; cursor: pointer; }
+.how .cmp[hidden] { display: none; }
+.cmp-out { margin: 0.4rem 0 0; padding: 0.5rem 0.65rem; border-radius: 10px; background: var(--danger-soft, #fde8e8); color: var(--ink); }
+.cmp-out[hidden] { display: none; }
+.cmp-out.same { background: color-mix(in srgb, var(--ink) 6%, var(--card)); }

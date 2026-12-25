@@ -305,6 +305,7 @@ function render(m) {
 
   el._m = m;
   renderAsk(el, m);
+  renderHow(el, m);
 
   const notes = $(".notes", el);
   notes.replaceChildren();
@@ -320,6 +321,38 @@ function render(m) {
   $(".meta", el).textContent = me.is_elder ? "" :
     `${new Date(m.ts * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ready in ${secs} s · ₹${m.inr.toFixed(2)}`;
   el.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+
+// ---- "How this was made", and what plain translation would have said ----
+const MODEL_NAMES = { "mayura:v1": "Mayura", "sarvam-translate:v1": "Sarvam Translate" };
+
+function renderHow(el, m) {
+  const box = $(".how", el);
+  box.hidden = me.is_elder || !m.translated || m.mine;
+  if (box.hidden) return;
+  const steps = [];
+  if (m.kind === "photo") steps.push("Read from the photo by Sarvam Document AI");
+  else if (m.heard_by) steps.push(`Heard by Sarvam ${m.heard_by}`);
+  else steps.push("Typed, language detected by Sarvam");
+  steps.push(`translated by ${MODEL_NAMES[m.model] || "Sarvam"}`);
+  const fixes = (m.notes || []).filter((n) => n.kind === "fixed" || n.kind === "kept").length;
+  steps.push(fixes ? `family words and respect adjusted (${fixes})` : "family words and respect checked");
+  const p = typeof m.same_meaning === "number" ? ` · Sarvam Prism: ${Math.round(m.same_meaning * 100)}% same meaning` : "";
+  steps.push(`meaning checked word by word${p}`);
+  steps.push("voiced by Sarvam Bulbul");
+  $(".how-steps", box).textContent = steps.join(" → ") + ".";
+  const btn = $(".cmp", box), out = $(".cmp-out", box);
+  btn.onclick = async () => {
+    btn.disabled = true;
+    const res = await fetch(`/api/families/${famId}/messages/${m.id}/plain?m=${me.id}`);
+    const d = await res.json().catch(() => ({}));
+    btn.disabled = false;
+    out.hidden = false;
+    if (!res.ok) { out.textContent = d.error || w("failed"); return; }
+    out.classList.toggle("same", !!d.same);
+    out.textContent = d.same ? "Plain translation said the same here." : `Plain translation would have said: “${d.plain}”`;
+    btn.hidden = true;
+  };
 }
 
 // ---- request cards: "Nani asks Karthik to…", with I'll do it / reply ----
