@@ -576,8 +576,8 @@ select:hover { border-color: var(--tone); }
   --glass-strong: rgb(19 19 21 / 0.9);
   --ink: #f4f4f5;
   --muted: #a1a1aa;
-  --line: rgb(255 255 255 / 0.2);
-  --line-strong: rgb(255 255 255 / 0.3);
+  --line: rgb(251 139 60 / 0.32);
+  --line-strong: rgb(251 139 60 / 0.48);
 
   --elder: #fb8b3c;
   --elder-ink: #fdba8c;
