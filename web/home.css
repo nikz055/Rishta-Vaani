@@ -571,3 +571,6 @@ html:not(.motion) .ad-btn { opacity: 0; } html:not(.motion) .ad-done { opacity: 
 :root.dark .bad { background: rgb(255 255 255 / 0.04); }
 :root.dark .eyebrow::before { box-shadow: none; }
 :root.dark .vs .p { background: rgb(255 255 255 / 0.22); }
+/* tighter gap between the hero and the language strip */
+.home main > section.hero { padding-bottom: clamp(0.75rem, 0.25rem + 1.2vw, 1.25rem) !important; }
+.home main > section.langs { padding-top: 0.25rem !important; }
