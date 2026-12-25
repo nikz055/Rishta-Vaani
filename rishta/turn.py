@@ -18,12 +18,16 @@ def translation_settings(target: str) -> dict:
 
     Into English, Mayura's everyday style often answers in Hindi written in Latin
     letters when the sentence has a family word ("Beta, aapki studies kaisi hai?"),
-    so English goes through Sarvam Translate, which gives plain English. Into Indian
-    languages, Mayura's everyday style sounds natural and keeps the speaker's gender.
+    so English goes through Sarvam Translate, which gives plain English.
+
+    Into Indian languages the listener is usually an elder. Mayura's modern style
+    keeps many English words ("क्या आपने आज अपनी medicine properly ली?"), while its
+    classic style uses the elder's own words ("क्या आपने आज अपनी दवा ठीक से ली?") and
+    still keeps the respectful form and the speaker's gender.
     """
     if target == "en-IN":
         return {"model": "sarvam-translate:v1", "mode": "formal"}
-    return {"model": "mayura:v1", "mode": "modern-colloquial"}
+    return {"model": "mayura:v1", "mode": "classic-colloquial"}
 
 
 class TurnError(ValueError):

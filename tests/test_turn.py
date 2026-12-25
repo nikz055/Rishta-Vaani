@@ -61,7 +61,7 @@ def test_english_listeners_get_sarvam_translate_and_others_get_mayura(tmp_path):
     c, server = live_client(tmp_path)
     translate_turn(c, silent_wav(1.0), "en-IN", "hi-IN", speaker_gender="Female")
     to_hindi = json.loads(server.requests[1].content)
-    assert to_hindi["model"] == "mayura:v1" and to_hindi["mode"] == "modern-colloquial"
+    assert to_hindi["model"] == "mayura:v1" and to_hindi["mode"] == "classic-colloquial"
     assert to_hindi["speaker_gender"] == "Female"
 
 
