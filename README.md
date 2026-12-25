@@ -54,7 +54,7 @@ and as voice. The sender's real voice can always be played too.
 - **One link for the family.** The first person types their name, taps who they are
   (Nani, Mum, Grandson...) and picks a language. Everyone else opens the same link, on
   WhatsApp if they like, and does the same for themselves. Each phone remembers its person.
-- **Light by default, dark on request** (the sun/moon button, or `?theme=dark` in a link).
+- **Dark by default, light on request** (the sun/moon button, or `?theme=light` in a link).
 - **Live call** (`/call`) and **one-screen mode** (`/one-screen`) use the same engine.
 
 It works with 11 languages: Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi,
