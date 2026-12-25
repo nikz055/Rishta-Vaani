@@ -1,41 +1,57 @@
 /* Rishta Vaani design system: colours, type, spacing and shared components.
    Linked before any page stylesheet, so pages only add their own layout.
 
-   Colour pairs used for text were checked against WCAG 2.1 AA (4.5:1 or
-   better) in both light and dark schemes; the marigold accent is decorative
-   only and never carries text. Fonts are system fonts: Indian scripts fall
-   back to Nirmala UI on Windows, Noto on Android and Linux, and the system
-   Indic fonts on Apple devices. */
+   Look: a full-bleed, grainy warm gradient that takes the colour of whoever is
+   speaking (terracotta for the elder, teal for the grandchild, marigold between),
+   big tight bold headlines, round buttons, glass panels.
+
+   Every text colour was checked against WCAG 2.1 AA (4.5:1 or better) on the
+   strongest gradient colours in both light and dark schemes; marigold is
+   decorative only and never carries text. Fonts are system fonts: Indian
+   scripts fall back to Nirmala UI on Windows, Noto on Android and Linux, and
+   the system Indic fonts on Apple devices. */
 
 /* ---- tokens ------------------------------------------------------------ */
+
+/* Registered so the gradient can glide from one speaker's colour to the other. */
+@property --glow-1 { syntax: "<color>"; inherits: true; initial-value: #f4c7ab; }
+@property --glow-2 { syntax: "<color>"; inherits: true; initial-value: #f7d892; }
+@property --glow-3 { syntax: "<color>"; inherits: true; initial-value: #dcefea; }
 
 :root {
   color-scheme: light dark;
 
   /* surfaces and text */
-  --bg: #fbf5ec;
-  --bg-glow-1: #f6e2cf;
-  --bg-glow-2: #dcefe9;
-  --card: #fffdf9;
-  --card-2: #f6efe5;
-  --ink: #2a1f1a;
-  --muted: #6a5a4f;
-  --line: #eadfcf;
-  --line-strong: #d8c8b4;
+  --bg: #fbf3e8;
+  --card: #fffaf4;
+  --card-2: #f5ece1;
+  --glass: rgb(255 250 244 / 0.62);
+  --glass-strong: rgb(255 250 244 / 0.82);
+  --ink: #1f1612;
+  --muted: #5b4a3f;
+  --line: rgb(31 22 18 / 0.1);
+  --line-strong: rgb(31 22 18 / 0.2);
 
-  /* the two people: elder (terracotta) and grandchild (teal) */
+  /* the two people */
   --elder: #a7461d;
-  --elder-ink: #8f3a15;
-  --elder-soft: #f8e6da;
+  --elder-ink: #8a3511;
+  --elder-soft: #f8e3d5;
+  --elder-glow: #f2bb98;
+  --elder-glow-2: #f9d9c2;
   --child: #1d6a6d;
-  --child-ink: #17585b;
-  --child-soft: #dcefec;
+  --child-ink: #145457;
+  --child-soft: #dcefea;
+  --child-glow: #a9d9d0;
+  --child-glow-2: #d3ece6;
   --on-tone: #ffffff;
 
   /* accents and states */
   --marigold: #d99a1e;
+  --marigold-glow: #f6d382;
   --focus: #9a6400;
-  --danger: #a32020;
+  --ok: #1d6b35;
+  --wait: #8a5a00;
+  --danger: #941b1b;
   --danger-soft: #fbe3e0;
   --rec: #b3261e;
 
@@ -45,23 +61,25 @@
   --stage-tts: #4b6cb0;
 
   /* type */
-  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue",
-    Roboto, "Noto Sans", "Nirmala UI", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Tamil",
+  --font-indic: "Nirmala UI", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Tamil",
     "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Gujarati",
-    "Noto Sans Gurmukhi", "Noto Sans Oriya", "Kohinoor Devanagari", sans-serif;
-  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L",
-    P052, Georgia, "Nirmala UI", "Noto Serif Devanagari", "Noto Sans Devanagari", "Kohinoor Devanagari", serif;
+    "Noto Sans Gurmukhi", "Noto Sans Oriya", "Kohinoor Devanagari";
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont,
+    "Helvetica Neue", Roboto, "Noto Sans", var(--font-indic), sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", "SF Pro Display", -apple-system,
+    BlinkMacSystemFont, "Helvetica Neue", Inter, Roboto, Arial, var(--font-indic), sans-serif;
 
   --step--1: 0.875rem;
   --step-0: 1.0625rem;
   --step-1: 1.25rem;
   --step-2: clamp(1.35rem, 1.2rem + 0.6vw, 1.6rem);
   --step-3: clamp(1.6rem, 1.3rem + 1.4vw, 2.1rem);
-  --step-4: clamp(1.9rem, 1.45rem + 2.4vw, 2.9rem);
+  --step-4: clamp(2.1rem, 1.5rem + 3vw, 3.4rem);
+  --step-5: clamp(2.7rem, 1.6rem + 6vw, 5.2rem);
 
   /* shape, space, depth, motion */
   --radius: 18px;
-  --radius-lg: 26px;
+  --radius-lg: 28px;
   --radius-pill: 999px;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -69,45 +87,61 @@
   --space-4: 1rem;
   --space-5: 1.5rem;
   --space-6: 2rem;
+  --space-7: 3rem;
   --tap: 48px;
   --mic-size: 7.75rem;
-  --shadow-1: 0 1px 2px rgb(60 35 20 / 0.06), 0 4px 14px rgb(60 35 20 / 0.06);
-  --shadow-2: 0 2px 4px rgb(60 35 20 / 0.08), 0 14px 34px rgb(60 35 20 / 0.12);
+  --shadow-1: 0 1px 2px rgb(60 30 15 / 0.06), 0 6px 18px rgb(60 30 15 / 0.07);
+  --shadow-2: 0 2px 6px rgb(60 30 15 / 0.08), 0 18px 40px rgb(60 30 15 / 0.14);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* icons, drawn as masks so they follow the text colour */
   --icon-mic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8.5' y='2.5' width='7' height='12' rx='3.5' fill='black'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7'/%3E%3C/svg%3E");
   --icon-stop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='5' width='14' height='14' rx='3.5'/%3E%3C/svg%3E");
+  --icon-send: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19.5V5M5.5 11.5 12 5l6.5 6.5'/%3E%3C/svg%3E");
+  --icon-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");
+  --icon-refresh: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5'/%3E%3C/svg%3E");
+  --icon-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1'/%3E%3C/svg%3E");
   --icon-speaker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4z' fill='black'/%3E%3Cpath d='M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E");
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
-  /* components pick up a tone; .elder and .child set it */
+  /* components pick up a tone; .elder, .child and [data-voice] set it */
   --tone: var(--ink);
   --tone-ink: var(--ink);
   --tone-soft: var(--card-2);
+  --glow-1: var(--elder-glow);
+  --glow-2: var(--marigold-glow);
+  --glow-3: var(--child-glow-2);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #16110e;
-    --bg-glow-1: #2c1a11;
-    --bg-glow-2: #0f2524;
-    --card: #211a16;
-    --card-2: #2a221d;
-    --ink: #f6ede2;
-    --muted: #c4b4a6;
-    --line: #3a2f28;
-    --line-strong: #4d3f35;
+    --bg: #120d0a;
+    --card: #211915;
+    --card-2: #2a201b;
+    --glass: rgb(36 27 22 / 0.58);
+    --glass-strong: rgb(36 27 22 / 0.82);
+    --ink: #f8f0e7;
+    --muted: #d0c0b2;
+    --line: rgb(248 240 231 / 0.1);
+    --line-strong: rgb(248 240 231 / 0.2);
 
     --elder: #f08c5e;
-    --elder-ink: #f5a27c;
-    --elder-soft: #3a241a;
+    --elder-ink: #f7a983;
+    --elder-soft: #3a2116;
+    --elder-glow: #5a2915;
+    --elder-glow-2: #3a1c10;
     --child: #5cc4c1;
-    --child-ink: #7fd3d0;
-    --child-soft: #173332;
+    --child-ink: #86d8d4;
+    --child-soft: #133230;
+    --child-glow: #0f3d3b;
+    --child-glow-2: #0b2928;
     --on-tone: #1a110c;
 
     --marigold: #e6ad3a;
+    --marigold-glow: #4d3510;
     --focus: #f2b84b;
+    --ok: #7bd88f;
+    --wait: #f2c14e;
     --danger: #ff8a80;
     --danger-soft: #3d1d1a;
     --rec: #ff8a80;
@@ -116,17 +150,22 @@
     --stage-translate: #e3849a;
     --stage-tts: #8aa6e8;
 
-    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.25);
-    --shadow-2: 0 2px 4px rgb(0 0 0 / 0.35), 0 14px 34px rgb(0 0 0 / 0.4);
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 18px rgb(0 0 0 / 0.28);
+    --shadow-2: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 40px rgb(0 0 0 / 0.45);
   }
 }
 
-.elder, .from-elder, .tone-elder { --tone: var(--elder); --tone-ink: var(--elder-ink); --tone-soft: var(--elder-soft); }
-.child, .from-child, .tone-child { --tone: var(--child); --tone-ink: var(--child-ink); --tone-soft: var(--child-soft); }
+.elder, .from-elder, .tone-elder, [data-voice="elder"] {
+  --tone: var(--elder); --tone-ink: var(--elder-ink); --tone-soft: var(--elder-soft);
+}
+.child, .from-child, .tone-child, [data-voice="grandchild"] {
+  --tone: var(--child); --tone-ink: var(--child-ink); --tone-soft: var(--child-soft);
+}
 
 /* ---- base -------------------------------------------------------------- */
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html {
   font-family: var(--font-sans);
@@ -135,119 +174,165 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-size: var(--step-0);
-  line-height: 1.5;
-  background:
-    radial-gradient(60rem 28rem at 0% -8rem, var(--bg-glow-1), transparent 70%),
-    radial-gradient(48rem 24rem at 100% -6rem, var(--bg-glow-2), transparent 70%),
-    var(--bg);
-  background-repeat: no-repeat;
-}
+body { margin: 0; min-height: 100vh; min-height: 100dvh; font-size: var(--step-0); line-height: 1.5; }
 
-h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
 
-a { color: var(--child-ink); text-underline-offset: 0.2em; }
+button { font: inherit; }
+a { color: var(--tone-ink); text-underline-offset: 0.2em; }
 
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 8px; }
 
-/* Indian scripts sit taller than Latin; give them room. */
+/* Indian scripts sit taller than Latin and must not be squeezed. */
 :where(:lang(hi), :lang(bn), :lang(ta), :lang(te), :lang(kn), :lang(ml),
-       :lang(mr), :lang(gu), :lang(pa), :lang(or), :lang(od)) { line-height: 1.6; }
+       :lang(mr), :lang(gu), :lang(pa), :lang(or), :lang(od)) { line-height: 1.6; letter-spacing: 0; }
+
+/* ---- the stage: full-bleed grainy gradient in the speaker's colour ------- */
+/* Put .stage on <body>. [data-voice="elder" | "grandchild"] picks the colour;
+   [data-live] (someone is speaking or being heard) makes it glow brighter. */
+
+.stage {
+  position: relative; isolation: isolate; overflow-x: hidden;
+  background:
+    radial-gradient(70% 55% at 100% 100%, var(--glow-2), transparent 70%),
+    radial-gradient(60% 45% at 100% 0%, var(--glow-3), transparent 75%),
+    var(--bg);
+  background-attachment: fixed;
+  transition: --glow-1 1.2s ease, --glow-2 1.2s ease, --glow-3 1.2s ease;
+}
+.stage[data-voice="elder"] { --glow-1: var(--elder-glow); --glow-3: var(--elder-glow-2); }
+.stage[data-voice="grandchild"] { --glow-1: var(--child-glow); --glow-3: var(--child-glow-2); }
+
+/* the big soft glow, drifting slowly */
+.stage::before {
+  content: ""; position: fixed; z-index: -2; pointer-events: none;
+  width: 130vmax; height: 130vmax; left: -55vmax; top: -62vmax; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--glow-1), transparent 100%);
+  opacity: 0.85; transition: opacity 1s ease, transform 1.4s var(--ease-out);
+  animation: drift 22s ease-in-out infinite alternate;
+}
+.stage[data-live]::before { opacity: 1; transform: scale(1.12); }
+/* film grain over everything, under the content */
+.stage::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: var(--grain); background-size: 160px; opacity: 0.16;
+}
+@media (prefers-color-scheme: dark) { .stage::after { opacity: 0.3; mix-blend-mode: screen; filter: invert(1); } }
+
+@keyframes drift {
+  from { translate: 0 0; }
+  to { translate: 9vmax 6vmax; }
+}
 
 /* ---- brand ------------------------------------------------------------- */
 
-.logo { width: 3rem; height: 3rem; flex: none; display: block; }
+.logo { width: 2.6rem; height: 2.6rem; flex: none; display: block; }
 .logo .bubble-a { fill: var(--elder); }
 .logo .bubble-b { fill: var(--child); }
 .logo .knot { fill: var(--marigold); } /* where the two voices overlap */
 
+.brand {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font-family: var(--font-display); font-weight: 700; font-size: var(--step-1); letter-spacing: -0.02em;
+  color: var(--ink); text-decoration: none; white-space: nowrap;
+}
 .native { font-family: var(--font-sans); font-weight: 500; color: var(--muted); letter-spacing: 0; }
 
-/* ---- hero and steps ---------------------------------------------------- */
+/* ---- headlines, timer, steps ------------------------------------------- */
 
-.hero-line {
-  font-family: var(--font-display);
-  font-size: var(--step-4);
-  line-height: 1.12;
-  letter-spacing: -0.015em;
-  font-weight: 500;
-  color: var(--ink);
-  max-width: 30ch;
-  text-wrap: balance;
+.headline {
+  margin: 0; font-family: var(--font-display); font-size: var(--step-5); font-weight: 800;
+  line-height: 0.98; letter-spacing: -0.045em; color: var(--ink); text-wrap: balance;
 }
+.headline-sub {
+  margin: 0.3rem 0 0; font-family: var(--font-display); font-size: var(--step-3); font-weight: 700;
+  line-height: 1.15; letter-spacing: -0.025em; color: var(--muted); text-wrap: balance;
+}
+.headline:where(:lang(hi), :lang(bn), :lang(ta), :lang(te), :lang(kn), :lang(ml),
+                :lang(mr), :lang(gu), :lang(pa), :lang(or), :lang(od)) { line-height: 1.22; letter-spacing: 0; }
+.hero-line {
+  margin: 0; font-family: var(--font-display); font-size: var(--step-5); font-weight: 800;
+  line-height: 0.98; letter-spacing: -0.045em; max-width: 14ch; text-wrap: balance;
+}
+
+.timer {
+  margin: 0; min-height: 1em; font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(3rem, 2rem + 6vw, 5rem); line-height: 1; letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums; color: var(--ink);
+}
+.timer.near-limit { color: var(--rec); }
 
 .steps {
   list-style: none; margin: 0; padding: 0;
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3);
 }
 .steps li {
-  position: relative;
-  padding: var(--space-3) var(--space-4) var(--space-3) 3.6rem; border-radius: var(--radius);
-  background: color-mix(in srgb, var(--card) 72%, transparent); border: 1px solid var(--line);
+  position: relative; padding: var(--space-4) var(--space-4) var(--space-4) 3.6rem;
+  border-radius: var(--radius); background: var(--glass); border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   color: var(--muted); font-size: var(--step--1); line-height: 1.4;
 }
-.steps b { display: block; color: var(--ink); font-size: var(--step-0); font-weight: 600; }
+.steps b { display: block; color: var(--ink); font-family: var(--font-display); font-size: var(--step-1); font-weight: 700; letter-spacing: -0.02em; }
 .step-n {
-  position: absolute; left: var(--space-4); top: var(--space-3);
-  width: 2rem; height: 2rem; border-radius: 50%;
-  display: grid; place-items: center; font-weight: 700; font-size: var(--step--1);
-  background: var(--tone-soft); color: var(--tone-ink); border: 1px solid var(--line);
+  position: absolute; left: var(--space-4); top: var(--space-4);
+  width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 800; font-size: var(--step--1); background: var(--tone); color: var(--on-tone);
 }
-.steps li:nth-child(1) .step-n { --tone-soft: var(--elder-soft); --tone-ink: var(--elder-ink); }
-.steps li:nth-child(2) .step-n { --tone-soft: var(--card-2); --tone-ink: var(--ink); }
-.steps li:nth-child(3) .step-n { --tone-soft: var(--child-soft); --tone-ink: var(--child-ink); }
+.steps li:nth-child(1) .step-n { --tone: var(--elder); }
+.steps li:nth-child(2) .step-n { --tone: var(--marigold); color: #1f1612; }
+.steps li:nth-child(3) .step-n { --tone: var(--child); }
 
-/* On a phone, keep the speak buttons in view: one row of numbered titles.
-   The longer text stays in the page for screen readers (font-size 0 only). */
+/* On a phone: one row of numbered titles; the longer text stays for screen readers. */
 @media (max-width: 640px) {
   .steps { gap: var(--space-2); }
   .steps li {
     display: flex; flex-direction: column; align-items: center; gap: var(--space-1);
-    padding: var(--space-2) var(--space-1); font-size: 0; text-align: center;
+    padding: var(--space-3) var(--space-1); font-size: 0; text-align: center;
   }
-  .steps b { font-size: var(--step--1); }
-  .step-n { position: static; width: 1.6rem; height: 1.6rem; font-size: 0.8125rem; }
+  .steps b { font-size: var(--step-0); }
+  .step-n { position: static; width: 1.7rem; height: 1.7rem; font-size: 0.8125rem; }
 }
 
-/* ---- chips and notices ------------------------------------------------- */
+/* ---- pills, chips and notices ------------------------------------------ */
 
-.badge {
-  display: inline-flex; align-items: center; gap: 0.45em;
-  padding: 0.3rem 0.75rem; border-radius: var(--radius-pill);
-  font-size: var(--step--1); font-weight: 600;
-  background: var(--card); color: var(--ink); border: 1px solid var(--line-strong);
+.pill, .badge {
+  display: inline-flex; align-items: center; gap: 0.5em; min-height: 2.25rem;
+  padding: 0.35rem 0.9rem; border-radius: var(--radius-pill);
+  font-size: var(--step--1); font-weight: 650; color: var(--ink);
+  background: var(--glass); border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
 }
-.badge::before { content: ""; width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--marigold); }
-.badge[hidden] { display: none; }
+.pill::before, .badge::before {
+  content: ""; width: 0.6em; height: 0.6em; border-radius: 50%; flex: none; background: var(--marigold);
+}
+.pill.ok::before { background: var(--ok); box-shadow: 0 0 0 0.25em color-mix(in srgb, var(--ok) 22%, transparent); }
+.pill.wait::before { background: var(--wait); animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: 0.3; } }
 
 .notice:empty { display: none; }
 .notice {
   margin: var(--space-4) auto 0; max-width: 40rem; padding: var(--space-3) var(--space-4);
   border-radius: var(--radius); background: var(--danger-soft); color: var(--danger);
-  font-weight: 600; text-align: center;
+  font-weight: 650; text-align: center;
 }
 
-/* ---- cards and form controls ------------------------------------------- */
+/* ---- glass panels, cards, form controls --------------------------------- */
 
-.card {
-  position: relative;
-  background: linear-gradient(180deg, var(--tone-soft), transparent 9rem), var(--card);
-  border: 1px solid var(--line); border-radius: var(--radius-lg);
+.glass, .card {
+  background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15); backdrop-filter: blur(20px) saturate(1.15);
   box-shadow: var(--shadow-1);
-  transition: box-shadow 0.3s var(--ease-out), border-color 0.3s;
 }
-.card h2 { margin: 0; font-size: var(--step-2); color: var(--tone-ink); }
+.card { position: relative; transition: box-shadow 0.3s var(--ease-out), border-color 0.3s; }
+.card h2 { margin: 0; font-size: var(--step-3); color: var(--tone-ink); letter-spacing: -0.03em; }
 
-label { color: var(--muted); font-size: var(--step--1); font-weight: 600; }
+label { color: var(--muted); font-size: var(--step--1); font-weight: 650; }
 
 select {
-  font: inherit; font-size: var(--step-0); font-weight: 500; color: var(--ink);
-  min-height: var(--tap); padding: 0.5rem 2.4rem 0.5rem 0.85rem;
-  border-radius: 14px; border: 1.5px solid var(--line-strong);
-  background-color: var(--card);
+  font: inherit; font-size: var(--step-0); font-weight: 600; color: var(--ink);
+  min-height: var(--tap); padding: 0.55rem 2.4rem 0.55rem 0.95rem;
+  border-radius: 16px; border: 1.5px solid var(--line-strong);
+  background-color: var(--glass-strong);
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
                     linear-gradient(135deg, var(--muted) 50%, transparent 50%);
   background-position: calc(100% - 1.15rem) 55%, calc(100% - 0.8rem) 55%;
@@ -256,21 +341,61 @@ select {
 }
 select:hover { border-color: var(--tone); }
 
-.btn-ghost, .replay {
-  display: inline-flex; align-items: center; gap: 0.45em;
-  min-height: 44px; padding: 0.4rem 1rem; border-radius: var(--radius-pill);
-  font: inherit; font-size: var(--step--1); font-weight: 600; color: var(--tone-ink);
-  background: transparent; border: 1.5px solid currentColor; cursor: pointer;
-  transition: background-color 0.2s;
+.btn, .btn-ghost, .replay {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5em;
+  min-height: 44px; padding: 0.5rem 1.15rem; border-radius: var(--radius-pill);
+  font: inherit; font-size: var(--step--1); font-weight: 700; text-decoration: none; cursor: pointer;
+  transition: background-color 0.2s, transform 0.15s var(--ease-out);
 }
-.btn-ghost:hover, .replay:hover { background: color-mix(in srgb, var(--tone) 12%, transparent); }
+.btn { color: var(--on-tone); background: var(--tone); border: none; }
+.btn:active { transform: scale(0.97); }
+.btn-ghost, .replay {
+  color: var(--tone-ink); background: var(--glass-strong); border: 1.5px solid var(--line-strong);
+}
+.btn-ghost:hover, .replay:hover { background: color-mix(in srgb, var(--tone) 12%, var(--glass-strong)); }
 
-.replay::before, .icon-speaker {
+.replay::before {
   content: ""; width: 1.1em; height: 1.1em; flex: none; background: currentColor;
   -webkit-mask: var(--icon-speaker) center / contain no-repeat; mask: var(--icon-speaker) center / contain no-repeat;
 }
 
-/* ---- the big round speak button ---------------------------------------- */
+/* ---- icons and round buttons ------------------------------------------- */
+
+.ico {
+  --icon: var(--icon-mic);
+  display: block; width: 42%; height: 42%; flex: none; background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+}
+.ico-mic { --icon: var(--icon-mic); }
+.ico-send { --icon: var(--icon-send); }
+.ico-stop { --icon: var(--icon-stop); }
+.ico-x { --icon: var(--icon-x); }
+.ico-refresh { --icon: var(--icon-refresh); }
+.ico-link { --icon: var(--icon-link); }
+
+.round {
+  --size: 4rem;
+  position: relative; isolation: isolate; flex: none;
+  width: var(--size); height: var(--size); border-radius: 50%;
+  display: grid; place-items: center; border: none; cursor: pointer;
+  color: var(--on-tone); background: var(--tone);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--tone) 40%, transparent),
+              inset 0 -6px 14px rgb(0 0 0 / 0.14), inset 0 4px 10px rgb(255 255 255 / 0.2);
+  transition: transform 0.2s var(--ease-out), opacity 0.2s, background-color 0.3s, box-shadow 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.round.ghost {
+  color: var(--ink); background: var(--glass-strong); border: 1.5px solid var(--line-strong);
+  box-shadow: var(--shadow-1);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.round.sm { --size: 2.75rem; }
+@media (hover: hover) { .round:hover:not(:disabled) { transform: scale(1.04); } }
+.round:active:not(:disabled) { transform: scale(0.95); }
+.round:focus-visible { outline: 4px solid var(--focus); outline-offset: 5px; border-radius: 50%; }
+.round:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; filter: saturate(0.3); }
+
+/* ---- the one-screen speak button (kept for /one-screen) ------------------ */
 
 .mic {
   --level: 0;
@@ -278,12 +403,11 @@ select:hover { border-color: var(--tone); }
   width: var(--mic-size); height: var(--mic-size); border-radius: 50%;
   border: none; cursor: pointer; display: grid; place-items: center;
   color: var(--on-tone); background: var(--tone);
-  box-shadow: 0 10px 26px color-mix(in srgb, var(--tone) 38%, transparent),
-              inset 0 -6px 14px rgb(0 0 0 / 0.12), inset 0 4px 10px rgb(255 255 255 / 0.18);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--tone) 42%, transparent),
+              inset 0 -6px 14px rgb(0 0 0 / 0.14), inset 0 4px 10px rgb(255 255 255 / 0.2);
   transition: transform 0.18s var(--ease-out), opacity 0.2s, background-color 0.25s, box-shadow 0.25s;
   -webkit-tap-highlight-color: transparent;
 }
-/* soft halo that grows with the live microphone level while listening */
 .mic::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%;
   background: var(--tone); opacity: 0;
@@ -298,22 +422,11 @@ select:hover { border-color: var(--tone); }
 .mic:active:not(:disabled) { transform: scale(0.97); }
 .mic:focus-visible { outline: 4px solid var(--focus); outline-offset: 6px; border-radius: 50%; }
 .mic:disabled { opacity: 0.32; cursor: not-allowed; box-shadow: none; filter: saturate(0.4); }
-
 .mic.recording { --tone: var(--rec); animation: breathe 2.6s ease-in-out infinite; }
 .mic.recording::before { opacity: 0.22; }
-.mic.recording .mic-icon {
-  width: 34%; height: 34%;
-  -webkit-mask-image: var(--icon-stop); mask-image: var(--icon-stop);
-}
+.mic.recording .mic-icon { width: 34%; height: 34%; -webkit-mask-image: var(--icon-stop); mask-image: var(--icon-stop); }
 
-@keyframes breathe {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-}
-
-/* ---- level meter and playing indicator --------------------------------- */
-/* Seven bars. While the .mic before it is recording, app.js sets --h on each
-   bar from the live microphone spectrum; while the card is .playing they sway. */
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 
 .meter {
   display: flex; align-items: center; justify-content: center; gap: 5px;
@@ -322,23 +435,29 @@ select:hover { border-color: var(--tone); }
 .meter i {
   --h: 0.12;
   width: 6px; height: 100%; border-radius: 3px; background: var(--tone);
-  transform: scaleY(var(--h)); opacity: 0.28;
-  transition: transform 0.08s linear, opacity 0.3s;
+  transform: scaleY(var(--h)); opacity: 0.3; transition: transform 0.08s linear, opacity 0.3s;
 }
 .mic.recording ~ .meter i { background: var(--rec); opacity: 1; }
 .playing .meter i { opacity: 0.9; animation: sway 1.15s ease-in-out infinite; }
 .playing .meter i:nth-child(2), .playing .meter i:nth-child(6) { animation-delay: -0.25s; }
 .playing .meter i:nth-child(3), .playing .meter i:nth-child(5) { animation-delay: -0.5s; }
 .playing .meter i:nth-child(4) { animation-delay: -0.75s; }
-
-@keyframes sway {
-  0%, 100% { transform: scaleY(0.2); }
-  50% { transform: scaleY(0.75); }
-}
+@keyframes sway { 0%, 100% { transform: scaleY(0.2); } 50% { transform: scaleY(0.75); } }
 
 .playing.card {
-  border-color: color-mix(in srgb, var(--tone) 55%, var(--line));
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 22%, transparent), var(--shadow-2);
+  border-color: color-mix(in srgb, var(--tone) 55%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 24%, transparent), var(--shadow-2);
+}
+
+/* ---- the thread between the two people (drawn by visual.js) ------------ */
+
+.thread-wrap { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2); }
+/* Always give the canvas a definite height: with height:auto a canvas sizes itself
+   from its own pixel buffer, which visual.js enlarges on resize. */
+.thread { display: block; width: 100%; height: clamp(96px, 18vh, 180px); }
+.thread-end {
+  font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.02em; color: var(--muted);
+  writing-mode: vertical-rl; transform: rotate(180deg);
 }
 
 /* ---- chat bubbles ------------------------------------------------------ */
@@ -346,44 +465,42 @@ select:hover { border-color: var(--tone); }
 .chat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
 
 .bubble {
-  position: relative; max-width: min(40rem, 88%);
+  position: relative; max-width: min(40rem, 90%);
   padding: var(--space-4) var(--space-5);
-  border-radius: 24px; background: var(--tone-soft);
-  border: 1px solid color-mix(in srgb, var(--tone) 18%, transparent);
-  animation: rise 0.45s var(--ease-out) both;
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--tone-soft) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 20%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  animation: rise 0.5s var(--ease-out) both;
 }
 .bubble.from-elder { align-self: flex-start; border-bottom-left-radius: 8px; }
 .bubble.from-child { align-self: flex-end; border-bottom-right-radius: 8px; }
 
 .bubble .who {
   display: flex; align-items: center; gap: 0.5em;
-  font-size: var(--step--1); font-weight: 700; color: var(--tone-ink); letter-spacing: 0.01em;
+  font-size: 0.8125rem; font-weight: 750; color: var(--tone-ink); letter-spacing: 0.01em;
 }
-.bubble .who::before {
-  content: ""; width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--tone); flex: none;
-}
+.bubble .who::before { content: ""; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--tone); flex: none; }
 .bubble .translated {
-  margin: var(--space-2) 0 0; font-size: var(--step-2); line-height: 1.4; font-weight: 500; color: var(--ink);
+  margin: var(--space-2) 0 0; font-family: var(--font-display); font-size: var(--step-3);
+  line-height: 1.2; font-weight: 700; letter-spacing: -0.025em; color: var(--ink);
   animation: fade 0.6s 0.12s var(--ease-out) both;
 }
 .bubble .heard {
-  margin: var(--space-2) 0 0; padding-left: var(--space-3);
-  border-left: 3px solid color-mix(in srgb, var(--tone) 45%, transparent);
-  font-size: var(--step-0); color: var(--muted);
+  margin: var(--space-2) 0 0; font-size: var(--step-0); color: var(--muted);
   animation: fade 0.6s 0.25s var(--ease-out) both;
 }
 .bubble .meta { margin-top: var(--space-3); }
 .bubble .replay { margin-top: var(--space-3); }
-.bubble.playing .replay::before { animation: pulse-soft 0.9s ease-in-out infinite; }
+.bubble.playing .replay::before { animation: blink 0.9s ease-in-out infinite; }
 
-@keyframes rise { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes pulse-soft { 50% { opacity: 0.35; } }
 
 /* ---- time per step: a tiny stacked bar with a legend ------------------- */
 
 .stagebar {
-  display: flex; gap: 2px; width: 100%; max-width: 18rem; height: 8px;
+  display: flex; gap: 2px; width: 100%; max-width: 16rem; height: 6px;
   border-radius: var(--radius-pill); overflow: hidden;
   background: color-mix(in srgb, var(--muted) 22%, transparent);
 }
@@ -395,12 +512,12 @@ select:hover { border-color: var(--tone); }
 
 .stage-legend {
   list-style: none; margin: var(--space-2) 0 0; padding: 0;
-  display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem;
+  display: flex; flex-wrap: wrap; gap: 0.15rem 0.85rem;
   font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums;
 }
 .stage-legend li { display: inline-flex; align-items: center; gap: 0.4em; }
-.stage-legend .dot { width: 0.6rem; height: 0.6rem; border-radius: 3px; flex: none; }
-.stage-legend .total { color: var(--ink); font-weight: 600; }
+.stage-legend .dot { width: 0.55rem; height: 0.55rem; border-radius: 3px; flex: none; }
+.stage-legend .total { color: var(--ink); font-weight: 650; }
 
 @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
@@ -408,7 +525,7 @@ select:hover { border-color: var(--tone); }
 
 .empty {
   margin: 0; padding: var(--space-6) var(--space-5); text-align: center; color: var(--muted);
-  border: 2px dashed var(--line-strong); border-radius: var(--radius-lg);
+  border: 1.5px dashed var(--line-strong); border-radius: var(--radius-lg);
 }
 
 /* ---- motion preferences ------------------------------------------------ */
@@ -418,4 +535,5 @@ select:hover { border-color: var(--tone); }
     animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .stage::before { animation: none; }
 }
