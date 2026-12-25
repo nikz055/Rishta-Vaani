@@ -38,6 +38,10 @@ and as voice. The sender's real voice can always be played too.
 - **Today's family news, for Nani.** One button on her screen: an open model on Sarvam Token
   Factory retells what everyone said today, warmly and in her language, and Bulbul reads it
   to her. If the retelling drops any number, time or date, she hears the messages as sent.
+- **Requests don't get lost.** When a message asks someone to do something ("tell Mama to bring
+  my BP medicine on Sunday"), Sarvam 105B spots it and that person gets a card in their own
+  language with *I'll do it*. Tapping it sends the promise back, so Nani hears "I'll bring your
+  BP medicine on Sunday" in Hindi. Ordinary chat never reaches the model.
 - **Elders get a simple screen:** new messages play aloud by themselves, words are large,
   and one big button records a reply that sends itself when they stop talking. No typing,
   no app, no account.

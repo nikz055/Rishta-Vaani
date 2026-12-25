@@ -335,3 +335,15 @@ body.elder .play { min-height: 56px; font-size: var(--step-1); padding: 0 1.3rem
 
 /* Nani's daily bulletin button sits above "play again" */
 .elder-news { font-weight: 800; }
+
+/* Request cards */
+.ask { margin: 0.55rem 0 0.25rem; padding: 0.6rem 0.75rem; border-radius: 12px;
+  background: color-mix(in srgb, var(--accent, #c2410c) 8%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent, #c2410c) 30%, transparent); }
+.ask[hidden] { display: none; }
+.ask.done { background: color-mix(in srgb, #16a34a 8%, var(--card)); border-color: color-mix(in srgb, #16a34a 30%, transparent); }
+.ask-what { margin: 0; font-weight: 650; }
+.ask-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+.ask-row button { border-radius: 999px; padding: 0.45rem 0.9rem; font-weight: 700; cursor: pointer;
+  border: 1px solid var(--line-strong); background: var(--card); color: inherit; }
+.ask-row .ask-yes { background: #16a34a; border-color: #16a34a; color: #fff; }
+.ask-row button[hidden] { display: none; }

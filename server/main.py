@@ -208,6 +208,27 @@ def create_app(
             return _error(404, "Open 'Before you call' first.")
         return Response(wav, media_type="audio/wav")
 
+    @app.post("/api/families/{family_id}/messages/{message_id}/accept")
+    async def family_accept(request: Request, family_id: str, message_id: str, m: str):
+        fam = families.get(family_id)
+        if fam is None or m not in fam.members:
+            return _error(404, "This family chat link no longer works.")
+        if not limiter.allow(f"{visitor_id(request)}:{family_id}"):
+            return _error(429, "Lots of messages in a short time. Please wait a few minutes.")
+        try:
+            msg = await families.accept(fam, message_id, m)
+        except KeyError as e:
+            return _error(404, str(e).strip("'\""))
+        except PermissionError as e:
+            return _error(403, str(e))
+        except ValueError as e:
+            return _error(409, str(e))
+        except cost.BudgetExceeded as e:
+            return _error(429, f"Spending cap reached: {e}")
+        except SarvamError as e:
+            return _error(502, f"The language service returned an error ({e.status}). Please try again.")
+        return msg.view_for(fam, m)
+
     @app.get("/api/families/{family_id}/bulletin")
     async def family_bulletin(request: Request, family_id: str, m: str):
         fam = families.get(family_id)

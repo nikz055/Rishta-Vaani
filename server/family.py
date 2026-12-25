@@ -20,6 +20,7 @@ from rishta.languages import LANGUAGES
 from rishta.message import Member, Processed, photo_text, process_message
 from rishta.bulletin import make_bulletin, todays_items
 from rishta.prep import prepare_call, recent_lines
+from rishta.requests import Request, find_request, translate_task
 
 MAX_FAMILIES = 200
 MAX_MEMBERS = 8
@@ -41,7 +42,26 @@ class Message:
     result: Processed
     original_audio: bytes | None = None
     photo: bytes | None = None
+    request: Request | None = None
     voices: dict = field(default_factory=dict)   # member id -> wav bytes
+
+    def request_view(self, fam: "Family", member_id: str) -> dict | None:
+        q = self.request
+        if q is None:
+            return None
+        me = fam.members[member_id]
+        asker = fam.members[q.from_id]
+        to = [fam.members[i] for i in q.to_ids if i in fam.members]
+        done = fam.members.get(q.accepted_by)
+        return {
+            "id": q.id,
+            "from": asker.address_as or asker.name,
+            "to": [m.name for m in to] or ["anyone"],
+            "task": q.task.get(me.lang) or q.task_en,
+            "for_me": q.for_member(member_id),
+            "status": q.status,
+            "accepted_by": done.name if done else "",
+        }
 
     def view_for(self, fam: "Family", member_id: str) -> dict:
         sender = fam.members[self.sender_id]
@@ -66,6 +86,7 @@ class Message:
             "may_have_lost": d.lost,
             "original_url": f"{base}/original" if self.original_audio else None,
             "photo_url": f"{base}/photo" if self.photo else None,
+            "request": self.request_view(fam, member_id),
             "voice_url": f"{base}/voice?m={member_id}",
             "stages_ms": self.result.stages_ms,
             "total_ms": self.result.total_ms,
@@ -136,7 +157,8 @@ class FamilyHub:
     # ---- messages ----------------------------------------------------------
 
     async def send(self, fam: Family, sender_id: str, *, audio: bytes | None = None,
-                   text: str | None = None, photo: bytes | None = None) -> Message:
+                   text: str | None = None, photo: bytes | None = None,
+                   accepting: str | None = None) -> Message:
         sender = fam.members[sender_id]
         kind = "photo" if photo else "voice" if audio else "text"
         await self.broadcast(fam, {"type": "composing", "from": sender.name, "kind": kind},
@@ -152,7 +174,57 @@ class FamilyHub:
         del fam.messages[:-MAX_MESSAGES]
         for mid in fam.members:
             await self.push(fam, mid, {"type": "message", "message": msg.view_for(fam, mid)})
+        if accepting is None:
+            job = self._spot_request(fam, msg)
+            if getattr(self.get_client().s, "mock", False):
+                await job                       # offline: at once, so tests see it
+            else:
+                asyncio.create_task(job)        # live: never slows the message down
         return msg
+
+    async def _spot_request(self, fam: Family, msg: Message) -> None:
+        """If the message asks someone to do something, attach a request card and push it."""
+        try:
+            await asyncio.to_thread(self._make_request, fam, msg)
+        except Exception:
+            return
+        if msg.request is not None:
+            for mid in fam.members:
+                await self.push(fam, mid, {"type": "request", "message_id": msg.id,
+                                           "request": msg.request_view(fam, mid)})
+
+    def _make_request(self, fam: Family, msg: Message) -> None:
+        client = self.get_client()
+        sender = fam.members[msg.sender_id]
+        members = list(fam.members.values())
+        english = next((d.text for d in msg.result.deliveries.values() if d.lang == "en-IN"), "")
+        found = find_request(client, sender, members, msg.result.source_text, english)
+        if found is None:
+            return
+        to, task_en, reply_en, inr = found
+        words = [w for m in members for w in (m.address_as, m.name, *m.pet_names) if w]
+        task, more = translate_task(client, task_en, {m.lang for m in members}, words)
+        msg.request = Request(id=_id(5), message_id=msg.id, from_id=sender.id, to_ids=to,
+                              task_en=task_en, reply_en=reply_en, task=task, inr=inr + more)
+
+    async def accept(self, fam: Family, message_id: str, member_id: str) -> Message:
+        """The asked person taps "I'll do it": the card closes for everyone, and a real
+        message goes back to the asker, so they read and hear the promise in their language."""
+        msg = self.find(fam, message_id)
+        q = msg.request if msg else None
+        if q is None:
+            raise KeyError("No request on that message.")
+        if not q.for_member(member_id):
+            raise PermissionError("This request was for someone else.")
+        if q.status != "open":
+            raise ValueError("Someone already said they'll do it.")
+        q.status, q.accepted_by = "accepted", member_id
+        for mid in fam.members:
+            await self.push(fam, mid, {"type": "request", "message_id": msg.id,
+                                       "request": msg.request_view(fam, mid)})
+        asker = fam.members[q.from_id]
+        text = f"{asker.address_as or asker.name}, {q.reply_en.strip()}"
+        return await self.send(fam, member_id, text=text, accepting=q.id)
 
     def _process(self, sender: Member, fam: Family, audio, text, photo) -> Processed:
         client, members = self.get_client(), list(fam.members.values())

@@ -236,6 +236,7 @@ function connect() {
     if (ev.type === "message") onMessage(ev.message);
     else if (ev.type === "composing") composing(`${ev.from} ${ev.kind === "voice" ? "is sending a voice message…" : ev.kind === "photo" ? "is sending a photo to read…" : "is typing…"}`);
     else if (ev.type === "composing_done") composing("");
+    else if (ev.type === "request") onRequest(ev.message_id, ev.request);
     else if (ev.type === "presence") presence(ev.online);
     else if (ev.type === "members") { fam.members = ev.members; updatePrep(); notice(`${ev.members[ev.members.length - 1].name} joined the chat`); }
     else if (ev.type === "error") fatal(ev.message);
@@ -302,6 +303,9 @@ function render(m) {
   voice.textContent = me.is_elder ? `▶ ${w("listen").replace("…", "")}` : `▶ In ${m.lang_name.split(" · ").pop()}`;
   voice.onclick = () => queue(() => play(m.voice_url, voice));
 
+  el._m = m;
+  renderAsk(el, m);
+
   const notes = $(".notes", el);
   notes.replaceChildren();
   for (const n of m.notes || []) {
@@ -316,6 +320,45 @@ function render(m) {
   $(".meta", el).textContent = me.is_elder ? "" :
     `${new Date(m.ts * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ready in ${secs} s · ₹${m.inr.toFixed(2)}`;
   el.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+
+// ---- request cards: "Nani asks Karthik to…", with I'll do it / reply ----
+function renderAsk(el, m) {
+  const box = $(".ask", el), q = m.request;
+  box.hidden = !q;
+  if (!q) return;
+  const yes = $(".ask-yes", box), reply = $(".ask-reply", box);
+  const to = q.to.join(", ");
+  if (q.status === "accepted") {
+    $(".ask-what", box).textContent = `✓ ${q.accepted_by} will do it: ${q.task}`;
+    box.classList.add("done");
+  } else {
+    $(".ask-what", box).textContent = q.for_me ? `📌 ${q.from} asks you: ${q.task}` : `📌 ${q.from} asks ${to}: ${q.task}`;
+    box.classList.remove("done");
+  }
+  const open = q.status === "open" && q.for_me;
+  yes.hidden = reply.hidden = !open;
+  reply.textContent = `Reply to ${q.from}`;
+  yes.onclick = async () => {
+    yes.disabled = true;
+    const res = await fetch(`/api/families/${famId}/messages/${m.id}/accept?m=${me.id}`, { method: "POST" });
+    const data = await res.json().catch(() => ({}));
+    yes.disabled = false;
+    if (!res.ok) { notice(data.error || w("failed")); return; }
+    render(data);
+  };
+  reply.onclick = () => {
+    text.value = `${q.from}, `;
+    text.dispatchEvent(new Event("input"));
+    text.focus();
+  };
+}
+
+function onRequest(id, q) {
+  const el = seen.get(id);
+  if (!el || !el._m) return;
+  el._m.request = q;
+  renderAsk(el, el._m);
 }
 
 // One sound at a time, in order.
