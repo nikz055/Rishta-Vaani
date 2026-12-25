@@ -1,39 +1,51 @@
 # Rishta Vaani
 
-**One family chat. Everyone in their own language.**
+**Oceans apart. Languages apart. One family chat.**
 
-Many grandparents speak an Indian language at home; many grandchildren, especially those
-growing up abroad, are more at ease in English, and cousins may read a third language.
-In a Rishta Vaani family chat, anyone talks or types in any language (no language picker:
-it is detected), and everyone receives each message in their own language, as text and as
-a voice. The sender's real voice can always be played too.
+**Try it:** https://rishta-vaani.onrender.com (free server: the first visit after a quiet spell takes about a minute to wake up)
 
+India has the world's largest diaspora: about 18 million people born in India live in another
+country (UN DESA, International Migrant Stock 2020). Their children often grow up in English,
+while Nani and Nana still speak Hindi, Tamil or Malayalam at home, and the weekly call ends
+up with a parent translating in the middle.
+
+Rishta Vaani is one chat for the whole family. Anyone talks or types in their own language
+(no language picker: it is detected), and everyone receives each message in theirs, as text
+and as voice. The sender's real voice can always be played too.
+
+- **It keeps the relationship, not just the words.** Family words survive ("Nani", not
+  "Grandma"; a pet name instead of "Son" when Nani writes "बेटा" to a granddaughter), a
+  grandparent is addressed with respect (आप), and kin words take the listener's gender.
+  Every change comes with a short note saying what was kept and why.
+- **It checks the meaning.** Each translation is compared with what was said. If a
+  medicine, a "don't" or a number went missing, it is translated again sentence by sentence;
+  if that still loses it, the message carries a visible warning instead of a confident
+  wrong sentence.
 - **Elders get a simple screen:** new messages play aloud by themselves, words are large,
-  and one big button records a reply that sends itself when they stop talking. No typing.
-- **One translation per language, not per person,** and each person's spoken version is
-  made only when someone plays it.
+  and one big button records a reply that sends itself when they stop talking. No typing,
+  no app, no account.
+- **One link for the family.** The first person types their name, taps who they are
+  (Nani, Mum, Grandson...) and picks a language. Everyone else opens the same link, on
+  WhatsApp if they like, and does the same for themselves. Each phone remembers its person.
+- **Light by default, dark on request** (the sun/moon button, or `?theme=dark` in a link).
 - **Live call** (`/call`) and **one-screen mode** (`/one-screen`) use the same engine.
 
-Open http://localhost:8000 to set up a family: names, how the grandchildren address each
-person (Nani, Dadaji, Mummy), pet names, and the language each person reads and hears in.
-Each person gets their own link.
-
 It works with 11 languages: Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi,
-Gujarati, Punjabi, Odia and English. Each side picks its own.
+Gujarati, Punjabi, Odia and English.
 
 ## How it works
 
 ```
-tap to speak ─► 16 kHz WAV in the browser, sent over the call's WebSocket
-             ─► Saaras v4      speech to text, in the speaker's language
-             ─► Mayura         into Indian languages: classic spoken style (few English words), speaker's gender
-                Sarvam Translate into English: plain English
-             ─► Bulbul v4      speech in the listener's language (a little slower for elders)
-             ─► played back, with both captions, time per step and cost per turn
+talk or type ─► Saaras v4 / text language ID   what was said, and in which language
+             ─► for each language in the family, once:
+                  Mayura (classic spoken style)  into Indian languages, speaker's gender
+                  Sarvam Translate              into English, and between Indian languages
+             ─► meaning check                   medicine, "don't", numbers still there? if not, retry
+             ─► relationship layer              family words, respect, pet names; Sarvam 105B rewrite only when a check fails
+             ─► Bulbul v3                        each person's voice version, made when they press play
+             ─► pushed to every phone over WebSockets, with the "kept, and why" notes
 ```
 
-- **Turn by turn.** While a translation is being made or played, both microphones pause, so
-  the translated voice is never picked up and translated again.
 - **Every step is timed and costed.** Each turn shows how long speech-to-text, translation
   and speech took, and what it cost in rupees.
 - **Spending is capped.** Every paid call is checked against a daily cap and a per-run cap,
@@ -42,9 +54,11 @@ tap to speak ─► 16 kHz WAV in the browser, sent over the call's WebSocket
 - **Private by default.** The turn log keeps timings and costs only, never what was said.
   Audio is not stored.
 
-Sarvam products used: Saaras (speech to text), Mayura (translation into Indian languages),
-Sarvam Translate (translation into English), Bulbul (text to speech), and Sarvam 105B and
-Sarvam Prism in the API tests under `spikes/`.
+Sarvam products used: Saaras (speech to text, and spoken-language detection), text language
+identification (typed messages, including Hindi typed in English letters), Mayura
+(translation into Indian languages), Sarvam Translate (into English and between Indian
+languages), Sarvam 105B (rewrites that keep family words and respect), Bulbul (text to
+speech), and Sarvam Prism in the API tests under `spikes/`.
 
 ## Run it
 
@@ -54,25 +68,10 @@ cp .env.example .env              # then put your Sarvam API key in .env
 python -m uvicorn server.main:app --port 8000
 ```
 
-Open http://localhost:8000 and choose each person's language and voice: Hindi, Bengali,
-Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia or English. You get two
-links, one for the elder and one for the grandchild. Each opens on its own device.
-
-- **Elder's screen:** one big button, large words in the elder's language, a sound when the
-  other person joins, and a reconnect button that is always there. No settings.
-- **Grandchild's screen:** what was said and its translation, with the time each stage took
-  and its cost in rupees.
-- **One turn at a time:** tap, speak, tap again. While a turn is being translated or played,
-  both microphones wait. If both people finish at once, the second turn goes next.
-- **Dropped connection:** the page reconnects to the same call by itself and says so.
-
-Calls live in the server's memory, so a restart ends them. Phones only allow the microphone
-on an https address (or localhost), so put the server behind https to use two phones.
-
-**One-screen mode** (http://localhost:8000/one-screen) puts both people on one page, for
-trying it alone.
-
-Set `MOCK=1` in `.env` to run everything with canned responses and no API calls.
+Open http://localhost:8000, press **Start your family chat**, and answer three things: your
+name, who you are in the family, and your language. Share the family link it gives you; each
+relative who opens it does the same for themselves. `MOCK=1` runs everything with canned
+answers, so the screens can be tried without an API key or any spending.
 
 ## Tests
 
@@ -95,13 +94,17 @@ python -m rishta.cost                      # what has been spent today
 | `rishta/sarvam.py` | One client for every Sarvam API: mock mode, cache, spending caps, cost log |
 | `rishta/turn.py` | One spoken turn: speech → text → translation → speech. No web code |
 | `rishta/languages.py` | The 11 supported languages |
+| `rishta/message.py` | One family message: detect, translate per language, check, keep notes |
+| `rishta/relationship.py` | The relationship layer: family words, respect, pet names, rewrite only when a check fails |
+| `rishta/meaning.py` | Compares each translation with the original: health words, negation, numbers, kin-word gender |
 | `rishta/rules/` | Rule files and checks for respect, kinship words, and numbers or negation that must not change |
-| `server/` | FastAPI app: call rooms over WebSockets, the one-screen turn endpoint, per-visitor limits |
-| `web/` | Start page, the two call screens, one-screen mode, shared theme |
+| `server/` | FastAPI app: family chats and joining, call rooms over WebSockets, the one-screen endpoint, per-visitor limits |
+| `web/` | Landing page, family chat and elder screen, call screens, one-screen mode, shared theme |
 | `spikes/` | Small scripts that try each API and compare approaches |
 | `tests/` | Offline tests |
 
 ## Status
 
-Work in progress. The respect and kinship checks are written but not yet used in calls, and
-none of the rule files has been reviewed by a native speaker yet.
+Work in progress. Live and usable. Not yet done: a native-speaker review of the rule files
+(Hindi, Tamil and English health words have had a first check; the other eight languages
+have not), and a measured before-and-after evaluation.
