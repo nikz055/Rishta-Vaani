@@ -216,3 +216,32 @@
 .src { display: block; margin-top: 0.75rem; font-size: 0.8rem; color: var(--muted); }
 .why-copy p:not(.eyebrow) { color: var(--muted); font-size: 1.08rem; max-width: 36rem; }
 .why-copy h2 { margin-bottom: 1.25rem; }
+
+/* ---- measured ---- */
+.proof-lede { color: var(--muted); max-width: 46rem; margin: 0.8rem 0 2rem; font-size: 1.05rem; }
+.proof-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+@media (max-width: 960px) { .proof-grid { grid-template-columns: repeat(2, 1fr); } }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 1.25rem 1.3rem; display: flex; flex-direction: column; gap: 0.25rem; box-shadow: var(--shadow-1); }
+.stat b { font-size: clamp(2.1rem, 1.6rem + 1.6vw, 2.9rem); line-height: 1; letter-spacing: -0.02em; color: var(--ink); }
+.stat b small { font-size: 0.45em; color: var(--muted); font-weight: 600; margin-left: 0.15rem; }
+.stat span { color: var(--ink); font-weight: 600; }
+.stat i { color: var(--muted); font-style: normal; font-size: 0.9rem; }
+.stat.hi { background: color-mix(in srgb, var(--marigold) 12%, var(--card)); border-color: color-mix(in srgb, var(--marigold) 40%, var(--line)); }
+.proof-ex { display: grid; gap: 0.6rem; margin-top: 1.25rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 1.25rem 1.4rem; }
+.proof-ex p { margin: 0; }
+.proof-note { color: var(--muted); font-size: 0.92rem; margin: 1rem 0 0; max-width: 52rem; }
+.proof-note a { color: inherit; }
+
+/* ---- more than translation ---- */
+.more-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; margin-top: 2.5rem; }
+.feat { grid-column: span 2; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 1.4rem; display: flex; flex-direction: column; gap: 0.55rem; }
+.feat-lead { grid-column: span 3; background: color-mix(in srgb, var(--marigold) 9%, var(--card)); }
+.feat:nth-child(2) { grid-column: span 3; }
+.feat h3 { font-size: 1.3rem; margin: 0; }
+.feat p { margin: 0; color: var(--muted); }
+.feat p em { color: var(--ink); font-style: normal; font-weight: 600; }
+.feat-ico { font-size: 1.6rem; }
+.feat-ex { display: grid; gap: 0.2rem; margin-top: 0.4rem !important; padding: 0.7rem 0.85rem; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+.feat-ex span { color: var(--ink); font-size: 1.1rem; font-weight: 600; }
+.feat-ex em { font-size: 0.95rem; }
+@media (max-width: 960px) { .more-grid { grid-template-columns: 1fr; } .feat, .feat-lead, .feat:nth-child(2) { grid-column: auto; } }
