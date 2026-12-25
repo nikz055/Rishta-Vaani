@@ -46,10 +46,23 @@ def test_turn_runs_three_stages_and_logs_numbers_only(tmp_path):
 
     sent = json.loads(server.requests[1].content)
     assert sent["source_language_code"] == "hi-IN" and sent["target_language_code"] == "en-IN"
-    assert sent["speaker_gender"] == "Female"
 
     log = (tmp_path / "logs" / "turns.jsonl").read_text(encoding="utf-8")
     assert "नमस्ते" not in log and '"heard_chars": 6' in log
+
+
+def test_english_listeners_get_sarvam_translate_and_others_get_mayura(tmp_path):
+    c, server = live_client(tmp_path)
+    translate_turn(c, silent_wav(1.0), "hi-IN", "en-IN", speaker_gender="Female")
+    to_english = json.loads(server.requests[1].content)
+    assert to_english["model"] == "sarvam-translate:v1" and to_english["mode"] == "formal"
+    assert "speaker_gender" not in to_english
+
+    c, server = live_client(tmp_path)
+    translate_turn(c, silent_wav(1.0), "en-IN", "hi-IN", speaker_gender="Female")
+    to_hindi = json.loads(server.requests[1].content)
+    assert to_hindi["model"] == "mayura:v1" and to_hindi["mode"] == "modern-colloquial"
+    assert to_hindi["speaker_gender"] == "Female"
 
 
 def test_indian_language_listener_hears_slower_speech(tmp_path):

@@ -10,7 +10,20 @@ from dataclasses import asdict, dataclass, field
 from rishta.languages import GENDERS, check_language
 from rishta.sarvam import SarvamClient
 
-MAX_TRANSLATE_CHARS = 1000  # Mayura's limit per request
+MAX_TRANSLATE_CHARS = 1000  # the translation API's limit per request
+
+
+def translation_settings(target: str) -> dict:
+    """Which translation model to use for a target language.
+
+    Into English, Mayura's everyday style often answers in Hindi written in Latin
+    letters when the sentence has a family word ("Beta, aapki studies kaisi hai?"),
+    so English goes through Sarvam Translate, which gives plain English. Into Indian
+    languages, Mayura's everyday style sounds natural and keeps the speaker's gender.
+    """
+    if target == "en-IN":
+        return {"model": "sarvam-translate:v1", "mode": "formal"}
+    return {"model": "mayura:v1", "mode": "modern-colloquial"}
 
 
 class TurnError(ValueError):
@@ -58,7 +71,9 @@ def translate_turn(
     if len(heard) > MAX_TRANSLATE_CHARS:
         raise TurnError("That was too long to translate in one go. Please say it in shorter parts.")
 
-    tr = client.translate(heard, source, target, speaker_gender=speaker_gender)
+    settings = translation_settings(target)
+    gender = speaker_gender if settings["model"].startswith("mayura") else None
+    tr = client.translate(heard, source, target, speaker_gender=gender, **settings)
     translated = (tr.data.get("translated_text") or "").strip()
     if not translated:
         raise TurnError("The translation came back empty. Please try again.")
