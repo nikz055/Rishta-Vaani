@@ -79,6 +79,7 @@
       el.classList.add("in");
       if (el.matches(".stat")) countUp(el.querySelector("b, .stat-num") || el);
       if (el.matches(".flow")) el.classList.add("run");
+      if (el.matches(".rv-panel")) el.querySelectorAll(".gens").forEach((g) => g.classList.add("run"));
       io.unobserve(el);
     }
   }, { threshold: 0.18, rootMargin: "0px 0px -6% 0px" });

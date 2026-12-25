@@ -90,48 +90,46 @@
     </section>
 
     <!-- Why this matters -->
-    <section class="why-sec">
-      <div class="stat">
-        <p class="stat-num">18 million</p>
-        <p class="stat-cap">people born in India live in another country, more than from any other country on earth.<span class="src">UN DESA, International Migrant Stock 2020</span></p>
+    <section class="why-sec v2">
+      <p class="eyebrow">The quiet cost of moving abroad</p>
+      <h2>The calls get shorter<br>with every generation.</h2>
+      <div class="gens" aria-label="Today a parent translates between Nani and the grandchild. With Rishta Vaani they talk directly.">
+        <svg class="gens-svg" viewBox="0 0 900 240" aria-hidden="true">
+          <path class="g-link g-left" d="M170 150 C 290 150, 330 150, 450 150"/>
+          <path class="g-link g-right" d="M450 150 C 570 150, 610 150, 730 150"/>
+          <path class="g-direct" d="M170 130 C 330 10, 570 10, 730 130"/>
+          <path class="g-direct flowing" d="M170 130 C 330 10, 570 10, 730 130"/>
+          <g class="g-bubble b1"><rect x="-22" y="-14" width="44" height="28" rx="10"/><text y="5" lang="hi">हाँ</text></g>
+          <g class="g-bubble b2"><rect x="-26" y="-14" width="52" height="28" rx="10"/><text y="5">Yes</text></g>
+        </svg>
+        <div class="g-node n-nani"><span class="g-face">न</span><b>Nani</b><i>Hindi</i></div>
+        <div class="g-node n-mid"><span class="g-face">M</span><b>Mum</b><i>translating</i></div>
+        <div class="g-node n-kid"><span class="g-face">A</span><b>Ananya</b><i>English</i></div>
+        <p class="g-cap"><span class="c-a">Today: Mum sits in the middle.</span><span class="c-b">With Rishta Vaani: they just talk.</span></p>
       </div>
-      <div class="why-copy">
-        <p class="eyebrow">The quiet cost of moving abroad</p>
-        <h2>The calls get shorter<br>with every generation.</h2>
-        <p>Parents move for work and raise their children in English. The children understand a little of Nani's language, speak less, and soon the weekly call is a parent translating in the middle. Grandparents miss the small daily things, and the grandchildren miss the stories.</p>
-        <p>Rishta Vaani gives every person in the family their own language in one shared chat, and speaks the way your family speaks, so nobody has to sit in the middle.</p>
+      <div class="stat why-stat">
+        <p class="stat-num">18 million</p>
+        <p class="stat-cap">people born in India live abroad, more than from any other country.<span class="src">UN DESA, 2020</span></p>
       </div>
     </section>
 
     <!-- What plain translation loses, and what this keeps -->
-    <section class="keeps" id="keeps">
+    <section class="keeps v2" id="keeps">
       <p class="eyebrow">Translation that knows who you are talking to</p>
       <h2>Plain translation gets the words.<br>It loses the family.</h2>
-      <div class="keep-grid">
-        <article class="keep">
-          <h3>Family words</h3>
-          <p class="said" lang="hi">“नानी, आपने खाना खा लिया?”</p>
-          <p class="bad"><span>Plain</span>“<s>Grandma</s>, have you eaten?”</p>
-          <p class="good"><span>Rishta Vaani</span>“Nani, have you eaten?”</p>
-          <p class="why">She is Nani to you, not a generic grandma. Pet names stay too: <em>बेटा</em> to a granddaughter becomes <em>Annu</em>, not “Son”.</p>
-        </article>
-        <article class="keep">
-          <h3>Respect</h3>
-          <p class="said">“Did you eat? Come visit us soon.”</p>
-          <p class="good"><span>Rishta Vaani</span><span lang="hi">“नानी, क्या आपने खाना खाया? जल्दी ही हमारे यहाँ आइएगा।”</span></p>
-          <p class="why">To a grandparent it uses <em>aap</em> and adds "Nani" where a grandchild would, warm, not stiff. To a child it stays affectionate.</p>
-        </article>
-        <article class="keep">
-          <h3>Meaning</h3>
-          <p class="said" lang="hi">“पढ़ाई कैसी चल रही है? दवाई मत भूलना।”</p>
-          <p class="bad"><span>Plain</span>“Don't forget your <s>studies</s>.”</p>
-          <p class="good"><span>Rishta Vaani</span>“Don't forget the medicine.”</p>
-          <p class="why">Every translation is checked against what was said. A lost medicine, “don't” or number is translated again, or flagged, never silently dropped.</p>
-        </article>
+      <div class="swaps">
+        <article class="swap" style="--d:0s"><p class="sw-lab">Family word</p>
+          <p class="sw-line">“<span class="slot"><s>Grandma</s><b>Nani</b></span>, have you eaten?”</p></article>
+        <article class="swap" style="--d:.6s"><p class="sw-lab">Respect</p>
+          <p class="sw-line" lang="hi">“<span class="slot"><s>तुमने</s><b>आपने</b></span> खाना खाया?”</p></article>
+        <article class="swap" style="--d:1.2s"><p class="sw-lab">Pet name</p>
+          <p class="sw-line">“<span class="slot"><s>Son</s><b>Annu</b></span>, how are your studies?”</p></article>
+        <article class="swap" style="--d:1.8s"><p class="sw-lab">Meaning</p>
+          <p class="sw-line">“Don't forget the <span class="slot"><s>studies</s><b>medicine</b></span>.”</p></article>
       </div>
+      <p class="sw-key"><span class="k-bad">Plain translation</span><span class="k-good">Rishta Vaani</span></p>
     </section>
 
-    <!-- Measured -->
     <!-- What happens to each message -->
     <section class="pipe" id="inside">
       <p class="eyebrow">Inside every message</p>
@@ -151,94 +149,99 @@
         <li><b>Meaning checked</b><span>Word by word + Sarvam Prism</span></li>
         <li><b>Voiced</b><span>Sarvam Bulbul</span></li>
       </ol>
-      <p class="flow-more">Plus Dictate for long stories, Document AI for photos, and Token Factory for Nani's daily news. Every message shows these steps under "How this was made".</p>
+      <p class="plus"><span>+ Dictate</span><span>+ Document AI</span><span>+ Token Factory</span></p>
     </section>
 
-    <section class="proof" id="proof">
+    <section class="proof v2" id="proof">
       <p class="eyebrow">Measured, not claimed</p>
       <h2>We tested it against plain translation.</h2>
-      <p class="proof-lede">60 Hindi ↔ English lines between grandparents and grandchildren, each listing what must come through. Same lines, same rules for both.</p>
+      <p class="proof-lede">60 grandparent and grandchild lines. Same rules for both.</p>
       <div class="proof-grid">
-        <div class="stat"><b>29<small>/38</small></b><span>family words kept</span><i>plain: 14</i></div>
-        <div class="stat"><b>30<small>/32</small></b><span>respectful to elders</span><i>plain: 25</i></div>
-        <div class="stat"><b>35<small>/38</small></b><span>numbers, “don't” and medicine kept</span><i>plain: 29</i></div>
-        <div class="stat hi"><b>47<small>/60</small></b><span>lines with everything right</span><i>plain: 26</i></div>
+        <div class="stat"><b>29<small>/38</small></b><span>family words kept</span><span class="vs" aria-hidden="true"><i class="p" style="--w:37%"></i><i class="o" style="--w:76%"></i></span><i>plain: 14</i></div>
+        <div class="stat"><b>30<small>/32</small></b><span>respectful to elders</span><span class="vs" aria-hidden="true"><i class="p" style="--w:78%"></i><i class="o" style="--w:94%"></i></span><i>plain: 25</i></div>
+        <div class="stat"><b>35<small>/38</small></b><span>numbers, “don't”, medicine</span><span class="vs" aria-hidden="true"><i class="p" style="--w:76%"></i><i class="o" style="--w:92%"></i></span><i>plain: 29</i></div>
+        <div class="stat hi"><b>47<small>/60</small></b><span>everything right</span><span class="vs" aria-hidden="true"><i class="p" style="--w:43%"></i><i class="o" style="--w:78%"></i></span><i>plain: 26</i></div>
       </div>
       <div class="proof-ex">
         <p class="said" lang="hi">“बेटा, दवाई मत भूलना, रोज़ सुबह 8 बजे एक गोली लेनी है।”</p>
         <p class="bad"><span>Plain</span>“<s>Beta, apni khud ko rokne ja rahe hain, isliye dawai ka sehla nahi lena chahiye.</s>”</p>
         <p class="good"><span>Rishta Vaani</span>“Annu, don't forget your medicine. Take one tablet every morning at 8 AM.”</p>
       </div>
-      <p class="proof-note">A first test: lines written for it, scored by word rules on one run, before recordings of real grandparents. It still misses 13 lines, and when it isn't sure the meaning survived, it says so on the message. Details in the <a href="https://github.com/nikz055/Rishta-Vaani#does-it-help-a-first-before-and-after-test">README</a>.</p>
+      <p class="proof-note">A first test on written lines, before real recordings. 13 lines still missed: <a href="https://github.com/nikz055/Rishta-Vaani#does-it-help-a-first-before-and-after-test">see the README</a>.</p>
     </section>
 
     <!-- More than translation -->
-    <section class="more" id="more">
+    <section class="more v2" id="more">
       <p class="eyebrow">More than translation</p>
       <h2>A family chat that keeps<br>the family talking.</h2>
       <div class="more-grid">
         <article class="feat feat-lead">
           <span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v11H9l-4 4z"/><path d="M9 9h6M9 12h4"/></svg></span>
           <h3>Before you call Nani</h3>
-          <p>One tap shows what she shared this week, in your language, and a line to say to her in hers, with English letters and audio to practise.</p>
-          <p class="feat-ex"><span lang="hi">नानी, आपके घुटने का दर्द अब कैसा है?</span><em>Nani, aapke ghutne ka dard ab kaisa hai?</em></p>
+          <p>Her week, and a line to say to her.</p>
+          <div class="feat-ex"><span lang="hi">नानी, आपके घुटने का दर्द अब कैसा है?</span><em>Nani, aapke ghutne ka dard ab kaisa hai?</em>
+            <span class="say-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
           <p class="tags"><span>Sarvam 105B</span><span>Transliterate</span><span>Bulbul</span></p>
+        </article>
+        <article class="feat feat-ask">
+          <span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v8"/></svg></span>
+          <h3>Requests don't get lost</h3>
+          <div class="ask-demo" aria-hidden="true">
+            <p class="ad-q">Nani asks Mama: <b>bring my BP medicine on Sunday</b></p>
+            <p class="ad-row"><span class="ad-btn">I'll do it</span><span class="ad-done">✓ Mama will do it</span></p>
+          </div>
+          <p class="tags"><span>Sarvam 105B</span><span>Translate</span></p>
         </article>
         <article class="feat">
           <span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l9-5"/><circle cx="15" cy="14" r="3"/><path d="M6 12h3M6 16h3"/></svg></span>
           <h3>Today's news, for Nani</h3>
-          <p>One button on her screen. The family's day, retold warmly in her language and read aloud. Every number, time and medicine kept.</p>
+          <p>The family's day, read aloud to her.</p>
           <p class="tags"><span>Token Factory</span><span>Bulbul</span></p>
-        </article>
-        <article class="feat">
-          <span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v8"/></svg></span>
-          <h3>Requests don't get lost</h3>
-          <p>“Tell Mama to bring my BP medicine on Sunday” becomes a card for Mama. He taps <em>I'll do it</em>, and Nani hears the promise in Hindi.</p>
-          <p class="tags"><span>Sarvam 105B</span><span>Translate</span></p>
         </article>
         <article class="feat">
           <span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
           <h3>Photos read aloud</h3>
-          <p>A wedding card, a letter, a note. Send a photo and everyone hears it in their own language, dates and names intact.</p>
+          <p>Letters and invites, in every language.</p>
           <p class="tags"><span>Document AI</span><span>Translate</span></p>
         </article>
         <article class="feat">
           <span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg></span>
           <h3>Long stories</h3>
-          <p>Voice messages up to three minutes, so Nani can tell the whole story of her wedding, and every grandchild hears it.</p>
+          <p>Three minutes of Nani, heard by all.</p>
           <p class="tags"><span>Dictate</span><span>Translate</span></p>
         </article>
       </div>
     </section>
 
     <!-- Made for Nani -->
-    <section class="nani">
-      <div class="nani-phone" aria-hidden="true">
-        <div class="np-msg"><b>Ananya</b><span lang="hi">नानी, क्या आपने खाना खाया?</span><i>▶ सुनिए</i></div>
-        <div class="np-msg"><b>Karthik</b><span lang="hi">नानी, आज मेरा मैच है!</span><i>▶ सुनिए</i></div>
-        <div class="np-btn" lang="hi">बोलने के लिए दबाएँ</div>
-      </div>
+    <section class="nani v2">
+      <div class="np" aria-hidden="true"><div class="np-scr">
+        <p class="np-hi" lang="hi">नमस्ते नानी</p>
+        <div class="np-m m1"><b>Ananya</b><span lang="hi">नानी, क्या आपने खाना खाया?</span><i class="np-play"><em></em><em></em><em></em><em></em><em></em></i></div>
+        <div class="np-m m2"><b>Karthik</b><span lang="hi">नानी, आज मेरा मैच है!</span></div>
+        <div class="np-news" lang="hi">आज का हाल सुनिए</div>
+        <div class="np-mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+      </div></div>
       <div class="nani-copy">
         <p class="eyebrow">Made for Nani</p>
         <h2>One big button.<br>Nothing to learn.</h2>
-        <ul class="ticks">
-          <li><b>New messages play aloud by themselves</b>, the sender's real voice first, then in her language.</li>
-          <li><b>Tap once and talk.</b> It sends on its own when she stops speaking. No typing.</li>
-          <li><b>Today's family news in one tap</b>, read aloud in her language.</li>
-          <li><b>Large text in her script</b>, no settings, no menus.</li>
-          <li><b>Opens from one link</b> on WhatsApp. No app to install, no password.</li>
+        <ul class="chips">
+          <li><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>Plays aloud by itself</li>
+          <li><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Tap once, talk</li>
+          <li><svg viewBox="0 0 24 24"><path d="M4 20 10 4h1l6 16M6.5 14h8"/></svg>Big text, her script</li>
+          <li><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>One link, no app</li>
         </ul>
       </div>
     </section>
 
     <!-- How it works -->
-    <section class="how" id="how">
+    <section class="how v2" id="how">
       <p class="eyebrow">How it works</p>
       <h2>Ten seconds to start.</h2>
-      <ol class="steps">
-        <li><span>01</span><h3>Start the chat</h3><p>Your name, who you are in the family, your language. That's it.</p></li>
-        <li><span>02</span><h3>Share one link</h3><p>Send it to the family group on WhatsApp.</p></li>
-        <li><span>03</span><h3>Everyone taps in</h3><p>Each person says who they are and picks their language. Then just talk.</p></li>
+      <ol class="steps steps2">
+        <li><span>01</span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><h3>Start a chat</h3></li>
+        <li><span>02</span><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><h3>Share one link</h3></li>
+        <li><span>03</span><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><h3>Everyone talks</h3></li>
       </ol>
     </section>
 
