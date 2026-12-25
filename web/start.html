@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rishta Vaani · Start a call</title>
+  <link rel="stylesheet" href="/static/theme.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/start.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Rishta Vaani</h1>
+      <p class="tagline">Talk to family in their language, and hear them in yours.</p>
+    </div>
+    <div class="status">
+      <span id="mock-badge" class="badge" hidden>Mock mode: no real calls</span>
+    </div>
+  </header>
+
+  <main>
+    <form id="new-call" class="new-call">
+      <h2>Start a call on two devices</h2>
+      <p class="lead">Choose how each person speaks. You'll get one link for the elder and one for the grandchild.</p>
+      <div class="people">
+        <fieldset class="person elder">
+          <legend>Elder</legend>
+          <label>Speaks <select id="elder-lang" aria-label="Elder's language"></select></label>
+          <label>Voice <select id="elder-gender" aria-label="Elder's gender"></select></label>
+        </fieldset>
+        <fieldset class="person child">
+          <legend>Grandchild</legend>
+          <label>Speaks <select id="child-lang" aria-label="Grandchild's language"></select></label>
+          <label>Voice <select id="child-gender" aria-label="Grandchild's gender"></select></label>
+        </fieldset>
+      </div>
+      <button class="create" type="submit">Create the call</button>
+      <p id="error" class="notice" role="alert"></p>
+    </form>
+
+    <section id="links" class="links" hidden>
+      <h2>Your call is ready</h2>
+      <p class="lead">Send each link to the right person. Each one opens on its own phone or computer.</p>
+      <div class="link-row elder">
+        <div>
+          <strong>For the elder</strong>
+          <code id="elder-link"></code>
+        </div>
+        <div class="link-actions">
+          <button type="button" data-copy="elder-link">Copy</button>
+          <a id="elder-open" target="_blank" rel="noopener">Open</a>
+        </div>
+      </div>
+      <div class="link-row child">
+        <div>
+          <strong>For the grandchild</strong>
+          <code id="child-link"></code>
+        </div>
+        <div class="link-actions">
+          <button type="button" data-copy="child-link">Copy</button>
+          <a id="child-open" target="_blank" rel="noopener">Open</a>
+        </div>
+      </div>
+      <p class="small">The call lives on this server until it restarts. Phones need an https address for the microphone to work.</p>
+      <button id="again" class="secondary" type="button">Start another call</button>
+    </section>
+
+    <p class="mode-link"><a href="/one-screen">One-screen mode</a>: both people on a single page, for trying it alone.</p>
+  </main>
+
+  <script src="/static/start.js"></script>
+</body>
+</html>

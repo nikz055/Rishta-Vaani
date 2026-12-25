@@ -1,0 +1,149 @@
+:root {
+  --bg: #fffdf8;
+  --card: #ffffff;
+  --ink: #141210;
+  --muted: #5c534b;
+  --line: #e3d9cc;
+  --elder: #a3461f;
+  --child: #23605f;
+  --ok: #1d6b35;
+  --wait: #8a5a00;
+  --danger: #a01818;
+  --radius: 18px;
+  font-family: system-ui, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Bengali",
+    "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam",
+    "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+[hidden] { display: none !important; }
+button { font: inherit; }
+
+/* ---- first tap ---------------------------------------------------------- */
+
+.gate {
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1.5rem; padding: 2rem;
+}
+.gate-btn {
+  min-width: min(80vw, 22rem); padding: 1.6rem 2rem; border: none; border-radius: 999px;
+  background: var(--elder); color: #fff; font-size: clamp(1.8rem, 7vw, 2.6rem); font-weight: 700;
+  cursor: pointer; box-shadow: 0 8px 24px rgb(163 70 31 / 0.35);
+}
+body[data-role="grandchild"] .gate-btn { background: var(--child); font-size: 1.5rem; }
+.gate-btn:disabled { background: #9a9088; box-shadow: none; cursor: default; }
+.gate-btn:focus-visible, .e-mic:focus-visible, .e-reconnect:focus-visible, .c-mic:focus-visible {
+  outline: 5px solid #f2b705; outline-offset: 5px;
+}
+.gate-note { font-size: 1.4rem; text-align: center; max-width: 30rem; margin: 0; }
+
+/* ---- shared microphone icon ------------------------------------------------ */
+
+.mic-icon {
+  width: 30%; max-width: 46px; aspect-ratio: 30 / 46; border: 6px solid #fff; border-radius: 18px;
+  position: relative;
+}
+.mic-icon::after {
+  content: ""; position: absolute; left: 50%; bottom: -18px; width: 6px; height: 13px;
+  background: #fff; transform: translateX(-50%);
+}
+.recording .mic-icon { width: 26%; aspect-ratio: 1; border-radius: 8px; background: #fff; }
+.recording .mic-icon::after { display: none; }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(160 24 24 / 0.55); }
+  50% { box-shadow: 0 0 0 22px rgb(160 24 24 / 0); }
+}
+
+/* ---- the elder's screen ----------------------------------------------------- */
+
+.elder-screen {
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+  padding: max(1rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  gap: 1rem;
+}
+.e-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.e-conn { font-size: 1.35rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+.e-conn::before { content: ""; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: currentColor; }
+.e-conn.ok { color: var(--ok); }
+.e-conn.wait { color: var(--wait); }
+.e-reconnect {
+  font-size: 1.25rem; font-weight: 700; padding: 0.7rem 1.1rem; border-radius: 14px;
+  border: 3px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer;
+}
+
+.e-words { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1rem; text-align: center; }
+.e-message {
+  margin: 0; font-size: clamp(2rem, 8vw, 3.4rem); line-height: 1.35; font-weight: 700; color: var(--ink);
+}
+.e-mine { margin: 0; font-size: clamp(1.2rem, 4.5vw, 1.6rem); color: var(--muted); line-height: 1.4; }
+
+.e-bottom { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+.e-mic {
+  width: min(62vw, 15rem); aspect-ratio: 1; border-radius: 50%; border: none; cursor: pointer;
+  background: var(--elder); display: grid; place-items: center;
+  box-shadow: 0 10px 30px rgb(163 70 31 / 0.4); transition: transform 0.12s, background 0.2s;
+}
+.e-mic:active:not(:disabled) { transform: scale(0.97); }
+.e-mic.recording { background: var(--danger); animation: pulse 1.2s ease-in-out infinite; }
+.e-mic:disabled { background: #b9b0a7; box-shadow: none; cursor: default; }
+.e-mic.playing:disabled { background: var(--child); }
+.e-status { margin: 0; font-size: clamp(1.9rem, 7vw, 2.6rem); font-weight: 800; text-align: center; }
+.e-sub { margin: 0; font-size: clamp(1.3rem, 5vw, 1.7rem); text-align: center; min-height: 1.4em; color: var(--muted); }
+.e-sub.error { color: var(--danger); font-weight: 700; }
+
+/* ---- the grandchild's screen ------------------------------------------------- */
+
+.child-screen { max-width: 1000px; margin: 0 auto; padding: 1.25rem clamp(1rem, 4vw, 2.5rem) 2.5rem; }
+.c-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.c-top h1 { margin: 0; font-size: 1.6rem; }
+.c-langs { margin: 0.25rem 0 0; color: var(--muted); }
+.c-status { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-size: 0.9rem; }
+.badge { background: #fff3c4; border: 1px solid #ecd78a; padding: 0.2rem 0.6rem; border-radius: 999px; }
+.c-conn { font-weight: 600; }
+.c-conn.ok { color: var(--ok); }
+.c-conn.wait { color: var(--wait); }
+.c-peer { color: var(--muted); }
+.c-btn {
+  font-size: 0.85rem; padding: 0.35rem 0.8rem; border-radius: 999px; border: 1px solid var(--line);
+  background: #fff; color: var(--ink); cursor: pointer;
+}
+.c-btn:hover { background: var(--bg); }
+
+.c-talk { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; margin: 1.5rem 0 0.5rem; }
+.c-mic {
+  width: 104px; height: 104px; border-radius: 50%; border: none; cursor: pointer; background: var(--child);
+  display: grid; place-items: center; box-shadow: 0 6px 20px rgb(35 96 95 / 0.35);
+}
+.c-mic.recording { background: var(--danger); animation: pulse 1.2s ease-in-out infinite; }
+.c-mic:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
+.c-status-line { margin: 0; font-size: 1.05rem; text-align: center; min-height: 1.5em; }
+.c-notice { margin: 0; color: var(--danger); text-align: center; min-height: 1.5em; }
+
+.c-feed-wrap { margin-top: 1rem; }
+.c-feed-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.c-feed-head h2 { font-size: 1.05rem; margin: 0 0 0.75rem; color: var(--muted); }
+.c-total { color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.c-feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.c-empty { color: var(--muted); }
+
+.turn {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 0.9rem 1.1rem; max-width: 85%;
+}
+.turn.from-peer { align-self: flex-start; border-left: 6px solid var(--elder); }
+.turn.from-me { align-self: flex-end; border-left: 6px solid var(--child); }
+.who { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.heard { margin: 0.35rem 0 0; color: var(--muted); }
+.translated { margin: 0.35rem 0 0; font-size: 1.3rem; line-height: 1.4; }
+.meta { margin-top: 0.5rem; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.replay {
+  margin-top: 0.5rem; font-size: 0.85rem; background: none; border: 1px solid var(--line);
+  border-radius: 999px; padding: 0.2rem 0.7rem; cursor: pointer; color: var(--ink);
+}
+.c-foot { margin-top: 2rem; color: var(--muted); font-size: 0.9rem; }
+.c-foot a { color: var(--child); }
+
+@media (max-width: 600px) { .turn { max-width: 100%; } }

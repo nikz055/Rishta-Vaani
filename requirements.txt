@@ -3,4 +3,5 @@ python-dotenv>=1.0
 pytest>=8.0
 fastapi>=0.110
 uvicorn>=0.29
+websockets>=12     # lets uvicorn serve the call sockets
 python-multipart>=0.0.9

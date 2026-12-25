@@ -12,7 +12,7 @@ Gujarati, Punjabi, Odia and English. Each side picks its own.
 ## How it works
 
 ```
-tap to speak ─► 16 kHz WAV in the browser
+tap to speak ─► 16 kHz WAV in the browser, sent over the call's WebSocket
              ─► Saaras v4      speech to text, in the speaker's language
              ─► Mayura         translation, everyday spoken style, speaker's gender
              ─► Bulbul v4      speech in the listener's language (a little slower for elders)
@@ -40,8 +40,23 @@ cp .env.example .env              # then put your Sarvam API key in .env
 python -m uvicorn server.main:app --port 8000
 ```
 
-Open http://localhost:8000 in Chrome or Edge, allow the microphone, tap a microphone,
-speak, and tap again to send.
+Open http://localhost:8000 and choose each person's language and voice: Hindi, Bengali,
+Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia or English. You get two
+links, one for the elder and one for the grandchild. Each opens on its own device.
+
+- **Elder's screen:** one big button, large words in the elder's language, a sound when the
+  other person joins, and a reconnect button that is always there. No settings.
+- **Grandchild's screen:** what was said and its translation, with the time each stage took
+  and its cost in rupees.
+- **One turn at a time:** tap, speak, tap again. While a turn is being translated or played,
+  both microphones wait. If both people finish at once, the second turn goes next.
+- **Dropped connection:** the page reconnects to the same call by itself and says so.
+
+Calls live in the server's memory, so a restart ends them. Phones only allow the microphone
+on an https address (or localhost), so put the server behind https to use two phones.
+
+**One-screen mode** (http://localhost:8000/one-screen) puts both people on one page, for
+trying it alone.
 
 Set `MOCK=1` in `.env` to run everything with canned responses and no API calls.
 
@@ -66,11 +81,13 @@ python -m rishta.cost                      # what has been spent today
 | `rishta/sarvam.py` | One client for every Sarvam API: mock mode, cache, spending caps, cost log |
 | `rishta/turn.py` | One spoken turn: speech → text → translation → speech. No web code |
 | `rishta/languages.py` | The 11 supported languages |
-| `server/` | FastAPI app: serves the page and the turn endpoint, per-visitor limits |
-| `web/` | The page: recording, WAV encoding, playback, captions |
+| `rishta/rules/` | Rule files and checks for respect, kinship words, and numbers or negation that must not change |
+| `server/` | FastAPI app: call rooms over WebSockets, the one-screen turn endpoint, per-visitor limits |
+| `web/` | Start page, the two call screens, one-screen mode, shared theme |
 | `spikes/` | Small scripts that try each API and compare approaches |
 | `tests/` | Offline tests |
 
 ## Status
 
-Work in progress: a live call between two phones is next.
+Work in progress. The respect and kinship checks are written but not yet used in calls, and
+none of the rule files has been reviewed by a native speaker yet.
