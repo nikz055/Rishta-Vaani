@@ -163,18 +163,3 @@
   new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was) requestAnimationFrame(frame); }).observe(box);
   setInterval(() => { if (!visible) return; pair = (pair + 1) % PAIRS.length; box.classList.add("swap"); setTimeout(() => { show(pair); box.classList.remove("swap"); }, 300); }, 5200);
 })();
-
-// ---- a scroll line, and a way back up ----
-(() => {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const bar = document.createElement("div"); bar.className = "fx-line"; document.body.append(bar);
-  const up = document.createElement("button"); up.className = "fx-up"; up.type = "button"; up.setAttribute("aria-label", "Back to top"); up.textContent = "↑";
-  up.onclick = () => scrollTo({ top: 0, behavior: "smooth" }); document.body.append(up);
-  const onScroll = () => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-    up.classList.toggle("on", scrollY > 700);
-  };
-  addEventListener("scroll", onScroll, { passive: true }); onScroll();
-
-})();
