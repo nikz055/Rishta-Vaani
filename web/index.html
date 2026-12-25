@@ -4,23 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rishta Vaani</title>
+  <meta name="theme-color" content="#fbf5ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16110e" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="/static/theme.css">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
   <header class="top">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+      <clipPath id="logo-b"><path d="M33 15h-8a11 11 0 0 0 0 22h5l7.5 6.5V36A11 11 0 0 0 33 15z"/></clipPath>
+      <path class="bubble-a" d="M15 5h8a11 11 0 0 1 0 22h-5l-7.5 6.5V26A11 11 0 0 1 15 5z"/>
+      <path class="bubble-b" d="M33 15h-8a11 11 0 0 0 0 22h5l7.5 6.5V36A11 11 0 0 0 33 15z"/>
+      <path class="knot" d="M15 5h8a11 11 0 0 1 0 22h-5l-7.5 6.5V26A11 11 0 0 1 15 5z" clip-path="url(#logo-b)"/>
+    </svg>
     <div>
-      <h1>Rishta Vaani</h1>
+      <h1>Rishta Vaani <span class="native" lang="hi">रिश्ता वाणी</span></h1>
       <p class="tagline">Talk to family in their language, and hear them in yours.</p>
     </div>
     <div class="status">
       <span id="mock-badge" class="badge" hidden>Mock mode: no real calls</span>
       <span id="spend" class="spend" title="Spent today on speech services"></span>
     </div>
+    <ol class="steps" aria-label="How it works">
+      <li><span class="step-n" aria-hidden="true">1</span><b>Speak</b>Tap the big button and talk in your own language. Tap again when you are done.</li>
+      <li><span class="step-n" aria-hidden="true">2</span><b>Translated</b>Your words are written down and translated into the other person's language.</li>
+      <li><span class="step-n" aria-hidden="true">3</span><b>Heard</b>They hear it spoken in their language, with the words on screen.</li>
+    </ol>
   </header>
 
   <main>
     <section class="people">
-      <article class="person elder" data-side="elder">
+      <article class="person card elder" data-side="elder">
         <h2>Elder</h2>
         <div class="pickers">
           <label>Speaks
@@ -33,10 +47,11 @@
         <button class="mic" type="button" aria-label="Elder: tap to speak">
           <span class="mic-icon" aria-hidden="true"></span>
         </button>
+        <div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <p class="hint">Tap to speak</p>
       </article>
 
-      <article class="person child" data-side="child">
+      <article class="person card child" data-side="child">
         <h2>Grandchild</h2>
         <div class="pickers">
           <label>Speaks
@@ -49,6 +64,7 @@
         <button class="mic" type="button" aria-label="Grandchild: tap to speak">
           <span class="mic-icon" aria-hidden="true"></span>
         </button>
+        <div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <p class="hint">Tap to speak</p>
       </article>
     </section>
@@ -57,16 +73,16 @@
 
     <section class="feed-wrap">
       <h2 class="feed-title">Conversation</h2>
-      <ol id="feed" class="feed"></ol>
+      <ol id="feed" class="feed chat"></ol>
       <p id="empty" class="empty">Nothing yet. Tap a microphone, speak, then tap again to send.</p>
     </section>
   </main>
 
   <template id="turn-tpl">
-    <li class="turn">
+    <li class="turn bubble">
       <div class="who"></div>
-      <p class="heard"></p>
       <p class="translated"></p>
+      <p class="heard"></p>
       <div class="meta"></div>
       <button class="replay" type="button">Play again</button>
     </li>

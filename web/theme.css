@@ -1,0 +1,421 @@
+/* Rishta Vaani design system: colours, type, spacing and shared components.
+   Linked before any page stylesheet, so pages only add their own layout.
+
+   Colour pairs used for text were checked against WCAG 2.1 AA (4.5:1 or
+   better) in both light and dark schemes; the marigold accent is decorative
+   only and never carries text. Fonts are system fonts: Indian scripts fall
+   back to Nirmala UI on Windows, Noto on Android and Linux, and the system
+   Indic fonts on Apple devices. */
+
+/* ---- tokens ------------------------------------------------------------ */
+
+:root {
+  color-scheme: light dark;
+
+  /* surfaces and text */
+  --bg: #fbf5ec;
+  --bg-glow-1: #f6e2cf;
+  --bg-glow-2: #dcefe9;
+  --card: #fffdf9;
+  --card-2: #f6efe5;
+  --ink: #2a1f1a;
+  --muted: #6a5a4f;
+  --line: #eadfcf;
+  --line-strong: #d8c8b4;
+
+  /* the two people: elder (terracotta) and grandchild (teal) */
+  --elder: #a7461d;
+  --elder-ink: #8f3a15;
+  --elder-soft: #f8e6da;
+  --child: #1d6a6d;
+  --child-ink: #17585b;
+  --child-soft: #dcefec;
+  --on-tone: #ffffff;
+
+  /* accents and states */
+  --marigold: #d99a1e;
+  --focus: #9a6400;
+  --danger: #a32020;
+  --danger-soft: #fbe3e0;
+  --rec: #b3261e;
+
+  /* the three steps of a turn */
+  --stage-stt: #d99a1e;
+  --stage-translate: #b8536a;
+  --stage-tts: #4b6cb0;
+
+  /* type */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue",
+    Roboto, "Noto Sans", "Nirmala UI", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Tamil",
+    "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Gujarati",
+    "Noto Sans Gurmukhi", "Noto Sans Oriya", "Kohinoor Devanagari", sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L",
+    P052, Georgia, "Nirmala UI", "Noto Serif Devanagari", "Noto Sans Devanagari", "Kohinoor Devanagari", serif;
+
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.25rem;
+  --step-2: clamp(1.35rem, 1.2rem + 0.6vw, 1.6rem);
+  --step-3: clamp(1.6rem, 1.3rem + 1.4vw, 2.1rem);
+  --step-4: clamp(1.9rem, 1.45rem + 2.4vw, 2.9rem);
+
+  /* shape, space, depth, motion */
+  --radius: 18px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --tap: 48px;
+  --mic-size: 7.75rem;
+  --shadow-1: 0 1px 2px rgb(60 35 20 / 0.06), 0 4px 14px rgb(60 35 20 / 0.06);
+  --shadow-2: 0 2px 4px rgb(60 35 20 / 0.08), 0 14px 34px rgb(60 35 20 / 0.12);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* icons, drawn as masks so they follow the text colour */
+  --icon-mic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8.5' y='2.5' width='7' height='12' rx='3.5' fill='black'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7'/%3E%3C/svg%3E");
+  --icon-stop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='5' width='14' height='14' rx='3.5'/%3E%3C/svg%3E");
+  --icon-speaker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4z' fill='black'/%3E%3Cpath d='M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E");
+
+  /* components pick up a tone; .elder and .child set it */
+  --tone: var(--ink);
+  --tone-ink: var(--ink);
+  --tone-soft: var(--card-2);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16110e;
+    --bg-glow-1: #2c1a11;
+    --bg-glow-2: #0f2524;
+    --card: #211a16;
+    --card-2: #2a221d;
+    --ink: #f6ede2;
+    --muted: #c4b4a6;
+    --line: #3a2f28;
+    --line-strong: #4d3f35;
+
+    --elder: #f08c5e;
+    --elder-ink: #f5a27c;
+    --elder-soft: #3a241a;
+    --child: #5cc4c1;
+    --child-ink: #7fd3d0;
+    --child-soft: #173332;
+    --on-tone: #1a110c;
+
+    --marigold: #e6ad3a;
+    --focus: #f2b84b;
+    --danger: #ff8a80;
+    --danger-soft: #3d1d1a;
+    --rec: #ff8a80;
+
+    --stage-stt: #e6ad3a;
+    --stage-translate: #e3849a;
+    --stage-tts: #8aa6e8;
+
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.25);
+    --shadow-2: 0 2px 4px rgb(0 0 0 / 0.35), 0 14px 34px rgb(0 0 0 / 0.4);
+  }
+}
+
+.elder, .from-elder, .tone-elder { --tone: var(--elder); --tone-ink: var(--elder-ink); --tone-soft: var(--elder-soft); }
+.child, .from-child, .tone-child { --tone: var(--child); --tone-ink: var(--child-ink); --tone-soft: var(--child-soft); }
+
+/* ---- base -------------------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-size: var(--step-0);
+  line-height: 1.5;
+  background:
+    radial-gradient(60rem 28rem at 0% -8rem, var(--bg-glow-1), transparent 70%),
+    radial-gradient(48rem 24rem at 100% -6rem, var(--bg-glow-2), transparent 70%),
+    var(--bg);
+  background-repeat: no-repeat;
+}
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
+
+a { color: var(--child-ink); text-underline-offset: 0.2em; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+
+/* Indian scripts sit taller than Latin; give them room. */
+:where(:lang(hi), :lang(bn), :lang(ta), :lang(te), :lang(kn), :lang(ml),
+       :lang(mr), :lang(gu), :lang(pa), :lang(or), :lang(od)) { line-height: 1.6; }
+
+/* ---- brand ------------------------------------------------------------- */
+
+.logo { width: 3rem; height: 3rem; flex: none; display: block; }
+.logo .bubble-a { fill: var(--elder); }
+.logo .bubble-b { fill: var(--child); }
+.logo .knot { fill: var(--marigold); } /* where the two voices overlap */
+
+.native { font-family: var(--font-sans); font-weight: 500; color: var(--muted); letter-spacing: 0; }
+
+/* ---- hero and steps ---------------------------------------------------- */
+
+.hero-line {
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+  color: var(--ink);
+  max-width: 30ch;
+  text-wrap: balance;
+}
+
+.steps {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3);
+}
+.steps li {
+  position: relative;
+  padding: var(--space-3) var(--space-4) var(--space-3) 3.6rem; border-radius: var(--radius);
+  background: color-mix(in srgb, var(--card) 72%, transparent); border: 1px solid var(--line);
+  color: var(--muted); font-size: var(--step--1); line-height: 1.4;
+}
+.steps b { display: block; color: var(--ink); font-size: var(--step-0); font-weight: 600; }
+.step-n {
+  position: absolute; left: var(--space-4); top: var(--space-3);
+  width: 2rem; height: 2rem; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700; font-size: var(--step--1);
+  background: var(--tone-soft); color: var(--tone-ink); border: 1px solid var(--line);
+}
+.steps li:nth-child(1) .step-n { --tone-soft: var(--elder-soft); --tone-ink: var(--elder-ink); }
+.steps li:nth-child(2) .step-n { --tone-soft: var(--card-2); --tone-ink: var(--ink); }
+.steps li:nth-child(3) .step-n { --tone-soft: var(--child-soft); --tone-ink: var(--child-ink); }
+
+/* On a phone, keep the speak buttons in view: one row of numbered titles.
+   The longer text stays in the page for screen readers (font-size 0 only). */
+@media (max-width: 640px) {
+  .steps { gap: var(--space-2); }
+  .steps li {
+    display: flex; flex-direction: column; align-items: center; gap: var(--space-1);
+    padding: var(--space-2) var(--space-1); font-size: 0; text-align: center;
+  }
+  .steps b { font-size: var(--step--1); }
+  .step-n { position: static; width: 1.6rem; height: 1.6rem; font-size: 0.8125rem; }
+}
+
+/* ---- chips and notices ------------------------------------------------- */
+
+.badge {
+  display: inline-flex; align-items: center; gap: 0.45em;
+  padding: 0.3rem 0.75rem; border-radius: var(--radius-pill);
+  font-size: var(--step--1); font-weight: 600;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line-strong);
+}
+.badge::before { content: ""; width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--marigold); }
+.badge[hidden] { display: none; }
+
+.notice:empty { display: none; }
+.notice {
+  margin: var(--space-4) auto 0; max-width: 40rem; padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius); background: var(--danger-soft); color: var(--danger);
+  font-weight: 600; text-align: center;
+}
+
+/* ---- cards and form controls ------------------------------------------- */
+
+.card {
+  position: relative;
+  background: linear-gradient(180deg, var(--tone-soft), transparent 9rem), var(--card);
+  border: 1px solid var(--line); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  transition: box-shadow 0.3s var(--ease-out), border-color 0.3s;
+}
+.card h2 { margin: 0; font-size: var(--step-2); color: var(--tone-ink); }
+
+label { color: var(--muted); font-size: var(--step--1); font-weight: 600; }
+
+select {
+  font: inherit; font-size: var(--step-0); font-weight: 500; color: var(--ink);
+  min-height: var(--tap); padding: 0.5rem 2.4rem 0.5rem 0.85rem;
+  border-radius: 14px; border: 1.5px solid var(--line-strong);
+  background-color: var(--card);
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+                    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 1.15rem) 55%, calc(100% - 0.8rem) 55%;
+  background-size: 0.36rem 0.36rem; background-repeat: no-repeat;
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+}
+select:hover { border-color: var(--tone); }
+
+.btn-ghost, .replay {
+  display: inline-flex; align-items: center; gap: 0.45em;
+  min-height: 44px; padding: 0.4rem 1rem; border-radius: var(--radius-pill);
+  font: inherit; font-size: var(--step--1); font-weight: 600; color: var(--tone-ink);
+  background: transparent; border: 1.5px solid currentColor; cursor: pointer;
+  transition: background-color 0.2s;
+}
+.btn-ghost:hover, .replay:hover { background: color-mix(in srgb, var(--tone) 12%, transparent); }
+
+.replay::before, .icon-speaker {
+  content: ""; width: 1.1em; height: 1.1em; flex: none; background: currentColor;
+  -webkit-mask: var(--icon-speaker) center / contain no-repeat; mask: var(--icon-speaker) center / contain no-repeat;
+}
+
+/* ---- the big round speak button ---------------------------------------- */
+
+.mic {
+  --level: 0;
+  position: relative; isolation: isolate;
+  width: var(--mic-size); height: var(--mic-size); border-radius: 50%;
+  border: none; cursor: pointer; display: grid; place-items: center;
+  color: var(--on-tone); background: var(--tone);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--tone) 38%, transparent),
+              inset 0 -6px 14px rgb(0 0 0 / 0.12), inset 0 4px 10px rgb(255 255 255 / 0.18);
+  transition: transform 0.18s var(--ease-out), opacity 0.2s, background-color 0.25s, box-shadow 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+/* soft halo that grows with the live microphone level while listening */
+.mic::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%;
+  background: var(--tone); opacity: 0;
+  transform: scale(calc(1 + var(--level) * 0.3));
+  transition: transform 0.09s linear, opacity 0.3s;
+}
+.mic-icon {
+  width: 42%; height: 42%; background: currentColor;
+  -webkit-mask: var(--icon-mic) center / contain no-repeat; mask: var(--icon-mic) center / contain no-repeat;
+}
+@media (hover: hover) { .mic:hover:not(:disabled) { transform: scale(1.035); } }
+.mic:active:not(:disabled) { transform: scale(0.97); }
+.mic:focus-visible { outline: 4px solid var(--focus); outline-offset: 6px; border-radius: 50%; }
+.mic:disabled { opacity: 0.32; cursor: not-allowed; box-shadow: none; filter: saturate(0.4); }
+
+.mic.recording { --tone: var(--rec); animation: breathe 2.6s ease-in-out infinite; }
+.mic.recording::before { opacity: 0.22; }
+.mic.recording .mic-icon {
+  width: 34%; height: 34%;
+  -webkit-mask-image: var(--icon-stop); mask-image: var(--icon-stop);
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* ---- level meter and playing indicator --------------------------------- */
+/* Seven bars. While the .mic before it is recording, app.js sets --h on each
+   bar from the live microphone spectrum; while the card is .playing they sway. */
+
+.meter {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  height: 2.75rem; pointer-events: none;
+}
+.meter i {
+  --h: 0.12;
+  width: 6px; height: 100%; border-radius: 3px; background: var(--tone);
+  transform: scaleY(var(--h)); opacity: 0.28;
+  transition: transform 0.08s linear, opacity 0.3s;
+}
+.mic.recording ~ .meter i { background: var(--rec); opacity: 1; }
+.playing .meter i { opacity: 0.9; animation: sway 1.15s ease-in-out infinite; }
+.playing .meter i:nth-child(2), .playing .meter i:nth-child(6) { animation-delay: -0.25s; }
+.playing .meter i:nth-child(3), .playing .meter i:nth-child(5) { animation-delay: -0.5s; }
+.playing .meter i:nth-child(4) { animation-delay: -0.75s; }
+
+@keyframes sway {
+  0%, 100% { transform: scaleY(0.2); }
+  50% { transform: scaleY(0.75); }
+}
+
+.playing.card {
+  border-color: color-mix(in srgb, var(--tone) 55%, var(--line));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 22%, transparent), var(--shadow-2);
+}
+
+/* ---- chat bubbles ------------------------------------------------------ */
+
+.chat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+
+.bubble {
+  position: relative; max-width: min(40rem, 88%);
+  padding: var(--space-4) var(--space-5);
+  border-radius: 24px; background: var(--tone-soft);
+  border: 1px solid color-mix(in srgb, var(--tone) 18%, transparent);
+  animation: rise 0.45s var(--ease-out) both;
+}
+.bubble.from-elder { align-self: flex-start; border-bottom-left-radius: 8px; }
+.bubble.from-child { align-self: flex-end; border-bottom-right-radius: 8px; }
+
+.bubble .who {
+  display: flex; align-items: center; gap: 0.5em;
+  font-size: var(--step--1); font-weight: 700; color: var(--tone-ink); letter-spacing: 0.01em;
+}
+.bubble .who::before {
+  content: ""; width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--tone); flex: none;
+}
+.bubble .translated {
+  margin: var(--space-2) 0 0; font-size: var(--step-2); line-height: 1.4; font-weight: 500; color: var(--ink);
+  animation: fade 0.6s 0.12s var(--ease-out) both;
+}
+.bubble .heard {
+  margin: var(--space-2) 0 0; padding-left: var(--space-3);
+  border-left: 3px solid color-mix(in srgb, var(--tone) 45%, transparent);
+  font-size: var(--step-0); color: var(--muted);
+  animation: fade 0.6s 0.25s var(--ease-out) both;
+}
+.bubble .meta { margin-top: var(--space-3); }
+.bubble .replay { margin-top: var(--space-3); }
+.bubble.playing .replay::before { animation: pulse-soft 0.9s ease-in-out infinite; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pulse-soft { 50% { opacity: 0.35; } }
+
+/* ---- time per step: a tiny stacked bar with a legend ------------------- */
+
+.stagebar {
+  display: flex; gap: 2px; width: 100%; max-width: 18rem; height: 8px;
+  border-radius: var(--radius-pill); overflow: hidden;
+  background: color-mix(in srgb, var(--muted) 22%, transparent);
+}
+.stagebar .seg { flex: 0 0 0; min-width: 3px; transform-origin: left; animation: grow 0.7s 0.2s var(--ease-out) both; }
+.stagebar .seg-stt, .stage-legend .dot-stt { background: var(--stage-stt); }
+.stagebar .seg-translate, .stage-legend .dot-translate { background: var(--stage-translate); }
+.stagebar .seg-tts, .stage-legend .dot-tts { background: var(--stage-tts); }
+.stagebar.is-empty { display: none; }
+
+.stage-legend {
+  list-style: none; margin: var(--space-2) 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem;
+  font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.stage-legend li { display: inline-flex; align-items: center; gap: 0.4em; }
+.stage-legend .dot { width: 0.6rem; height: 0.6rem; border-radius: 3px; flex: none; }
+.stage-legend .total { color: var(--ink); font-weight: 600; }
+
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---- empty states ------------------------------------------------------ */
+
+.empty {
+  margin: 0; padding: var(--space-6) var(--space-5); text-align: center; color: var(--muted);
+  border: 2px dashed var(--line-strong); border-radius: var(--radius-lg);
+}
+
+/* ---- motion preferences ------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
