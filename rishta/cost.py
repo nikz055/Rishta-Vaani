@@ -14,6 +14,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 
 STT_PER_MIN = 0.49                      # billed per second
 DICTATE_PER_MIN = 0.50                  # Dictate, pay as you go
+DOC_PER_PAGE = 1.50                     # Document AI parse: a cautious estimate per page, check the dashboard
 TTS_PER_1K_CHARS = {"bulbul:v4-flash": 2.00, "bulbul:v3": 3.00}
 TRANSLATE_PER_1K_CHARS = 2.00
 LID_PER_1K_CHARS = 0.35
@@ -36,6 +37,10 @@ def stt_cost(seconds: float | None) -> float:
 
 def dictate_cost(seconds: float | None) -> float:
     return round(((seconds or 180) / 60) * DICTATE_PER_MIN, 4)
+
+
+def doc_cost(pages: int = 1) -> float:
+    return round(pages * DOC_PER_PAGE, 4)
 
 
 def tts_cost(text: str, model: str) -> float:

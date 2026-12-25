@@ -13,6 +13,7 @@ import io
 import json
 import time
 import wave
+import zipfile
 from dataclasses import dataclass
 from typing import Callable
 
@@ -195,6 +196,54 @@ class SarvamClient:
             actual_cost=lambda _d: cost.dictate_cost(seconds),
             mock_data={"text": "बेटा, आज मैं तुम्हें अपनी शादी की कहानी सुनाती हूँ। हम गाँव में रहते थे।",
                        "transcript": "", "language_code": "hi-IN"},
+        )
+
+    # ---- Document AI: read a photo (letter, invitation, note) -------------
+
+    def read_photo(self, image: bytes, language: str = "hi-IN", filename: str = "photo.jpg",
+                   content_type: str = "mixed", timeout_s: float = 120, poll_s: float = 3) -> Result:
+        """Text of a photographed page, as Markdown: submit a parse job, wait, download, read."""
+        form = {"language": language, "output_format": "md", "content_type": content_type}
+
+        def run() -> httpx.Response:
+            h = self._headers()
+            made = self.http.post("/doc-ai/v1/job/parse", headers=h, data=form,
+                                  files={"file": (filename, image, "image/jpeg")}, timeout=90)
+            if made.status_code >= 400:
+                return made
+            job_id = made.json()["job_id"]
+            end = time.monotonic() + timeout_s
+            status = ""
+            while time.monotonic() < end:
+                time.sleep(poll_s)
+                st = self.http.get(f"/doc-ai/v1/job/{job_id}/status", headers=h)
+                if st.status_code >= 400:
+                    return st
+                status = st.json().get("status", "")
+                if status in ("completed", "partially_completed", "failed", "rejected"):
+                    break
+            if status not in ("completed", "partially_completed"):
+                return httpx.Response(502 if status else 504, text=f"document job ended: {status or 'timeout'}")
+            dl = self.http.get(f"/doc-ai/v1/job/{job_id}/download-url", headers=h)
+            if dl.status_code >= 400:
+                return dl
+            z = httpx.get(dl.json()["url"], timeout=60)     # a signed link: no key sent
+            if z.status_code >= 400:
+                return z
+            with zipfile.ZipFile(io.BytesIO(z.content)) as arc:
+                md = "\n\n".join(arc.read(n).decode("utf-8", "replace")
+                                  for n in sorted(arc.namelist()) if n.endswith(".md"))
+            return httpx.Response(200, json={"markdown": md, "status": status})
+
+        return self._call(
+            "document",
+            form,
+            image,
+            estimate=cost.doc_cost(1),
+            send=run,
+            actual_cost=lambda _d: cost.doc_cost(1),
+            mock_data={"markdown": "# शुभ विवाह\n\nप्रिय अन्नू,\nरविवार 3 जनवरी को शाम 7 बजे मीना की शादी है। ज़रूर आना।",
+                       "status": "completed"},
         )
 
     # ---- Mayura: translation ---------------------------------------------

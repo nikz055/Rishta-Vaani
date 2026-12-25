@@ -32,6 +32,9 @@ and as voice. The sender's real voice can always be played too.
 - **Long stories.** Voice messages can run to 3 minutes. Anything over 30 seconds goes
   through Sarvam Dictate, so Nani can tell the whole story of her wedding and everyone
   hears it in their own language (a 44 s Hindi story: ready in about 8 s).
+- **Photos read aloud.** Tap 📷 and send a photo of a letter, a wedding invitation or a note.
+  Sarvam Document AI reads it, and each person gets it in their own language, as text and
+  voice, with dates, times and names checked like any message.
 - **Elders get a simple screen:** new messages play aloud by themselves, words are large,
   and one big button records a reply that sends itself when they stop talking. No typing,
   no app, no account.
@@ -66,7 +69,7 @@ talk or type ─► Saaras v4 / text language ID   what was said, and in which l
   Audio is not stored.
 
 Sarvam products used: Saaras (speech to text, and spoken-language detection), Dictate
-(voice messages over 30 seconds), Mayura / Sarvam Translate (translation, transliteration for
+(voice messages over 30 seconds), Document AI (photos of letters and invitations), Mayura / Sarvam Translate (translation, transliteration for
 the English-letters line, and language identification of typed messages), Sarvam 105B
 (rewrites that keep family words and respect, and the Before-you-call summary), Bulbul
 (text to speech), and Sarvam Prism in the API tests under `spikes/`.

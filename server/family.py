@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from fastapi import WebSocket
 
 from rishta.languages import LANGUAGES
-from rishta.message import Member, Processed, process_message
+from rishta.message import Member, Processed, photo_text, process_message
 from rishta.prep import prepare_call, recent_lines
 
 MAX_FAMILIES = 200
@@ -36,9 +36,10 @@ class Message:
     id: str
     sender_id: str
     ts: float
-    kind: str                       # "voice" | "text"
+    kind: str                       # "voice" | "text" | "photo"
     result: Processed
     original_audio: bytes | None = None
+    photo: bytes | None = None
     voices: dict = field(default_factory=dict)   # member id -> wav bytes
 
     def view_for(self, fam: "Family", member_id: str) -> dict:
@@ -63,6 +64,7 @@ class Message:
             "notes": d.notes,
             "may_have_lost": d.lost,
             "original_url": f"{base}/original" if self.original_audio else None,
+            "photo_url": f"{base}/photo" if self.photo else None,
             "voice_url": f"{base}/voice?m={member_id}",
             "stages_ms": self.result.stages_ms,
             "total_ms": self.result.total_ms,
@@ -132,24 +134,39 @@ class FamilyHub:
     # ---- messages ----------------------------------------------------------
 
     async def send(self, fam: Family, sender_id: str, *, audio: bytes | None = None,
-                   text: str | None = None) -> Message:
+                   text: str | None = None, photo: bytes | None = None) -> Message:
         sender = fam.members[sender_id]
-        await self.broadcast(fam, {"type": "composing", "from": sender.name,
-                                   "kind": "voice" if audio else "text"}, skip=sender_id)
+        kind = "photo" if photo else "voice" if audio else "text"
+        await self.broadcast(fam, {"type": "composing", "from": sender.name, "kind": kind},
+                             skip=sender_id)
         try:
-            result = await asyncio.to_thread(
-                process_message, self.get_client(), sender, list(fam.members.values()),
-                audio=audio, text=text)
+            result = await asyncio.to_thread(self._process, sender, fam, audio, text, photo)
         except Exception:
             await self.broadcast(fam, {"type": "composing_done", "from": sender.name})
             raise
         msg = Message(id=_id(5), sender_id=sender_id, ts=time.time(),
-                      kind="voice" if audio else "text", result=result, original_audio=audio)
+                      kind=kind, result=result, original_audio=audio, photo=photo)
         fam.messages.append(msg)
         del fam.messages[:-MAX_MESSAGES]
         for mid in fam.members:
             await self.push(fam, mid, {"type": "message", "message": msg.view_for(fam, mid)})
         return msg
+
+    def _process(self, sender: Member, fam: Family, audio, text, photo) -> Processed:
+        client, members = self.get_client(), list(fam.members.values())
+        if photo is None:
+            return process_message(client, sender, members, audio=audio, text=text)
+        # A photo of a letter, invitation or note: Document AI reads it, then it goes
+        # to everyone like a message, each in their own language.
+        r = client.read_photo(photo, language=sender.lang)
+        words = photo_text(r.data.get("markdown", ""))
+        if not words:
+            raise ValueError("Couldn't read any words in that photo. Try a closer, brighter picture.")
+        result = process_message(client, sender, members, text=words, from_photo=True)
+        result.stages_ms = {"read_photo": r.latency_ms, **result.stages_ms}
+        result.total_ms += r.latency_ms
+        result.inr += r.inr
+        return result
 
     def find(self, fam: Family, message_id: str) -> Message | None:
         return next((m for m in fam.messages if m.id == message_id), None)

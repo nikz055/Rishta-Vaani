@@ -186,3 +186,32 @@ def test_a_short_clip_still_uses_speech_to_text(client):
     fam = members()
     p = process_message(client, fam[0], fam, audio=silent_wav(5))
     assert "speech_to_text" in p.stages_ms and "dictate" not in p.stages_ms
+
+
+def test_a_photo_is_read_and_reaches_everyone(web):
+    fam = web.post("/api/families", json={"name": "Sharma family", "members": FAMILY}).json()
+    nani, ananya = fam["members"][0], fam["members"][1]
+    jpg = b"\xff\xd8\xff\xe0" + b"0" * 2000
+    r = web.post(f"/api/families/{fam['id']}/messages", data={"m": nani["id"]},
+                 files={"photo": ("photo.jpg", jpg, "image/jpeg")})
+    assert r.status_code == 200
+    m = r.json()
+    assert m["kind"] == "photo" and m["photo_url"] and "read_photo" in m["stages_ms"]
+    got = web.get(f"/api/families/{fam['id']}/messages", params={"m": ananya["id"]}).json()["messages"][-1]
+    assert got["translated"] and got["lang"] == "en-IN"
+    assert web.get(m["photo_url"]).headers["content-type"] == "image/jpeg"
+
+
+def test_photo_text_drops_markup():
+    from rishta.message import photo_text
+    md = "# शुभ विवाह\n\n<table><tr><td>रविवार</td></tr></table>\n**ज़रूर आना**"
+    assert photo_text(md) == "शुभ विवाह\nरविवार\nज़रूर आना"
+
+
+def test_translation_chatter_is_removed():
+    from rishta.message import strip_chatter
+    raw = ('Here\'s the translation of the given Hindi text into English, following the provided guidelines:\n\n'
+           '"Dear Annu,\nPlease do come with your family."')
+    assert strip_chatter(raw) == "Dear Annu,\nPlease do come with your family."
+    assert strip_chatter("Did you eat?") == "Did you eat?"
+    assert strip_chatter('She said "come home" today.') == 'She said "come home" today.'

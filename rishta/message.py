@@ -34,7 +34,7 @@ except ImportError:  # pragma: no cover - depends on which modules are installed
 
 MAX_TEXT_CHARS = 500
 SHORT_CLIP_SECONDS = 29     # longer recordings go through Dictate
-MAX_STORY_CHARS = 6000     # about three minutes of speech
+MAX_STORY_CHARS = 6000     # about three minutes of speech, or a page from a photo
 GENERATIONS = (0, 1, 2)  # grandparent, parent / aunt / uncle, grandchild
 
 
@@ -141,6 +141,7 @@ def process_message(
     members: list[Member],
     audio: bytes | None = None,
     text: str | None = None,
+    from_photo: bool = False,
 ) -> Processed:
     if (audio is None) == (text is None):
         raise TurnError("Send either a voice message or text.")
@@ -169,7 +170,7 @@ def process_message(
         source_text = (text or "").strip()
         if not source_text:
             raise TurnError("The message is empty.")
-        if len(source_text) > MAX_TEXT_CHARS:
+        if len(source_text) > MAX_TEXT_CHARS and not from_photo:
             raise TurnError(f"Please keep a message under {MAX_TEXT_CHARS} characters.")
         r = client.text_lid(source_text)
         detected = r.data.get("language_code")
@@ -200,7 +201,7 @@ def process_message(
             r = client.translate(part, source_lang, target, speaker_gender=gender, **settings)
             cost += r.inr
             was_mock |= r.mock
-            pieces.append((r.data.get("translated_text") or "").strip())
+            pieces.append(strip_chatter(r.data.get("translated_text") or ""))
         return " ".join(x for x in pieces if x), cost, was_mock
 
     def translate(target: str):
@@ -302,3 +303,32 @@ def process_message(
         inr=round(inr, 4),
         mock=mock,
     )
+
+
+def photo_text(markdown: str) -> str:
+    """Plain lines from Document AI's Markdown: no tags, table markup or heading marks."""
+    t = re.sub(r"<[^>]+>", " ", markdown or "")
+    t = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", t)          # image links
+    t = re.sub(r"^[#>*\-\s|]+", "", t, flags=re.M)        # heading, quote, bullet, table marks
+    t = re.sub(r"[*_`|]+", "", t)
+    lines = [ln.strip() for ln in t.splitlines()]
+    return "\n".join(ln for ln in lines if ln)[:MAX_STORY_CHARS]
+
+
+_PREAMBLE = re.compile(r"^\s*(here('|\u2019)?s|here is|below is|sure|certainly|the translation|translation)\b[^\n]*:\s*$",
+                       re.I)
+_NOTE = re.compile(r"^\s*\(?\s*(note|translator('|\u2019)s note)\s*:.*$", re.I)
+
+
+def strip_chatter(text: str) -> str:
+    """A translation model sometimes wraps its answer: "Here's the translation ...:" and quotes,
+    or a trailing "Note: ...". Keep only the translation."""
+    lines = (text or "").strip().splitlines()
+    while lines and (_PREAMBLE.match(lines[0]) or not lines[0].strip()):
+        lines.pop(0)
+    while lines and (_NOTE.match(lines[-1]) or not lines[-1].strip()):
+        lines.pop()
+    out = "\n".join(lines).strip()
+    if len(out) > 1 and out[0] in "\"\u201c" and out[-1] in "\"\u201d" and out.count('"') <= 2:
+        out = out[1:-1].strip()
+    return out

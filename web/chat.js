@@ -215,7 +215,7 @@ function connect() {
   ws.onmessage = (e) => {
     const ev = JSON.parse(e.data);
     if (ev.type === "message") onMessage(ev.message);
-    else if (ev.type === "composing") composing(`${ev.from} ${ev.kind === "voice" ? "is sending a voice message…" : "is typing…"}`);
+    else if (ev.type === "composing") composing(`${ev.from} ${ev.kind === "voice" ? "is sending a voice message…" : ev.kind === "photo" ? "is sending a photo to read…" : "is typing…"}`);
     else if (ev.type === "composing_done") composing("");
     else if (ev.type === "presence") presence(ev.online);
     else if (ev.type === "members") { fam.members = ev.members; updatePrep(); notice(`${ev.members[ev.members.length - 1].name} joined the chat`); }
@@ -262,6 +262,9 @@ function render(m) {
   el.classList.toggle("from-elder", m.from.generation === 0);
   const who = m.from.address_as ? `${m.from.name} · ${m.from.address_as}` : m.from.name;
   $(".from", el).textContent = m.mine ? w("you_said") : who;
+  const pic = $(".photo", el);
+  pic.hidden = !m.photo_url;
+  if (m.photo_url && !pic.src) { pic.src = m.photo_url; pic.alt = "Photo read aloud"; }
   $(".say", el).textContent = m.text;
   $(".say", el).lang = m.lang.slice(0, 2);
 
@@ -343,6 +346,31 @@ $("#composer").addEventListener("submit", async (e) => {
   const f = new FormData();
   f.append("text", value);
   if (!(await send(f))) { text.value = value; text.dispatchEvent(new Event("input")); }
+});
+
+// ---- photos: a letter or invitation, read out to everyone in their language ----
+
+async function shrink(file, max = 1600) {
+  // Phone photos are large; a 1600 px JPEG reads just as well and uploads fast.
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.width * k);
+  c.height = Math.round(img.height * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.85));
+}
+
+$("#photo").addEventListener("change", async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  notice("Reading the photo…");
+  let blob;
+  try { blob = await shrink(file); } catch { blob = file; }
+  const f = new FormData();
+  f.append("photo", blob, "photo.jpg");
+  await send(f);
 });
 
 // ---- recording -----------------------------------------------------------

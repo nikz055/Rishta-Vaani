@@ -21,6 +21,7 @@ from server.family import FamilyHub
 from server.limits import RateLimiter, visitor_id
 from server.rooms import MAX_AUDIO_BYTES, RoomHub
 
+PHOTO_BYTES = 8 * 1024 * 1024         # a phone photo of a letter or invitation
 STORY_AUDIO_BYTES = 6 * 1024 * 1024   # about 3 minutes of 16 kHz mono WAV: long stories go through Dictate
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
@@ -110,6 +111,7 @@ def create_app(
         m: str = Form(...),
         text: str | None = Form(None),
         audio: UploadFile | None = File(None),
+        photo: UploadFile | None = File(None),
     ):
         fam = families.get(family_id)
         if fam is None or m not in fam.members:
@@ -123,8 +125,18 @@ def create_app(
                 return _error(413, "That recording is too long. Please keep it under 3 minutes.")
             if not data:
                 return _error(400, "The recording was empty.")
+        picture = None
+        if photo is not None:
+            picture = await photo.read(PHOTO_BYTES + 1)
+            if len(picture) > PHOTO_BYTES:
+                return _error(413, "That photo is too large. Please send one under 8 MB.")
+            if not picture:
+                return _error(400, "The photo was empty.")
         try:
-            msg = await families.send(fam, m, audio=data, text=None if data else (text or ""))
+            if picture is not None:
+                msg = await families.send(fam, m, photo=picture)
+            else:
+                msg = await families.send(fam, m, audio=data, text=None if data else (text or ""))
         except (TurnError, ValueError) as e:
             return _error(400, str(e))
         except cost.BudgetExceeded as e:
@@ -142,6 +154,14 @@ def create_app(
         if msg is None or not msg.original_audio:
             return _error(404, "No recording for this message.")
         return Response(msg.original_audio, media_type="audio/wav")
+
+    @app.get("/api/families/{family_id}/messages/{message_id}/photo")
+    def family_photo(family_id: str, message_id: str):
+        fam = families.get(family_id)
+        msg = families.find(fam, message_id) if fam else None
+        if msg is None or not msg.photo:
+            return _error(404, "No photo for this message.")
+        return Response(msg.photo, media_type="image/jpeg")
 
     @app.get("/api/families/{family_id}/messages/{message_id}/voice")
     def family_voice(family_id: str, message_id: str, m: str):

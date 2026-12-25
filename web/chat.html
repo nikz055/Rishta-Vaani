@@ -83,6 +83,9 @@
 
     <!-- Everyone except elders -->
     <form id="composer" class="composer" autocomplete="off">
+      <label class="cam" title="Send a photo of a letter or invitation" aria-label="Send a photo of a letter or invitation">
+        <input id="photo" type="file" accept="image/*" hidden>📷
+      </label>
       <input id="text" class="text" placeholder="Type in any language…" maxlength="500" aria-label="Message">
       <button id="send" class="send" type="submit" aria-label="Send" hidden>➤</button>
       <button id="mic" class="mic" type="button" aria-label="Record a voice message">
@@ -103,6 +106,7 @@
   <template id="msg-tpl">
     <article class="msg">
       <p class="from"></p>
+      <img class="photo" alt="" hidden>
       <p class="say"></p>
       <p class="orig"></p>
       <div class="plays">
