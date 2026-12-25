@@ -18,3 +18,6 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+
+# local editor and tool settings
+.claude/

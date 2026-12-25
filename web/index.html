@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rishta Vaani</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Rishta Vaani</h1>
+      <p class="tagline">Talk to family in their language, and hear them in yours.</p>
+    </div>
+    <div class="status">
+      <span id="mock-badge" class="badge" hidden>Mock mode: no real calls</span>
+      <span id="spend" class="spend" title="Spent today on speech services"></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="people">
+      <article class="person elder" data-side="elder">
+        <h2>Elder</h2>
+        <div class="pickers">
+          <label>Speaks
+            <select class="lang" aria-label="Elder's language"></select>
+          </label>
+          <label>Voice
+            <select class="gender" aria-label="Elder's gender"></select>
+          </label>
+        </div>
+        <button class="mic" type="button" aria-label="Elder: tap to speak">
+          <span class="mic-icon" aria-hidden="true"></span>
+        </button>
+        <p class="hint">Tap to speak</p>
+      </article>
+
+      <article class="person child" data-side="child">
+        <h2>Grandchild</h2>
+        <div class="pickers">
+          <label>Speaks
+            <select class="lang" aria-label="Grandchild's language"></select>
+          </label>
+          <label>Voice
+            <select class="gender" aria-label="Grandchild's gender"></select>
+          </label>
+        </div>
+        <button class="mic" type="button" aria-label="Grandchild: tap to speak">
+          <span class="mic-icon" aria-hidden="true"></span>
+        </button>
+        <p class="hint">Tap to speak</p>
+      </article>
+    </section>
+
+    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+
+    <section class="feed-wrap">
+      <h2 class="feed-title">Conversation</h2>
+      <ol id="feed" class="feed"></ol>
+      <p id="empty" class="empty">Nothing yet. Tap a microphone, speak, then tap again to send.</p>
+    </section>
+  </main>
+
+  <template id="turn-tpl">
+    <li class="turn">
+      <div class="who"></div>
+      <p class="heard"></p>
+      <p class="translated"></p>
+      <div class="meta"></div>
+      <button class="replay" type="button">Play again</button>
+    </li>
+  </template>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
