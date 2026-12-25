@@ -307,3 +307,56 @@
 .hero .stage { background: none; isolation: auto; }
 .hero .stage::before, .hero .stage::after { content: none; }
 .eyebrow { font-size: 0.78rem; color: color-mix(in srgb, var(--ink) 72%, transparent); }
+
+/* ================= motion (only when motion.js runs; still with reduced motion) ================= */
+.cycle { display: inline-block; color: var(--elder-ink); font-weight: 650; transition: opacity 0.26s ease, transform 0.26s var(--ease-out); }
+.cycle.out { opacity: 0; transform: translateY(-0.45em); }
+
+.motion .hero h1 .ln { display: block; overflow: hidden; padding-bottom: 0.06em; }
+.motion .hero h1 .ln > span { display: inline-block; transform: translateY(105%); animation: lineup 0.9s var(--ease-out) forwards; animation-delay: calc(0.12s + var(--i) * 0.13s); }
+@keyframes lineup { to { transform: none; } }
+.motion .hero-copy > :not(h1) { opacity: 0; transform: translateY(14px); animation: fadeup 0.8s var(--ease-out) forwards; }
+.motion .hero-copy > .eyebrow { animation-delay: 0.02s; }
+.motion .hero-copy > .lede { animation-delay: 0.55s; }
+.motion .hero-copy > .hero-actions { animation-delay: 0.7s; }
+.motion .hero-copy > .fine { animation-delay: 0.85s; }
+.motion .hero .stage { opacity: 0; transform: translateY(18px) scale(0.985); animation: fadeup 1s var(--ease-out) 0.35s forwards; }
+@keyframes fadeup { to { opacity: 1; transform: none; } }
+
+/* threads keep flowing after they draw */
+.threads path.flow { stroke: var(--elder); stroke-width: 2.6; stroke-dasharray: 3 22; stroke-dashoffset: 0; opacity: 0; }
+.scene.go .threads path.flow { animation: flow 1.1s linear 0.9s infinite, show 0.3s ease 0.9s forwards; }
+@keyframes flow { to { stroke-dashoffset: -25; } }
+@keyframes show { to { opacity: 0.9; } }
+
+/* the dot field behind the example drifts slowly */
+.motion .hero::after { animation: dots 18s linear infinite; }
+@keyframes dots { to { background-position: 130px 65px; } }
+
+/* reveal on scroll, staggered */
+.motion .rv { opacity: 0; transform: translateY(22px); transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out); transition-delay: calc(var(--i, 0) * 90ms); }
+.motion .rv.in { opacity: 1; transform: none; }
+
+/* the five steps light up in turn, over and over */
+.flow.run li { animation: lit 5s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 1s + 0.6s); }
+@keyframes lit {
+  0%, 22%, 100% { border-color: var(--line); box-shadow: var(--shadow-1); transform: none; }
+  6%, 14% { border-color: color-mix(in srgb, var(--elder) 55%, var(--line)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--elder) 14%, transparent), var(--shadow-2); transform: translateY(-3px); }
+}
+.flow.run li:not(:last-child)::after { animation: nudge 5s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 1s + 1.1s); }
+@keyframes nudge { 0%, 16%, 100% { color: var(--muted); } 6% { color: var(--elder); } }
+
+/* cards answer the pointer */
+@media (hover: hover) {
+  .keep, .feat, .stat, .steps li { transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out), border-color 0.25s; }
+  .motion .rv.in:hover, .keep:hover, .feat:hover, .steps li:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); border-color: var(--line-strong); }
+  .feat:hover .feat-ico { transform: rotate(-8deg) scale(1.08); }
+  .feat-ico { transition: transform 0.3s var(--ease-out); }
+  .btn-primary { transition: transform 0.2s var(--ease-out), box-shadow 0.2s; }
+  .btn-primary:hover { box-shadow: 0 10px 26px -12px var(--ink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .threads path.flow { display: none; }
+  .flow.run li, .flow.run li::after { animation: none; }
+}
