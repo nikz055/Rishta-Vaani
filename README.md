@@ -2,7 +2,9 @@
 
 [![Rishta Vaani landing page](docs/landing.png)](https://rishta-vaani.onrender.com)
 
-**Oceans apart. Languages apart. One family chat.**
+**Oceans apart. Languages apart. Still talking like family.**
+
+Translation that knows who you are talking to.
 
 **Try it:** https://rishta-vaani.onrender.com (free server: the first visit after a quiet spell takes about a minute to wake up)
 
