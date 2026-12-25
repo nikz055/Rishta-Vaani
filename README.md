@@ -14,7 +14,8 @@ Gujarati, Punjabi, Odia and English. Each side picks its own.
 ```
 tap to speak ─► 16 kHz WAV in the browser, sent over the call's WebSocket
              ─► Saaras v4      speech to text, in the speaker's language
-             ─► Mayura         translation, everyday spoken style, speaker's gender
+             ─► Mayura         into Indian languages: everyday spoken style, speaker's gender
+                Sarvam Translate into English: plain English
              ─► Bulbul v4      speech in the listener's language (a little slower for elders)
              ─► played back, with both captions, time per step and cost per turn
 ```
@@ -29,8 +30,9 @@ tap to speak ─► 16 kHz WAV in the browser, sent over the call's WebSocket
 - **Private by default.** The turn log keeps timings and costs only, never what was said.
   Audio is not stored.
 
-Sarvam products used: Saaras (speech to text), Mayura (translation), Bulbul (text to
-speech), and Sarvam 105B and Sarvam Prism in the API tests under `spikes/`.
+Sarvam products used: Saaras (speech to text), Mayura (translation into Indian languages),
+Sarvam Translate (translation into English), Bulbul (text to speech), and Sarvam 105B and
+Sarvam Prism in the API tests under `spikes/`.
 
 ## Run it
 
