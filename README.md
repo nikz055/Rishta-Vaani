@@ -86,7 +86,7 @@ Sarvam products used: Saaras (speech to text, and spoken-language detection), Di
 elder's daily news), Mayura / Sarvam Translate (translation, transliteration for
 the English-letters line, and language identification of typed messages), Sarvam 105B
 (rewrites that keep family words and respect, and the Before-you-call summary), Bulbul
-(text to speech), and Sarvam Prism in the API tests under `spikes/`.
+(text to speech), and Sarvam Prism (a second check that the meaning came through).
 
 ## Does it help? A first before-and-after test
 
