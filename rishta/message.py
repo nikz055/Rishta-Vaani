@@ -10,6 +10,7 @@ No web code here, so the same function serves the live app and offline runs.
 
 from __future__ import annotations
 
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
@@ -17,6 +18,8 @@ from dataclasses import asdict, dataclass, field
 from rishta.languages import LANGUAGES
 from rishta.sarvam import SarvamClient
 from rishta.turn import MAX_TRANSLATE_CHARS, TurnError, translation_settings
+
+from rishta import meaning
 
 try:  # the relationship layer is optional: without it, translations pass through unchanged
     from rishta.relationship import Person, relate
@@ -97,6 +100,16 @@ def keyterms_for(members: list[Member]) -> list[str]:
     return terms[:50]
 
 
+def _dedupe(notes: list[dict], limit: int = 4) -> list[dict]:
+    seen, out = set(), []
+    order = {"fixed": 0, "flag": 1, "kept": 2}
+    for n in sorted(notes, key=lambda n: order.get(n["kind"], 3)):
+        if n["text"] not in seen:
+            seen.add(n["text"])
+            out.append(n)
+    return out[:limit]
+
+
 def process_message(
     client: SarvamClient,
     sender: Member,
@@ -139,23 +152,50 @@ def process_message(
     listeners = [m for m in members if m.id != sender.id]
     targets = sorted({m.lang for m in listeners if m.lang != source_lang})
 
-    def translate(target: str):
+    def translate_text(text: str, target: str):
         settings = translation_settings(target, source_lang)
         gender = sender.gender.title() if settings["model"].startswith("mayura") else None
-        return target, client.translate(source_text, source_lang, target,
-                                        speaker_gender=gender, **settings)
+        return client.translate(text, source_lang, target, speaker_gender=gender, **settings)
+
+    def translate(target: str):
+        """Translate, then compare with what was said. If a health word, a "don't"
+        or a number went missing, translate once more sentence by sentence and keep
+        whichever version loses nothing."""
+        res = translate_text(source_text, target)
+        cost, was_mock = res.inr, res.mock
+        out = (res.data.get("translated_text") or "").strip()
+        notes: list[dict] = []
+        check = meaning.compare(source_text, out, source_lang, target) if out else meaning.Check()
+        parts = meaning.sentences(source_text)
+        if out and not check.ok and len(parts) > 1:
+            pieces = []
+            for part in parts:
+                r = translate_text(part, target)
+                cost += r.inr
+                pieces.append((r.data.get("translated_text") or "").strip())
+            retry = " ".join(x for x in pieces if x)
+            again = meaning.compare(source_text, retry, source_lang, target) if retry else check
+            if retry and len(again.losses) < len(check.losses):
+                kept = ", ".join(l.label() for l in check.losses if l not in again.losses)
+                notes.append({"kind": "fixed", "text": f"Translated again, sentence by sentence, to keep {kept}"})
+                out, check = retry, again
+        if out and not check.ok:
+            lost = ", ".join(l.label() for l in check.losses)
+            notes.append({"kind": "flag", "text": f"May have lost: {lost}. Check the original"})
+        return target, out, notes, cost, was_mock
 
     t_tr = time.perf_counter()
     translations: dict[str, str] = {}
+    meaning_notes: dict[str, list[dict]] = {}
     if targets:
         with ThreadPoolExecutor(max_workers=min(4, len(targets))) as pool:
-            for target, res in pool.map(translate, targets):
-                out = (res.data.get("translated_text") or "").strip()
+            for target, out, notes, cost, was_mock in pool.map(translate, targets):
                 if not out:
                     raise TurnError("A translation came back empty. Please try again.")
                 translations[target] = out
-                inr += res.inr
-                mock |= res.mock
+                meaning_notes[target] = notes
+                inr += cost
+                mock |= was_mock
         stages["translate"] = (time.perf_counter() - t_tr) * 1000
 
     t_rel = time.perf_counter()
@@ -168,16 +208,29 @@ def process_message(
             deliveries[m.id] = Delivery(lang=m.lang, text=source_text, translated=False)
             continue
         out = translations[m.lang]
+        notes = list(meaning_notes.get(m.lang, []))
         if relate is None:
-            deliveries[m.id] = Delivery(lang=m.lang, text=out, translated=True)
-            continue
-        rel = relate(client, source_text=source_text, source_lang=source_lang,
-                     translated=out, target_lang=m.lang, speaker=sender.person(),
-                     listener=m.person(), family=family)
-        inr += rel.inr
-        deliveries[m.id] = Delivery(lang=m.lang, text=rel.text, translated=True,
-                                    notes=list(rel.notes), changed=rel.changed,
-                                    kept_original=rel.kept_original)
+            text, changed, kept = out, False, False
+        else:
+            rel = relate(client, source_text=source_text, source_lang=source_lang,
+                         translated=out, target_lang=m.lang, speaker=sender.person(),
+                         listener=m.person(), family=family)
+            inr += rel.inr
+            text, changed, kept = rel.text, rel.changed, rel.kept_original
+            for n in rel.notes:
+                # a name kept in the listener's own script is not dropped
+                dropped = re.match(r"'(.+)' was dropped$", n["text"])
+                if dropped and meaning.sounds_present(dropped.group(1), text):
+                    continue
+                notes.append(n)
+        if sender.generation < m.generation:  # calling a child: the kin word must fit them
+            text, fixes = meaning.fix_vocative_gender(text, m.lang, m.gender)
+            if fixes:
+                changed = True
+                notes = fixes + notes
+        notes = _dedupe(notes)
+        deliveries[m.id] = Delivery(lang=m.lang, text=text, translated=True, notes=notes,
+                                    changed=changed or text != out, kept_original=kept)
     if relate is not None and listeners:
         stages["relationship"] = (time.perf_counter() - t_rel) * 1000
 
