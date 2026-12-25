@@ -2,38 +2,46 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Rishta Vaani</title>
-  <meta name="theme-color" content="#fbf5ec">
+  <meta name="theme-color" content="#fcfcfb">
   <link rel="stylesheet" href="/static/theme.css">
   <script src="/static/theme.js"></script>
   <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/visual.js" defer></script>
+  <script src="/static/onescreen.js" defer></script>
 </head>
-<body>
+<body class="stage">
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <clipPath id="logo-b"><path d="M33 15h-8a11 11 0 0 0 0 22h5l7.5 6.5V36A11 11 0 0 0 33 15z"/></clipPath>
+  </svg>
+
   <header class="top">
-    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
-      <clipPath id="logo-b"><path d="M33 15h-8a11 11 0 0 0 0 22h5l7.5 6.5V36A11 11 0 0 0 33 15z"/></clipPath>
-      <path class="bubble-a" d="M15 5h8a11 11 0 0 1 0 22h-5l-7.5 6.5V26A11 11 0 0 1 15 5z"/>
-      <path class="bubble-b" d="M33 15h-8a11 11 0 0 0 0 22h5l7.5 6.5V36A11 11 0 0 0 33 15z"/>
-      <path class="knot" d="M15 5h8a11 11 0 0 1 0 22h-5l-7.5 6.5V26A11 11 0 0 1 15 5z" clip-path="url(#logo-b)"/>
-    </svg>
-    <div>
-      <h1>Rishta Vaani <span class="native" lang="hi">रिश्ता वाणी</span></h1>
-      <p class="tagline">Talk to family in their language, and hear them in yours.</p>
-      <p class="mode-link">One-screen mode · <a href="/">Start a call on two devices</a></p>
+    <div class="o-bar">
+      <span class="brand">
+        <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+          <path class="bubble-a" d="M15 5h8a11 11 0 0 1 0 22h-5l-7.5 6.5V26A11 11 0 0 1 15 5z"/>
+          <path class="bubble-b" d="M33 15h-8a11 11 0 0 0 0 22h5l7.5 6.5V36A11 11 0 0 0 33 15z"/>
+          <path class="knot" d="M15 5h8a11 11 0 0 1 0 22h-5l-7.5 6.5V26A11 11 0 0 1 15 5z" clip-path="url(#logo-b)"/>
+        </svg>
+        Rishta Vaani <span class="native" lang="hi">रिश्ता वाणी</span>
+      </span>
+      <div class="status">
+        <span id="mock-badge" class="badge" hidden>Mock mode: no real calls</span>
+        <span id="spend" class="spend" title="Spent today on speech services"></span>
+      </div>
     </div>
-    <div class="status">
-      <span id="mock-badge" class="badge" hidden>Mock mode: no real calls</span>
-      <span id="spend" class="spend" title="Spent today on speech services"></span>
-    </div>
-    <ol class="steps" aria-label="How it works">
-      <li><span class="step-n" aria-hidden="true">1</span><b>Speak</b>Tap the big button and talk in your own language. Tap again when you are done.</li>
-      <li><span class="step-n" aria-hidden="true">2</span><b>Translated</b>Your words are written down and translated into the other person's language.</li>
-      <li><span class="step-n" aria-hidden="true">3</span><b>Heard</b>They hear it spoken in their language, with the words on screen.</li>
-    </ol>
+    <h1 class="hero-line">Talk to family in their language, and hear them in yours.</h1>
+    <p class="mode-link">One screen for two people · <a href="/">Start a call on two devices</a></p>
   </header>
 
   <main>
+    <div class="thread-wrap o-thread">
+      <span class="thread-end">Elder</span>
+      <canvas id="o-thread" class="thread" aria-hidden="true"></canvas>
+      <span class="thread-end">Grandchild</span>
+    </div>
+
     <section class="people">
       <article class="person card elder" data-side="elder">
         <h2>Elder</h2>
@@ -72,11 +80,17 @@
 
     <p id="notice" class="notice" role="status" aria-live="polite"></p>
 
-    <section class="feed-wrap">
+    <section class="feed-wrap glass">
       <h2 class="feed-title">Conversation</h2>
       <ol id="feed" class="feed chat"></ol>
       <p id="empty" class="empty">Nothing yet. Tap a microphone, speak, then tap again to send.</p>
     </section>
+
+    <ol class="steps" aria-label="How it works">
+      <li><span class="step-n" aria-hidden="true">1</span><b>Speak</b>Tap the big button and talk in your own language. Tap again when you are done.</li>
+      <li><span class="step-n" aria-hidden="true">2</span><b>Translated</b>Your words are written down and translated into the other person's language.</li>
+      <li><span class="step-n" aria-hidden="true">3</span><b>Heard</b>They hear it spoken in their language, with the words on screen.</li>
+    </ol>
   </main>
 
   <template id="turn-tpl">

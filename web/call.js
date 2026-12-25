@@ -409,11 +409,9 @@ function setupView() {
     $("c-mic").addEventListener("click", onMic);
     $("c-reconnect").addEventListener("click", reconnectNow);
     $("c-copy").addEventListener("click", copyElderLink);
-    if (call.info) {
-      $("c-langs").textContent =
-        `You speak ${call.info.grandchild.lang_name} · the elder hears ${call.info.elder.lang_name}`;
-    }
+    $("c-cancel").addEventListener("click", cancelRecording);
   }
+  mountVisuals();
 }
 
 function render() {
@@ -463,6 +461,7 @@ function renderElder() {
   const mine = [...call.history].reverse().find((t) => t.from === ROLE);
   $("e-message").textContent = fromPeer ? fromPeer.translated : "";
   $("e-mine").textContent = mine ? `${W.you_said}: ${mine.heard}` : "";
+  renderVisuals();
 }
 
 function renderChild() {
@@ -479,23 +478,31 @@ function renderChild() {
     : !call.peerOnline ? "Elder not here yet"
     : call.peerSpeaking ? "Elder is speaking…" : "Elder is here";
 
-  let status;
-  if (["ended", "elsewhere", "badlink"].includes(call.conn)) status = conn;
-  else if (call.conn !== "open") status = "Reconnecting… your recording is kept and sent when back.";
-  else if (call.recording) status = "Listening… tap again to send";
-  else if (call.playing) status = "Playing the elder's words…";
-  else if (call.sending || (call.floor === "translating" && call.speaker === ROLE)) status = "Translating your words…";
-  else if (call.floor === "translating") status = "Translating the elder's words…";
-  else if (call.floor === "playing" && call.speaker === ROLE) status = "The elder is hearing you…";
-  else if (call.floor === "playing") status = "Playing the elder's words…";
+  const me = langLabel(call.info?.grandchild.lang_name);
+  const them = langLabel(call.info?.elder.lang_name);
+  const out = me && them ? `${me} → ${them}` : "";
+  const back = me && them ? `${them} → ${me}` : "";
+  let head, sub = "", detail = "";
+  if (["ended", "elsewhere", "badlink"].includes(call.conn)) head = conn;
+  else if (call.conn !== "open") { head = "Reconnecting"; detail = "Your recording is kept and sent when back."; }
+  else if (call.recording) { head = "Listening"; sub = me; detail = "Tap the arrow to send, or the cross to cancel."; }
+  else if (call.playing) { head = "Hearing the elder"; sub = back; }
+  else if (call.sending || (call.floor === "translating" && call.speaker === ROLE)) { head = "Translating"; sub = out; }
+  else if (call.floor === "translating") { head = "Translating"; sub = back; detail = "The elder's words are on the way."; }
+  else if (call.floor === "playing" && call.speaker === ROLE) { head = "The elder is hearing you"; sub = them; }
+  else if (call.floor === "playing") { head = "Hearing the elder"; sub = back; }
   else if (!call.peerOnline) {
-    status = call.history.length ? "The elder dropped off. Waiting for them to come back…"
-      : "Waiting for the elder to join. Send them the elder's link.";
+    head = "Waiting for the elder";
+    sub = them;
+    detail = call.history.length ? "They dropped off. Waiting for them to come back." : "Send them the elder's link.";
   }
-  else if (call.peerSpeaking) status = "The elder is speaking…";
-  else status = "Tap to speak";
-  if (call.queued && call.floor !== "open") status += ` (${call.queued} more waiting)`;
-  $("c-status").textContent = status;
+  else if (call.peerSpeaking) { head = "The elder is speaking"; sub = them; }
+  else { head = "Tap to speak"; sub = out; }
+  if (call.queued && call.floor !== "open") detail = `${call.queued} more waiting`;
+  $("c-head").textContent = head;
+  $("c-langs").textContent = sub;
+  $("c-status").textContent = detail;
+  $("c-cancel").hidden = !call.recording;
 
   const err = freshError();
   $("c-notice").textContent = !err ? ""
@@ -509,6 +516,54 @@ function renderChild() {
   const n = call.history.length;
   $("c-total").textContent = n ? `This call: ₹${call.callInr.toFixed(3)} · ${n} turn${n === 1 ? "" : "s"}` : "";
   $("c-empty").hidden = n > 0;
+  renderVisuals();
+}
+
+function langLabel(name) { return name ? name.split(" · ").pop() : ""; }
+
+// ---- live visuals: the thread, the timer and whose colour fills the screen --------
+
+let thread = null;
+let timer = null;
+
+function mountVisuals() {
+  const id = ROLE === "elder" ? "e" : "c";
+  if (window.RVThread) thread = RVThread.mount($(`${id}-thread`));
+  if (window.RVTimer) timer = RVTimer($(`${id}-timer`), { limit: MAX_SECONDS });
+}
+
+function renderVisuals() {
+  const voice = call.recording || call.sending ? ROLE
+    : call.playing ? PEER
+    : call.floor !== "open" && call.speaker ? call.speaker
+    : call.peerSpeaking ? PEER : null;
+  document.body.dataset.voice = voice || ROLE;
+  document.body.toggleAttribute("data-live", Boolean(voice));
+  timer?.run(call.recording);
+  if (!thread) return;
+  const mode = call.recording ? "live"
+    : call.playing ? "hearing"
+    : call.sending || call.floor === "translating" ? "transit"
+    : call.floor === "playing" || call.peerSpeaking ? "speaking"
+    : "idle";
+  const flow = voice === "elder" ? 1 : voice === "grandchild" ? -1 : 0;
+  thread.setStream(call.recording ? call.stream : null).setState({ mode, flow });
+}
+
+// The grandchild's cross: stop listening and throw the recording away.
+function cancelRecording() {
+  const rec = call.recorder;
+  if (!call.recording || !rec) return;
+  clearTimeout(call.autoStop);
+  rec.onstop = () => {
+    call.stream?.getTracks().forEach((t) => t.stop());
+    call.recorder = null;
+    call.recording = false;
+    send({ type: "speaking", on: false });
+    render();
+    drainHeld();
+  };
+  if (rec.state !== "inactive") rec.stop();
 }
 
 function renderFeed() {
@@ -519,7 +574,7 @@ function renderFeed() {
 function addTurn(t) {
   const li = $("c-turn-tpl").content.firstElementChild.cloneNode(true);
   const mine = t.from === ROLE;
-  li.classList.add(mine ? "from-me" : "from-peer");
+  li.classList.add(mine ? "from-me" : "from-peer", t.from === "elder" ? "from-elder" : "from-child");
   li.querySelector(".who").textContent = mine ? "You said" : "Elder said";
   const heard = li.querySelector(".heard");
   heard.textContent = t.heard;
@@ -527,11 +582,7 @@ function addTurn(t) {
   const tr = li.querySelector(".translated");
   tr.textContent = t.translated;
   tr.lang = t.target.slice(0, 2);
-  const s = t.stages_ms;
-  const tag = t.mock ? " · mock" : t.cached ? " · cached" : "";
-  li.querySelector(".meta").textContent =
-    `heard ${ms(s.stt)} · translated ${ms(s.translate)} · voiced ${ms(s.tts)} · ` +
-    `total ${ms(t.total_ms)} · ₹${t.inr.toFixed(3)}${tag}`;
+  window.RVStages?.render(li.querySelector(".meta"), t);
   const replay = li.querySelector(".replay");
   replay.dataset.turn = t.id;
   replay.addEventListener("click", () => replayTurn(t.id));
@@ -567,7 +618,5 @@ async function copyElderLink() {
   }
   setTimeout(() => { btn.textContent = "Copy elder's link"; }, 2000);
 }
-
-function ms(v) { return v >= 1000 ? `${(v / 1000).toFixed(1)} s` : `${Math.round(v)} ms`; }
 
 boot();

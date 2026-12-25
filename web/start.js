@@ -57,4 +57,27 @@ async function copy(button) {
   setTimeout(() => { button.textContent = "Copy"; }, 2000);
 }
 
+// A quiet demo of the thread: the elder speaks, the words cross over, then the
+// grandchild answers. Under reduced motion it stays as one still frame.
+function demoThread() {
+  const canvas = $("s-thread");
+  if (!canvas || !window.RVThread) return;
+  const thread = window.RVThread.mount(canvas);
+  const beats = [
+    ["speaking", 1, "elder"], ["transit", 1, "grandchild"], ["idle", 0, null],
+    ["speaking", -1, "grandchild"], ["transit", -1, "elder"], ["idle", 0, null],
+  ];
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let i = 0;
+  const step = () => {
+    const [mode, flow, voice] = still.matches ? ["idle", 0, null] : beats[i++ % beats.length];
+    thread.setState({ mode, flow });
+    if (voice) document.body.dataset.voice = voice;
+    else delete document.body.dataset.voice;
+  };
+  step();
+  setInterval(step, 2600);
+}
+
 init();
+demoThread();
