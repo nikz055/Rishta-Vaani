@@ -1,0 +1,88 @@
+{
+  "language": "hi",
+  "name": "Hindi",
+  "script": "Devanagari",
+  "verified_by_native_speaker": false,
+  "affix_mode": "word",
+  "clitics": ["जी"],
+  "vocative_endings": [],
+  "advice": {
+    "informal": "Natural respect to a grandparent is आप with its verbs: 'नानी, आपने खाना खा लिया?'. No need for भोजन or ग्रहण.",
+    "mixed": "Keep आप and its verb forms (आइए, खाइए, कीजिए) together; do not mix with तुम/तू forms (आओ, खाओ).",
+    "rude_address": "Address the grandparent by the kin word: नानी, दादी, नानाजी, दादाजी.",
+    "harsh_address": "Use बेटा, बेटी or the child's pet name.",
+    "stiff": "Use everyday words with आप: खाना खा लिया, आराम कीजिए.",
+    "endearment": "Use बेटा or बेटी (or the child's pet name)."
+  },
+  "pronouns": [
+    {"forms": ["तू", "तूने", "तुझे", "तुझको", "तुझसे", "तुझमें", "तुझपर", "तुझपे"], "register": "intimate", "severity": "error", "suggest": "आप", "confidence": "high", "note": "तू forms are for small children, very close friends, or rudeness."},
+    {"forms": ["तेरा", "तेरी", "तेरे"], "register": "intimate", "severity": "error", "suggest": "आपका / आपकी / आपके", "confidence": "high"},
+    {"forms": ["तुम", "तुमने", "तुम्हें", "तुमको", "तुमसे", "तुममें", "तुमपर", "तुम्हीं", "तुमलोग"], "register": "familiar", "severity": "warning", "suggest": "आप", "confidence": "high", "note": "Some families do say तुम to a grandparent; आप is the safe, natural default."},
+    {"forms": ["तुम्हारा", "तुम्हारी", "तुम्हारे"], "register": "familiar", "severity": "warning", "suggest": "आपका / आपकी / आपके", "confidence": "high"},
+    {"forms": ["आप", "आपने", "आपको", "आपसे", "आपमें", "आपपर", "आपका", "आपकी", "आपके", "आपही", "आपलोग"], "register": "respectful", "confidence": "high"}
+  ],
+  "verb_forms": [
+    {"forms": ["करो", "आओ", "जाओ", "खाओ", "पियो", "पीओ", "बैठो", "सुनो", "देखो", "बोलो", "बताओ", "रखो", "सोओ", "रहो"], "register": "familiar", "severity": "warning", "confidence": "high", "note": "तुम imperative; with आप say करिए/कीजिए, आइए, जाइए, खाइए, पीजिए, बैठिए, सुनिए, देखिए, बोलिए, बताइए, रखिए.", "suggest": "the -इए form (आइए, खाइए, कीजिए)"},
+    {"forms": ["ोगे", "ोगी", "ओगे", "ओगी"], "match": "suffix", "register": "familiar", "severity": "warning", "confidence": "high", "note": "तुम future (करोगे, आओगे); with आप say करेंगे, आएँगे.", "suggest": "the -एँगे form (आएँगे, करेंगी)"},
+    {"forms": ["िए", "िये", "इए", "इये", "िएगा", "ियेगा", "इएगा", "इयेगा"], "match": "suffix", "register": "respectful", "confidence": "high", "except": ["लिए", "लिये", "किए", "किये", "दिए", "दिये", "पिए", "पिये", "जिए", "जिये", "सिए", "चाहिए", "चाहिये"], "except_endings": ["लिए", "लिये"], "note": "आप imperative (आइए, बैठिए, कीजिए, लीजिए). लिए 'for', चाहिए 'should' and plural perfects like किए are excluded."}
+  ],
+  "address_words": [
+    {"forms": ["अबे"], "severity": "error", "to_younger": true, "confidence": "high", "note": "Rough 'hey you'."},
+    {"forms": ["ओए", "ओये", "ओय"], "severity": "error", "to_younger": true, "confidence": "medium", "note": "Rough call for attention."},
+    {"forms": ["यार"], "severity": "warning", "to_younger": false, "confidence": "medium", "note": "Friend-talk; too familiar toward a grandparent."},
+    {"forms": ["बुढ़िया", "बुड्ढी", "बुड्ढा", "बुड्ढे"], "severity": "error", "to_younger": false, "confidence": "high", "note": "'Old woman / old man' used as address is insulting."},
+    {"forms": ["बेवकूफ़", "बेवकूफ"], "severity": "error", "to_younger": true, "confidence": "high", "note": "Insult ('fool')."},
+    {"forms": ["पागल"], "severity": "warning", "to_younger": false, "confidence": "low", "note": "'Crazy'; can be playful between equals, never right toward an elder."}
+  ],
+  "stiff_words": [
+    {"forms": ["ग्रहण"], "suggest": "खा लिया", "confidence": "high", "note": "भोजन ग्रहण करना is written or ceremonial Hindi, not how family talks."},
+    {"forms": ["भोजन"], "suggest": "खाना", "confidence": "medium", "note": "Some families do say भोजन; खाना is the everyday word."},
+    {"forms": ["महोदया", "महोदय"], "suggest": "the kin word (नानी, दादाजी)", "confidence": "high", "note": "'Madam / Sir'; letter Hindi."},
+    {"forms": ["आदरणीय"], "suggest": "the kin word with जी (नानीजी)", "confidence": "high", "note": "'Respected'; for letters and speeches."},
+    {"forms": ["कृपया"], "suggest": "ज़रा, or simply the -इए form", "confidence": "low", "note": "Written 'please'; rare in family speech."}
+  ],
+  "kinship": [
+    {"concept": "grandmother_maternal", "forms": ["नानी", "नानीमां"], "translit": ["nani", "naani", "nanima", "naanima"], "english": ["grandma", "grandmother", "granny", "grandmom"], "confidence": "high"},
+    {"concept": "grandfather_maternal", "forms": ["नाना", "नानाजी"], "translit": ["nana", "naana"], "english": ["grandpa", "grandfather", "granddad", "grandad"], "confidence": "medium", "note": "नाना also means 'various' in formal Hindi (नाना प्रकार)."},
+    {"concept": "grandmother_paternal", "forms": ["दादी", "दादीमां"], "translit": ["dadi", "daadi", "dadima"], "english": ["grandma", "grandmother", "granny", "grandmom"], "confidence": "high"},
+    {"concept": "grandfather_paternal", "forms": ["दादा", "दादाजी"], "translit": ["dada", "daada"], "english": ["grandpa", "grandfather", "granddad", "grandad"], "confidence": "medium", "note": "In some regions दादा is an elder brother."},
+    {"concept": "mother", "forms": ["मां", "मम्मी", "माता", "माताजी"], "translit": ["maa", "mummy", "mumma"], "english": ["mom", "mum", "mother", "mommy", "mummy"], "english_ok": true, "confidence": "high"},
+    {"concept": "father", "forms": ["पापा", "पिताजी", "पिता", "बाबूजी"], "translit": ["papa", "pitaji", "babuji"], "english": ["dad", "father", "daddy", "papa"], "english_ok": true, "confidence": "high"},
+    {"concept": "aunt_mothers_sister", "forms": ["मौसी"], "translit": ["mausi", "maasi", "masi"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "uncle_mothers_sisters_husband", "forms": ["मौसा", "मौसाजी"], "translit": ["mausa", "mausaji"], "english": ["uncle"], "confidence": "high"},
+    {"concept": "aunt_fathers_sister", "forms": ["बुआ", "फूफी"], "translit": ["bua", "buaji", "phuphi", "phupho"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "uncle_fathers_sisters_husband", "forms": ["फूफा", "फूफाजी"], "translit": ["phupha", "fufa", "phoopha"], "english": ["uncle"], "confidence": "high"},
+    {"concept": "uncle_fathers_brother", "forms": ["चाचा", "ताऊ", "चाचाजी", "ताऊजी"], "translit": ["chacha", "chachu", "tau", "tauji"], "english": ["uncle"], "confidence": "high"},
+    {"concept": "aunt_fathers_brothers_wife", "forms": ["चाची", "ताई", "ताईजी"], "translit": ["chachi", "tai", "taiji"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "uncle_mothers_brother", "forms": ["मामा", "मामू", "मामाजी"], "translit": ["mama", "mamu", "mamaji", "maama"], "english": ["uncle"], "confidence": "high"},
+    {"concept": "aunt_mothers_brothers_wife", "forms": ["मामी", "मामीजी"], "translit": ["mami", "maami"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "child_endearment", "forms": ["बेटा", "बेटे", "बेटी", "बिटिया"], "translit": ["beta", "bete", "beti", "bitiya"], "english": ["son", "daughter", "dear", "child", "kid", "sweetheart", "honey", "sweetie"], "confidence": "high"},
+    {"concept": "child_endearment", "forms": ["बच्चा", "मुन्ना", "मुन्नी", "लाडो"], "translit": ["bachcha", "bachha", "munna", "munni", "lado"], "english": ["child", "kid", "dear", "sweetheart"], "confidence": "medium", "note": "बच्चा is also just 'child', not always an endearment."},
+    {"concept": "grandson", "forms": ["पोता", "नाती"], "translit": ["pota", "naati", "nati"], "english": ["grandson"], "english_ok": true, "confidence": "high", "note": "पोता: son's son; नाती: daughter's son."},
+    {"concept": "granddaughter", "forms": ["पोती", "नातिन"], "translit": ["poti", "natin"], "english": ["granddaughter"], "english_ok": true, "confidence": "high"}
+  ],
+  "negation": [
+    {"forms": ["नहीं", "नही"], "confidence": "high"},
+    {"forms": ["मत"], "confidence": "high", "note": "Prohibitive: मत खाओ / मत खाइए."},
+    {"forms": ["न"], "confidence": "medium", "note": "Also 'neither…nor' and a tag; the tag ना is deliberately not counted."}
+  ],
+  "number_words": [
+    {"forms": ["एक"], "value": 1, "confidence": "high"},
+    {"forms": ["दो"], "value": 2, "confidence": "medium", "needs_next_word": true, "not_before": ["ना", "न", "जी", "तो", "भी", "ही", "मुझे", "हमें", "उसे", "इसे", "उन्हें", "इन्हें"], "note": "दो is also the तुम imperative 'give' (दे दो); counted only when a word follows in the same clause."},
+    {"forms": ["तीन"], "value": 3, "confidence": "high"},
+    {"forms": ["चार"], "value": 4, "confidence": "high"},
+    {"forms": ["पांच", "पाँच"], "value": 5, "confidence": "high"},
+    {"forms": ["छह", "छः", "छै"], "value": 6, "confidence": "high"},
+    {"forms": ["सात"], "value": 7, "confidence": "high"},
+    {"forms": ["आठ"], "value": 8, "confidence": "high"},
+    {"forms": ["नौ"], "value": 9, "confidence": "high"},
+    {"forms": ["दस"], "value": 10, "confidence": "high"},
+    {"forms": ["सौ"], "value": 100, "confidence": "high"},
+    {"forms": ["हज़ार", "हजार"], "value": 1000, "confidence": "high"},
+    {"forms": ["लाख"], "value": 100000, "confidence": "high"},
+    {"forms": ["डेढ़"], "value": 1.5, "confidence": "high"},
+    {"forms": ["ढाई"], "value": 2.5, "confidence": "high"},
+    {"forms": ["आधा", "आधी"], "value": 0.5, "confidence": "medium"}
+  ],
+  "number_suffixes": []
+}

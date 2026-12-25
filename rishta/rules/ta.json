@@ -1,0 +1,72 @@
+{
+  "language": "ta",
+  "name": "Tamil",
+  "script": "Tamil",
+  "verified_by_native_speaker": false,
+  "affix_mode": "prefix",
+  "clitics": [],
+  "vocative_endings": [],
+  "advice": {
+    "informal": "To a grandparent use நீங்க with -ங்க verbs: 'பாட்டி, நீங்க சாப்பிட்டீங்களா?'.",
+    "mixed": "Keep one level: நீங்க with சாப்பிட்டீங்களா/வாங்க, or (only to a child) நீ with சாப்பிட்டியா/வா.",
+    "rude_address": "Address the grandparent by the kin word: பாட்டி, தாத்தா.",
+    "harsh_address": "Use கண்ணா, செல்லம் or the child's pet name instead of டேய்/ஏய்.",
+    "endearment": "Use கண்ணா or செல்லம் (or the child's pet name)."
+  },
+  "pronouns": [
+    {"forms": ["நீ", "உன்", "உன்னை", "உனக்கு", "உன்னோட", "உன்னுடைய", "உன்கிட்ட", "உன்னால", "உன்னிடம்"], "register": "intimate", "severity": "error", "suggest": "நீங்க / உங்க", "confidence": "high"},
+    {"forms": ["நீங்க", "நீங்கள்", "உங்க", "உங்கள்", "உங்களை", "உங்களுக்கு", "உங்களோட", "உங்களுடைய", "உங்ககிட்ட", "உங்களிடம்"], "register": "respectful", "confidence": "high"}
+  ],
+  "verb_forms": [
+    {"forms": ["சாப்பிட்டியா", "சாப்பிட்டாயா", "சாப்பிடு", "வா", "போ", "சொல்லு", "கேளு", "தூங்கு", "வந்தியா", "போனியா", "தூங்கினியா", "பண்ணு"], "register": "intimate", "severity": "warning", "confidence": "high", "note": "நீ forms; to an elder say சாப்பிட்டீங்களா, சாப்பிடுங்க, வாங்க, போங்க, சொல்லுங்க.", "suggest": "the -ங்க form (வாங்க, சாப்பிடுங்க)"},
+    {"forms": ["பாரு", "வருவியா"], "register": "intimate", "severity": "warning", "confidence": "medium"},
+    {"forms": ["ட்டியா"], "match": "suffix", "register": "intimate", "severity": "warning", "confidence": "medium", "note": "Past question to நீ (சாப்பிட்டியா)."},
+    {"forms": ["ுங்க", "ுங்கள்", "ீங்க", "ீங்களா", "ீர்கள்", "ீர்களா", "ாங்க", "ோங்க", "ிங்க"], "match": "suffix", "register": "respectful", "confidence": "medium", "note": "-ங்க honorific endings (வாங்க, சாப்பிடுங்க, சாப்பிட்டீங்களா, சரிங்க). வாங்க is also 'to buy'."}
+  ],
+  "address_words": [
+    {"forms": ["டேய்", "அடேய்"], "severity": "error", "to_younger": true, "confidence": "high", "note": "Rough 'hey you' to a man or boy."},
+    {"forms": ["ஏய்"], "severity": "error", "to_younger": true, "confidence": "medium", "note": "Rough 'hey'."},
+    {"forms": ["வாடா", "போடா", "வாடி", "போடி"], "severity": "error", "to_younger": false, "confidence": "medium", "note": "-டா/-டி endings are for children or close friends; affectionate to a child, rude to an elder."},
+    {"forms": ["கிழவி", "கிழவன்", "கிழவா"], "severity": "error", "to_younger": false, "confidence": "high", "note": "'Old woman / old man' as address is insulting."},
+    {"forms": ["லூசு"], "severity": "error", "to_younger": true, "confidence": "medium", "note": "'Crazy'; insult."}
+  ],
+  "stiff_words": [
+    {"forms": ["தாங்கள்"], "suggest": "நீங்க", "confidence": "medium", "note": "Very formal 'you'; written or ceremonial."}
+  ],
+  "kinship": [
+    {"concept": "grandmother", "forms": ["பாட்டி"], "except_prefixes": ["பாட்டில்"], "translit": ["paati", "patti", "paatti"], "english": ["grandma", "grandmother", "granny"], "confidence": "high", "note": "Same word for both grandmothers. பாட்டில் (bottle) is excluded."},
+    {"concept": "grandmother", "forms": ["ஆச்சி"], "translit": ["aachi"], "english": ["grandma", "grandmother"], "confidence": "medium", "note": "Southern Tamil Nadu and Sri Lanka."},
+    {"concept": "grandmother_maternal", "forms": ["அம்மம்மா"], "translit": ["ammamma"], "english": ["grandma", "grandmother"], "confidence": "low", "note": "Regional."},
+    {"concept": "grandmother_paternal", "forms": ["அப்பம்மா"], "translit": ["appamma"], "english": ["grandma", "grandmother"], "confidence": "low", "note": "Regional."},
+    {"concept": "grandfather", "forms": ["தாத்தா"], "translit": ["thatha", "thaatha", "tatha"], "english": ["grandpa", "grandfather"], "confidence": "high"},
+    {"concept": "mother", "forms": ["அம்மா"], "translit": ["amma"], "english": ["mom", "mum", "mother"], "english_ok": true, "confidence": "high"},
+    {"concept": "father", "forms": ["அப்பா"], "except_prefixes": ["அப்பாவி"], "translit": ["appa"], "english": ["dad", "father"], "english_ok": true, "confidence": "high"},
+    {"concept": "aunt", "forms": ["அத்தை"], "translit": ["athai", "attai", "athe"], "english": ["aunt", "auntie", "aunty"], "confidence": "high", "note": "Father's sister, also mother's brother's wife."},
+    {"concept": "aunt", "forms": ["சித்தி", "பெரியம்மா"], "except_prefixes": ["சித்திர"], "translit": ["chithi", "chitti", "periyamma"], "english": ["aunt", "auntie", "aunty"], "confidence": "high", "note": "Mother's younger/elder sister, also father's brother's wife. சித்திரம் (picture) is excluded."},
+    {"concept": "uncle", "forms": ["மாமா"], "translit": ["mama", "maama"], "english": ["uncle"], "confidence": "high", "note": "Mother's brother, also father's sister's husband."},
+    {"concept": "uncle", "forms": ["சித்தப்பா", "பெரியப்பா"], "translit": ["chithappa", "periyappa"], "english": ["uncle"], "confidence": "high"},
+    {"concept": "child_endearment", "forms": ["கண்ணா", "செல்லம்", "செல்லமே", "கண்ணம்மா"], "except_prefixes": ["கண்ணாடி"], "translit": ["kanna", "chellam", "kannamma"], "english": ["dear", "sweetheart", "darling", "honey"], "confidence": "high", "note": "கண்ணாடி (mirror) is excluded."},
+    {"concept": "child_endearment", "forms": ["கண்ணு", "தங்கம்", "தங்கமே", "ராசா", "குட்டி"], "translit": ["kannu", "thangam", "raasa", "kutty", "kutti"], "english": ["dear", "sweetheart", "darling"], "confidence": "medium", "note": "Also 'eye', 'gold', 'king', 'small'."},
+    {"concept": "grandson", "forms": ["பேரன்"], "translit": ["peran"], "english": ["grandson"], "english_ok": true, "confidence": "high"},
+    {"concept": "granddaughter", "forms": ["பேத்தி"], "translit": ["pethi", "peththi"], "english": ["granddaughter"], "english_ok": true, "confidence": "high"}
+  ],
+  "negation": [
+    {"forms": ["இல்லை", "இல்ல", "வேண்டாம்", "வேணாம்"], "confidence": "high"},
+    {"forms": ["ில்லை"], "match": "suffix", "confidence": "high", "note": "Attached negative past: வரவில்லை, சாப்பிடவில்லை."},
+    {"forms": ["ாதே", "ாதீங்க", "ாதீர்கள்"], "match": "suffix", "confidence": "medium", "note": "Don't: சாப்பிடாதே (to நீ), சாப்பிடாதீங்க (to நீங்க)."},
+    {"forms": ["மாட்டேன்", "மாட்டோம்", "மாட்டாய்", "மாட்டே", "மாட்டீங்க", "மாட்டீர்கள்", "மாட்டார்", "மாட்டாங்க", "மாட்டான்", "மாட்டாள்"], "match": "suffix", "min_stem": 0, "confidence": "medium", "note": "Won't: வரமாட்டேன்."}
+  ],
+  "number_words": [
+    {"forms": ["ஒன்று", "ஒண்ணு"], "value": 1, "confidence": "high"},
+    {"forms": ["இரண்டு", "ரெண்டு"], "value": 2, "confidence": "high"},
+    {"forms": ["மூன்று", "மூணு"], "value": 3, "confidence": "high"},
+    {"forms": ["நான்கு", "நாலு"], "value": 4, "confidence": "high"},
+    {"forms": ["ஐந்து", "அஞ்சு"], "value": 5, "confidence": "high"},
+    {"forms": ["ஆறு"], "value": 6, "confidence": "medium", "note": "Also 'river'."},
+    {"forms": ["ஏழு"], "value": 7, "confidence": "high"},
+    {"forms": ["எட்டு"], "value": 8, "confidence": "high"},
+    {"forms": ["ஒன்பது"], "value": 9, "confidence": "high"},
+    {"forms": ["பத்து"], "value": 10, "confidence": "high"}
+  ],
+  "number_suffixes": []
+}

@@ -1,0 +1,71 @@
+{
+  "language": "te",
+  "name": "Telugu",
+  "script": "Telugu",
+  "verified_by_native_speaker": false,
+  "affix_mode": "prefix",
+  "clitics": [],
+  "vocative_endings": ["ా"],
+  "advice": {
+    "informal": "To a grandparent use మీరు with -ారా/-ండి verbs: 'అమ్మమ్మా, మీరు భోజనం చేశారా?'.",
+    "mixed": "Keep one level: మీరు with తిన్నారా/రండి, or (only to a child) నువ్వు with తిన్నావా/రా.",
+    "rude_address": "Address the grandparent by the kin word: అమ్మమ్మ, నానమ్మ, తాతయ్య (with గారు if the family uses it).",
+    "harsh_address": "Use కన్నా, బంగారం or the child's pet name.",
+    "endearment": "Use కన్నా or బంగారం (or the child's pet name)."
+  },
+  "pronouns": [
+    {"forms": ["నువ్వు", "నువు", "నీవు", "నీకు", "నిన్ను", "నీ", "నీతో", "నీది"], "register": "intimate", "severity": "error", "suggest": "మీరు / మీకు / మీ", "confidence": "high"},
+    {"forms": ["మీరు", "మీకు", "మిమ్మల్ని", "మీ", "మీతో", "మీది"], "register": "respectful", "confidence": "high"},
+    {"forms": ["గారు", "గారూ"], "register": "respectful", "confidence": "high", "note": "Honorific after a name or kin word."}
+  ],
+  "verb_forms": [
+    {"forms": ["రా", "తిను", "కూర్చో", "పడుకో"], "register": "intimate", "severity": "warning", "confidence": "high", "note": "నువ్వు imperative; to an elder రండి, తినండి, కూర్చోండి, పడుకోండి.", "suggest": "the -ండి form (రండి, తినండి)"},
+    {"forms": ["చెప్పు", "చూడు", "వెళ్ళు"], "register": "intimate", "severity": "warning", "confidence": "medium", "note": "చెప్పు is also 'sandal'."},
+    {"forms": ["ావా", "ావు"], "match": "suffix", "register": "intimate", "severity": "warning", "confidence": "medium", "except": ["పావు", "లావు", "కావు"], "note": "నువ్వు past/future (తిన్నావా, వస్తావా); to an elder తిన్నారా, వస్తారా."},
+    {"forms": ["ండి"], "match": "suffix", "register": "respectful", "confidence": "medium", "except": ["బండి", "గుండి"], "note": "Respectful imperative (రండి, తినండి)."},
+    {"forms": ["ారా"], "match": "suffix", "register": "respectful", "confidence": "medium", "except": ["ద్వారా", "తారా"], "note": "Respectful past question (తిన్నారా, వచ్చారా)."}
+  ],
+  "address_words": [
+    {"forms": ["ఒరేయ్", "ఓరేయ్", "ఒరే"], "severity": "error", "to_younger": false, "confidence": "high", "note": "Rough call to a man or boy; common, even fond, from an elder to a grandson."},
+    {"forms": ["ఒసేయ్", "ఒసే"], "severity": "error", "to_younger": false, "confidence": "high", "note": "Rough call to a woman or girl."},
+    {"forms": ["ఏరా", "ఏమే"], "severity": "error", "to_younger": false, "confidence": "medium"},
+    {"forms": ["ముసలిది", "ముసలోడు", "ముసలాడు"], "severity": "error", "to_younger": false, "confidence": "medium", "note": "'Old woman / old man'; insulting as address."}
+  ],
+  "stiff_words": [
+    {"forms": ["తమరు"], "suggest": "మీరు", "confidence": "medium", "note": "Very formal or old-fashioned 'you'."}
+  ],
+  "kinship": [
+    {"concept": "grandmother_maternal", "forms": ["అమ్మమ్మ"], "translit": ["ammamma"], "english": ["grandma", "grandmother", "granny"], "confidence": "high"},
+    {"concept": "grandmother_paternal", "forms": ["నానమ్మ", "నాయనమ్మ"], "translit": ["nanamma", "nayanamma"], "english": ["grandma", "grandmother", "granny"], "confidence": "high"},
+    {"concept": "grandfather", "forms": ["తాతయ్య", "తాత"], "translit": ["thatha", "tata", "thathayya", "tatayya"], "english": ["grandpa", "grandfather"], "confidence": "high"},
+    {"concept": "mother", "forms": ["అమ్మ"], "translit": ["amma"], "english": ["mom", "mum", "mother"], "english_ok": true, "confidence": "high"},
+    {"concept": "father", "forms": ["నాన్న", "నాన్నగారు"], "translit": ["nanna", "nannagaru"], "english": ["dad", "father"], "english_ok": true, "confidence": "high"},
+    {"concept": "aunt", "forms": ["అత్త", "అత్తయ్య"], "translit": ["atta", "attayya", "athayya"], "english": ["aunt", "auntie", "aunty"], "confidence": "high", "note": "Father's sister, also mother-in-law and mother's brother's wife."},
+    {"concept": "aunt", "forms": ["పిన్ని", "పెద్దమ్మ"], "translit": ["pinni", "peddamma"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "uncle", "forms": ["మామయ్య", "మావయ్య"], "translit": ["mamayya", "mavayya"], "english": ["uncle"], "confidence": "high"},
+    {"concept": "uncle", "forms": ["బాబాయ్", "బాబాయి", "పెదనాన్న", "పెద్దనాన్న"], "translit": ["babai", "pedananna", "peddananna"], "english": ["uncle"], "confidence": "high"},
+    {"concept": "child_endearment", "forms": ["బంగారం", "బంగారు"], "translit": ["bangaram", "bangaru"], "english": ["dear", "sweetheart", "darling"], "confidence": "medium", "note": "Also 'gold'."},
+    {"concept": "child_endearment", "forms": ["కన్నా"], "translit": ["kanna"], "english": ["dear", "sweetheart", "darling"], "confidence": "medium", "note": "కన్నా is also 'than' (నా కన్నా)."},
+    {"concept": "child_endearment", "forms": ["చిన్నా", "బుజ్జి", "బుజ్జీ"], "translit": ["chinna", "bujji"], "english": ["dear", "sweetheart", "little one"], "confidence": "medium"},
+    {"concept": "grandson", "forms": ["మనవడు"], "translit": ["manavadu"], "english": ["grandson"], "english_ok": true, "confidence": "high"},
+    {"concept": "granddaughter", "forms": ["మనవరాలు"], "translit": ["manavaralu"], "english": ["granddaughter"], "english_ok": true, "confidence": "high"}
+  ],
+  "negation": [
+    {"forms": ["లేదు", "కాదు", "వద్దు", "లేను", "లేరు", "కాను"], "confidence": "high"},
+    {"forms": ["లేదు", "లేను", "లేరు", "లేవు"], "match": "suffix", "confidence": "high", "note": "Attached: తినలేదు, రాలేను."},
+    {"forms": ["కూడదు"], "match": "suffix", "min_stem": 0, "confidence": "medium", "note": "Must not: తినకూడదు."}
+  ],
+  "number_words": [
+    {"forms": ["ఒకటి"], "value": 1, "confidence": "high"},
+    {"forms": ["రెండు"], "value": 2, "confidence": "high"},
+    {"forms": ["మూడు"], "value": 3, "confidence": "high"},
+    {"forms": ["నాలుగు"], "value": 4, "confidence": "high"},
+    {"forms": ["ఐదు"], "value": 5, "confidence": "high"},
+    {"forms": ["ఆరు"], "value": 6, "confidence": "high"},
+    {"forms": ["ఏడు"], "value": 7, "confidence": "medium", "note": "Also 'year' (ఏడు) in some speech."},
+    {"forms": ["ఎనిమిది"], "value": 8, "confidence": "high"},
+    {"forms": ["తొమ్మిది"], "value": 9, "confidence": "high"},
+    {"forms": ["పది"], "value": 10, "confidence": "high"}
+  ],
+  "number_suffixes": []
+}

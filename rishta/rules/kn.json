@@ -1,0 +1,68 @@
+{
+  "language": "kn",
+  "name": "Kannada",
+  "script": "Kannada",
+  "verified_by_native_speaker": false,
+  "affix_mode": "prefix",
+  "clitics": [],
+  "vocative_endings": ["ಾ"],
+  "advice": {
+    "informal": "To a grandparent use ನೀವು with respectful verbs: 'ಅಜ್ಜಿ, ನೀವು ಊಟ ಮಾಡಿದ್ರಾ?', 'ಬನ್ನಿ'.",
+    "mixed": "Keep one level: ನೀವು with ಮಾಡಿದ್ರಾ/ಬನ್ನಿ, or (only to a child) ನೀನು with ಮಾಡಿದ್ಯಾ/ಬಾ.",
+    "rude_address": "Address the grandparent by the kin word: ಅಜ್ಜಿ, ಅಜ್ಜ.",
+    "harsh_address": "Use ಕಂದ, ಚಿನ್ನ or the child's pet name.",
+    "endearment": "Use ಕಂದ or ಚಿನ್ನ (or the child's pet name)."
+  },
+  "pronouns": [
+    {"forms": ["ನೀನು", "ನಿನಗೆ", "ನಿನ್ನ", "ನಿನ್ನನ್ನು", "ನಿನ್ನಿಂದ", "ನಿನ್ಗೆ"], "register": "intimate", "severity": "error", "suggest": "ನೀವು / ನಿಮಗೆ / ನಿಮ್ಮ", "confidence": "high", "note": "ನಿನ್ನೆ (yesterday) is a different word and is not matched."},
+    {"forms": ["ನೀ"], "register": "intimate", "severity": "error", "suggest": "ನೀವು", "confidence": "medium", "note": "Short spoken form of ನೀನು."},
+    {"forms": ["ನೀವು", "ನಿಮಗೆ", "ನಿಮ್ಮ", "ನಿಮ್ಮನ್ನು", "ನಿಮ್ಮಿಂದ", "ನಿಮ್ಗೆ"], "register": "respectful", "confidence": "high"}
+  ],
+  "verb_forms": [
+    {"forms": ["ಬಾ", "ಹೋಗು", "ತಿನ್ನು", "ಹೇಳು", "ನೋಡು", "ಮಲಗು", "ಕೂತ್ಕೋ"], "register": "intimate", "severity": "warning", "confidence": "medium", "note": "ನೀನು imperative; to an elder ಬನ್ನಿ, ಹೋಗಿ, ತಿನ್ನಿ, ಹೇಳಿ, ನೋಡಿ, ಮಲಗಿ.", "suggest": "the -ಇ form (ಬನ್ನಿ, ತಿನ್ನಿ)"},
+    {"forms": ["ಮಾಡಿದ್ಯಾ", "ಮಾಡಿದೆಯಾ", "ತಿಂದ್ಯಾ", "ತಿಂದೆಯಾ", "ಬಂದ್ಯಾ"], "register": "intimate", "severity": "warning", "confidence": "low", "note": "ನೀನು past questions; spellings vary."},
+    {"forms": ["ಬನ್ನಿ", "ತಿನ್ನಿ", "ಕುಳಿತುಕೊಳ್ಳಿ", "ಕೂತ್ಕೊಳ್ಳಿ", "ಮಲಗಿ"], "register": "respectful", "confidence": "medium"},
+    {"forms": ["ದ್ರಾ", "ದಿರಾ"], "match": "suffix", "register": "respectful", "confidence": "medium", "except": ["ಚಂದ್ರಾ", "ಇಂದ್ರಾ", "ರುದ್ರಾ"], "note": "Respectful past question (ಮಾಡಿದ್ರಾ, ಬಂದಿರಾ)."}
+  ],
+  "address_words": [
+    {"forms": ["ಲೇ", "ಲೋ"], "severity": "error", "to_younger": false, "confidence": "high", "note": "Rough call; common from an elder to a child, rude to an elder."},
+    {"forms": ["ಏಯ್"], "severity": "error", "to_younger": true, "confidence": "medium"},
+    {"forms": ["ಮುದುಕಿ", "ಮುದುಕ"], "severity": "error", "to_younger": false, "confidence": "medium", "note": "'Old woman / old man' as address."}
+  ],
+  "stiff_words": [
+    {"forms": ["ತಾವು", "ತಮಗೆ"], "suggest": "ನೀವು / ನಿಮಗೆ", "confidence": "medium", "note": "Very formal 'you'."}
+  ],
+  "kinship": [
+    {"concept": "grandmother", "forms": ["ಅಜ್ಜಿ", "ಅಜ್ಜೀ"], "translit": ["ajji"], "english": ["grandma", "grandmother", "granny"], "confidence": "high"},
+    {"concept": "grandfather", "forms": ["ಅಜ್ಜ"], "translit": ["ajja"], "english": ["grandpa", "grandfather"], "confidence": "high"},
+    {"concept": "grandfather", "forms": ["ತಾತ", "ತಾತಾ"], "translit": ["thatha", "tata"], "english": ["grandpa", "grandfather"], "confidence": "medium"},
+    {"concept": "mother", "forms": ["ಅಮ್ಮ"], "translit": ["amma"], "english": ["mom", "mum", "mother"], "english_ok": true, "confidence": "high"},
+    {"concept": "father", "forms": ["ಅಪ್ಪ", "ಅಪ್ಪಾಜಿ"], "translit": ["appa", "appaji"], "english": ["dad", "father"], "english_ok": true, "confidence": "high"},
+    {"concept": "aunt", "forms": ["ಅತ್ತೆ"], "translit": ["atte", "atthe"], "english": ["aunt", "auntie", "aunty"], "confidence": "high", "note": "Father's sister, also mother's brother's wife and mother-in-law."},
+    {"concept": "aunt", "forms": ["ಚಿಕ್ಕಮ್ಮ", "ದೊಡ್ಡಮ್ಮ"], "translit": ["chikkamma", "doddamma"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "uncle", "forms": ["ಮಾವ", "ಮಾವಾ", "ಮಾವನಿಗೆ", "ಮಾವನ"], "match": "word", "translit": ["mava", "maava"], "english": ["uncle"], "confidence": "high", "note": "Word match only, so ಮಾವು / ಮಾವಿನ (mango) is not read as uncle."},
+    {"concept": "uncle", "forms": ["ಚಿಕ್ಕಪ್ಪ", "ದೊಡ್ಡಪ್ಪ"], "translit": ["chikkappa", "doddappa"], "english": ["uncle"], "confidence": "high"},
+    {"concept": "child_endearment", "forms": ["ಕಂದ", "ಕಂದಾ"], "translit": ["kanda"], "english": ["dear", "sweetheart", "darling"], "confidence": "high"},
+    {"concept": "child_endearment", "forms": ["ಚಿನ್ನ", "ಪುಟ್ಟ", "ಪುಟ್ಟಿ", "ಮಗು"], "translit": ["chinna", "putta", "putti", "magu"], "english": ["dear", "sweetheart", "little one", "child"], "confidence": "medium", "note": "ಚಿನ್ನ is also 'gold'; ಮಗು is also just 'child'."},
+    {"concept": "grandson", "forms": ["ಮೊಮ್ಮಗ"], "translit": ["mommaga"], "english": ["grandson"], "english_ok": true, "confidence": "high"},
+    {"concept": "granddaughter", "forms": ["ಮೊಮ್ಮಗಳು"], "translit": ["mommagalu"], "english": ["granddaughter"], "english_ok": true, "confidence": "high"},
+    {"concept": "grandchild", "forms": ["ಮೊಮ್ಮಕ್ಕಳು"], "translit": ["mommakkalu"], "english": ["grandchildren", "grandkids"], "english_ok": true, "confidence": "high"}
+  ],
+  "negation": [
+    {"forms": ["ಇಲ್ಲ", "ಅಲ್ಲ", "ಬೇಡ", "ಬೇಡಿ"], "confidence": "high"},
+    {"forms": ["ಿಲ್ಲ"], "match": "suffix", "confidence": "high", "note": "Attached: ಗೊತ್ತಿಲ್ಲ, ಬಂದಿಲ್ಲ."},
+    {"forms": ["ಬೇಡ", "ಬೇಡಿ"], "match": "suffix", "confidence": "high", "note": "Don't: ತಿನ್ನಬೇಡ (to ನೀನು), ತಿನ್ನಬೇಡಿ (to ನೀವು)."}
+  ],
+  "number_words": [
+    {"forms": ["ಒಂದು"], "value": 1, "confidence": "high"},
+    {"forms": ["ಎರಡು"], "value": 2, "confidence": "high"},
+    {"forms": ["ಮೂರು"], "value": 3, "confidence": "high"},
+    {"forms": ["ನಾಲ್ಕು"], "value": 4, "confidence": "high"},
+    {"forms": ["ಐದು"], "value": 5, "confidence": "high"},
+    {"forms": ["ಆರು"], "value": 6, "confidence": "high"},
+    {"forms": ["ಎಂಟು"], "value": 8, "confidence": "high"},
+    {"forms": ["ಒಂಬತ್ತು"], "value": 9, "confidence": "high"}
+  ],
+  "number_suffixes": [],
+  "omitted": "ಏಳು (7, also 'get up') and ಹತ್ತು (10, also 'climb') are left out of number_words: a politeness rewrite of the verb would look like a changed number."
+}

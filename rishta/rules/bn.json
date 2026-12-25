@@ -1,0 +1,80 @@
+{
+  "language": "bn",
+  "name": "Bengali",
+  "script": "Bengali",
+  "verified_by_native_speaker": false,
+  "affix_mode": "prefix",
+  "clitics": [],
+  "vocative_endings": [],
+  "advice": {
+    "informal": "To a grandparent use আপনি, or তুমি if that is how the family speaks; never তুই: 'দিদা, আপনি খেয়েছেন?' or 'দিদা, তুমি খেয়েছ?'.",
+    "mixed": "Keep one level: আপনি with খেয়েছেন/করুন, or তুমি with খেয়েছ/করো; do not mix with তুই forms (খেয়েছিস, খাবি).",
+    "rude_address": "Address the grandparent by the kin word: দিদা, দিদিমা, ঠাকুমা, দাদু.",
+    "harsh_address": "Use সোনা or the child's pet name.",
+    "endearment": "Use সোনা, or the child's pet name."
+  },
+  "pronouns": [
+    {"forms": ["তুই", "তোকে", "তোর", "তোরা", "তোদের"], "register": "intimate", "severity": "error", "suggest": "আপনি (or তুমি)", "confidence": "high", "note": "তুই is for small children and very close friends."},
+    {"forms": ["তুমি", "তোমাকে", "তোমার", "তোমরা", "তোমাদের"], "register": "familiar", "severity": "info", "suggest": "আপনি, if the family uses it", "confidence": "high", "note": "Many Bengali families say তুমি to grandparents; it is warm, not rude."},
+    {"forms": ["আপনি", "আপনাকে", "আপনার", "আপনারা", "আপনাদের"], "register": "respectful", "confidence": "high"}
+  ],
+  "verb_forms": [
+    {"forms": ["ছিস"], "match": "suffix", "register": "intimate", "severity": "error", "confidence": "high", "note": "তুই perfect/progressive (খেয়েছিস, করছিস, আছিস).", "suggest": "খেয়েছেন (or খেয়েছ)"},
+    {"forms": ["খাবি", "যাবি", "করবি", "আসবি", "থাকবি", "দেখবি"], "register": "intimate", "severity": "error", "confidence": "high", "note": "তুই future.", "suggest": "খাবেন, যাবেন, করবেন (or খাবে, যাবে)"},
+    {"forms": ["করলি", "গেলি", "এলি", "খেলি"], "register": "intimate", "severity": "warning", "confidence": "low", "note": "তুই past; খেলি is also 'I play'."},
+    {"forms": ["েছ", "েছো"], "match": "suffix", "register": "familiar", "severity": "info", "confidence": "medium", "note": "তুমি perfect (খেয়েছ, করেছো)."},
+    {"forms": ["েন"], "match": "suffix", "register": "respectful", "confidence": "medium", "except": ["কেন", "যেন", "ট্রেন", "সেন", "লেন", "মেন", "জেন"], "note": "আপনি verbs (খেয়েছেন, করেন, যাবেন, আছেন); also used for a respected third person."},
+    {"forms": ["ুন"], "match": "suffix", "register": "respectful", "confidence": "medium", "except": ["নতুন", "আগুন", "খুন", "উনুন", "চুন", "ফাগুন", "দ্বিগুন"], "note": "আপনি imperative (বসুন, আসুন, শুনুন)."}
+  ],
+  "address_words": [
+    {"forms": ["অ্যাই", "এই যে"], "severity": "error", "to_younger": true, "confidence": "medium", "note": "Rough 'hey you'. এই alone also means 'this' and is not listed."},
+    {"forms": ["শালা"], "severity": "error", "to_younger": true, "confidence": "high", "note": "Insult."},
+    {"forms": ["বুড়ি", "বুড়ো"], "severity": "warning", "to_younger": false, "confidence": "low", "note": "'Old woman / old man'; affectionate in some families, insulting in others."}
+  ],
+  "stiff_words": [
+    {"forms": ["মহাশয়", "মহাশয়া"], "suggest": "the kin word (দিদা, দাদু)", "confidence": "high", "note": "'Sir / Madam'; letter Bengali."}
+  ],
+  "kinship": [
+    {"concept": "grandmother_maternal", "forms": ["দিদিমা", "দিদা", "দিম্মা"], "translit": ["didima", "dida", "dimma"], "english": ["grandma", "grandmother", "granny"], "confidence": "high"},
+    {"concept": "grandmother_maternal", "forms": ["নানি"], "translit": ["nani"], "english": ["grandma", "grandmother"], "confidence": "medium", "note": "Mostly in Muslim families and in Bangladesh."},
+    {"concept": "grandmother_paternal", "forms": ["ঠাকুমা", "ঠাম্মা", "ঠাকুরমা"], "translit": ["thakuma", "thamma", "thakurma"], "english": ["grandma", "grandmother", "granny"], "confidence": "high"},
+    {"concept": "grandmother_paternal", "forms": ["দাদি"], "translit": ["dadi"], "english": ["grandma", "grandmother"], "confidence": "medium", "note": "Mostly in Muslim families and in Bangladesh."},
+    {"concept": "grandfather", "forms": ["দাদু"], "translit": ["dadu"], "english": ["grandpa", "grandfather"], "confidence": "high", "note": "Used for both grandfathers in West Bengal."},
+    {"concept": "grandfather_paternal", "forms": ["ঠাকুরদা", "ঠাকুরদাদা"], "translit": ["thakurda"], "english": ["grandpa", "grandfather"], "confidence": "high"},
+    {"concept": "grandfather_maternal", "forms": ["দাদামশাই"], "translit": ["dadamoshai"], "english": ["grandpa", "grandfather"], "confidence": "medium"},
+    {"concept": "grandfather_maternal", "forms": ["নানা"], "match": "word", "translit": ["nana"], "english": ["grandpa", "grandfather"], "confidence": "low", "note": "Bangladesh usage; নানা also means 'various'."},
+    {"concept": "mother", "forms": ["মা", "মাকে", "মায়ের", "মাগো"], "translit": ["maa"], "english": ["mom", "mum", "mother", "mommy"], "english_ok": true, "confidence": "high", "note": "মা is also said to a daughter as an endearment."},
+    {"concept": "father", "forms": ["বাবা"], "translit": ["baba"], "english": ["dad", "father", "daddy"], "english_ok": true, "confidence": "high"},
+    {"concept": "aunt_mothers_sister", "forms": ["মাসি", "মাসিমা"], "translit": ["mashi", "masi", "mashima"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "aunt_fathers_sister", "forms": ["পিসি", "পিসিমা"], "translit": ["pishi", "pishima"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "aunt_fathers_brothers_wife", "forms": ["কাকিমা", "কাকি", "জেঠিমা"], "translit": ["kakima", "kaki", "jethima"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "aunt_mothers_brothers_wife", "forms": ["মামি", "মামিমা"], "translit": ["mami", "mamima"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "uncle_fathers_brother", "forms": ["কাকা", "কাকু", "জেঠু", "জেঠা"], "translit": ["kaka", "kaku", "jethu"], "english": ["uncle"], "confidence": "high"},
+    {"concept": "uncle_mothers_brother", "forms": ["মামা"], "translit": ["mama"], "english": ["uncle"], "confidence": "high"},
+    {"concept": "uncle_mothers_sisters_husband", "forms": ["মেসো", "মেসোমশাই"], "translit": ["meso", "mesomoshai"], "english": ["uncle"], "confidence": "medium"},
+    {"concept": "uncle_fathers_sisters_husband", "forms": ["পিসে", "পিসেমশাই"], "translit": ["pishe", "pishemoshai"], "english": ["uncle"], "confidence": "medium"},
+    {"concept": "child_endearment", "forms": ["খোকা", "খুকি", "খুকু"], "translit": ["khoka", "khuki", "khuku"], "english": ["dear", "sweetheart", "child", "kid"], "confidence": "high"},
+    {"concept": "child_endearment", "forms": ["সোনা", "বাবু"], "translit": ["sona", "shona", "babu"], "english": ["dear", "sweetheart", "honey", "darling"], "confidence": "medium", "note": "সোনা is also 'gold'; বাবু is also 'gentleman'."},
+    {"concept": "grandson", "forms": ["নাতি"], "translit": ["nati", "naati"], "english": ["grandson"], "english_ok": true, "confidence": "high"},
+    {"concept": "granddaughter", "forms": ["নাতনি"], "translit": ["natni"], "english": ["granddaughter"], "english_ok": true, "confidence": "high"}
+  ],
+  "negation": [
+    {"forms": ["নেই", "নই", "নও", "নন"], "confidence": "high"},
+    {"forms": ["নয়"], "confidence": "medium", "note": "Also the number nine; counted as negation only."},
+    {"forms": ["না"], "confidence": "medium", "note": "Also a softener after a request (এসো না) and a tag (তাই না?)."}
+  ],
+  "number_words": [
+    {"forms": ["এক"], "value": 1, "confidence": "high"},
+    {"forms": ["দুই", "দু"], "value": 2, "confidence": "high"},
+    {"forms": ["তিন"], "value": 3, "confidence": "high"},
+    {"forms": ["চার"], "value": 4, "confidence": "high"},
+    {"forms": ["পাঁচ"], "value": 5, "confidence": "high"},
+    {"forms": ["ছয়", "ছ"], "value": 6, "confidence": "high"},
+    {"forms": ["সাত"], "value": 7, "confidence": "high"},
+    {"forms": ["আট"], "value": 8, "confidence": "high"},
+    {"forms": ["দশ"], "value": 10, "confidence": "high"}
+  ],
+  "number_suffixes": [
+    {"forms": ["টা", "টি", "টো", "টে", "জন"], "confidence": "medium", "note": "Counters after a number: একটা, দুটো, তিনজন."}
+  ]
+}

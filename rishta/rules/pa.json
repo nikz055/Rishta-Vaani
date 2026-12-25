@@ -1,0 +1,73 @@
+{
+  "language": "pa",
+  "name": "Punjabi",
+  "script": "Gurmukhi",
+  "verified_by_native_speaker": false,
+  "affix_mode": "word",
+  "clitics": ["ਜੀ"],
+  "vocative_endings": [],
+  "advice": {
+    "informal": "To a grandparent use ਤੁਸੀਂ with -ਓ verbs, and ਜੀ after the kin word: 'ਨਾਨੀ ਜੀ, ਤੁਸੀਂ ਖਾਣਾ ਖਾ ਲਿਆ?'.",
+    "mixed": "Keep one level: ਤੁਸੀਂ with ਆਓ/ਕਰੋਗੇ, not ਤੂੰ forms like ਹੈਂ/ਕਰੇਂਗਾ.",
+    "rude_address": "Address the grandparent by the kin word with ਜੀ: ਨਾਨੀ ਜੀ, ਦਾਦਾ ਜੀ.",
+    "harsh_address": "Use ਪੁੱਤ, ਬੇਟਾ or the child's pet name.",
+    "endearment": "Use ਪੁੱਤ or ਬੇਟਾ (or the child's pet name)."
+  },
+  "pronouns": [
+    {"forms": ["ਤੂੰ", "ਤੂ", "ਤੈਨੂੰ", "ਤੇਰਾ", "ਤੇਰੀ", "ਤੇਰੇ", "ਤੈਥੋਂ"], "register": "intimate", "severity": "error", "suggest": "ਤੁਸੀਂ / ਤੁਹਾਨੂੰ / ਤੁਹਾਡਾ", "confidence": "high"},
+    {"forms": ["ਤੁਸੀਂ", "ਤੁਸੀ", "ਤੁਹਾਨੂੰ", "ਤੁਹਾਡਾ", "ਤੁਹਾਡੀ", "ਤੁਹਾਡੇ", "ਤੁਹਾਥੋਂ"], "register": "respectful", "confidence": "high"}
+  ],
+  "verb_forms": [
+    {"forms": ["ਹੈਂ"], "register": "intimate", "severity": "warning", "confidence": "medium", "note": "ਤੂੰ present 'you are'; with ਤੁਸੀਂ say ਹੋ."},
+    {"forms": ["ੇਂਗਾ", "ੇਂਗੀ", "ਏਂਗਾ", "ਏਂਗੀ"], "match": "suffix", "register": "intimate", "severity": "warning", "confidence": "medium", "note": "ਤੂੰ future (ਕਰੇਂਗਾ); with ਤੁਸੀਂ say ਕਰੋਗੇ."},
+    {"forms": ["ੋਗੇ", "ੋਗੀ", "ਓਗੇ", "ਓਗੀ"], "match": "suffix", "register": "respectful", "confidence": "medium", "note": "ਤੁਸੀਂ future (ਕਰੋਗੇ, ਆਓਗੇ). In Punjabi this is the respectful form."},
+    {"forms": ["ਆਓ", "ਬੈਠੋ", "ਖਾਓ", "ਜਾਓ", "ਸੁਣੋ", "ਦੱਸੋ"], "register": "respectful", "confidence": "medium"},
+    {"forms": ["ਿਓ", "ਇਓ"], "match": "suffix", "register": "respectful", "confidence": "medium", "note": "Polite request (ਕਰਿਓ, ਦਿਓ, ਆਇਓ)."}
+  ],
+  "address_words": [
+    {"forms": ["ਓਏ", "ਓਇ", "ਉਏ"], "severity": "error", "to_younger": false, "confidence": "high", "note": "Rough call; common from an elder to a boy, rude to an elder."},
+    {"forms": ["ਯਾਰ"], "severity": "warning", "to_younger": false, "confidence": "medium", "note": "Friend-talk; too familiar toward a grandparent."},
+    {"forms": ["ਬੁੱਢੀ", "ਬੁੱਢਾ"], "severity": "error", "to_younger": false, "confidence": "medium", "note": "'Old woman / old man' as address."}
+  ],
+  "stiff_words": [],
+  "kinship": [
+    {"concept": "grandmother_maternal", "forms": ["ਨਾਨੀ"], "translit": ["nani", "naani"], "english": ["grandma", "grandmother", "granny"], "confidence": "high"},
+    {"concept": "grandfather_maternal", "forms": ["ਨਾਨਾ"], "translit": ["nana", "naana"], "english": ["grandpa", "grandfather"], "confidence": "high"},
+    {"concept": "grandmother_paternal", "forms": ["ਦਾਦੀ"], "translit": ["dadi", "daadi"], "english": ["grandma", "grandmother", "granny"], "confidence": "high"},
+    {"concept": "grandfather_paternal", "forms": ["ਦਾਦਾ"], "translit": ["dada", "daada"], "english": ["grandpa", "grandfather"], "confidence": "high"},
+    {"concept": "grandmother", "forms": ["ਬੇਬੇ"], "translit": ["bebe"], "english": ["grandma", "grandmother", "mother"], "confidence": "medium", "note": "Mother in some families, grandmother in others."},
+    {"concept": "mother", "forms": ["ਮਾਂ", "ਮੰਮੀ", "ਮਾਤਾ"], "translit": ["maa", "mummy"], "english": ["mom", "mum", "mother"], "english_ok": true, "confidence": "high"},
+    {"concept": "father", "forms": ["ਪਾਪਾ", "ਪਿਤਾ", "ਡੈਡੀ"], "translit": ["papa", "daddy"], "english": ["dad", "father"], "english_ok": true, "confidence": "high"},
+    {"concept": "father", "forms": ["ਬਾਪੂ"], "translit": ["bapu", "bapuji"], "english": ["dad", "father"], "english_ok": true, "confidence": "medium", "note": "Grandfather in some families."},
+    {"concept": "aunt_fathers_sister", "forms": ["ਭੂਆ", "ਭੁਆ"], "translit": ["bhua", "bhuaji"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "aunt_mothers_sister", "forms": ["ਮਾਸੀ"], "translit": ["masi", "maasi"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "aunt_fathers_brothers_wife", "forms": ["ਚਾਚੀ", "ਤਾਈ"], "translit": ["chachi", "tai"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "aunt_mothers_brothers_wife", "forms": ["ਮਾਮੀ"], "translit": ["mami"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "uncle_fathers_brother", "forms": ["ਚਾਚਾ", "ਤਾਇਆ"], "translit": ["chacha", "taya", "taaya"], "english": ["uncle"], "confidence": "high"},
+    {"concept": "uncle_mothers_brother", "forms": ["ਮਾਮਾ"], "translit": ["mama"], "english": ["uncle"], "confidence": "high"},
+    {"concept": "uncle_mothers_sisters_husband", "forms": ["ਮਾਸੜ"], "translit": ["masar", "masad"], "english": ["uncle"], "confidence": "medium"},
+    {"concept": "uncle_fathers_sisters_husband", "forms": ["ਫੁੱਫੜ"], "translit": ["phuphar", "fuffad"], "english": ["uncle"], "confidence": "medium"},
+    {"concept": "child_endearment", "forms": ["ਪੁੱਤ", "ਪੁੱਤਰ", "ਬੇਟਾ", "ਬੇਟੀ"], "translit": ["putt", "puttar", "beta", "beti"], "english": ["son", "daughter", "dear", "child", "sweetheart"], "confidence": "high"},
+    {"concept": "child_endearment", "forms": ["ਧੀਏ", "ਪੁੱਤਰਾ", "ਕਾਕਾ"], "translit": ["dhiye", "puttra"], "english": ["daughter", "son", "dear"], "confidence": "medium", "note": "ਕਾਕਾ is 'little boy' here, but 'uncle' in other languages; no translit kept for it."},
+    {"concept": "grandson", "forms": ["ਪੋਤਾ", "ਦੋਹਤਾ"], "translit": ["pota", "dohta"], "english": ["grandson"], "english_ok": true, "confidence": "high"},
+    {"concept": "granddaughter", "forms": ["ਪੋਤੀ", "ਦੋਹਤੀ"], "translit": ["poti", "dohti"], "english": ["granddaughter"], "english_ok": true, "confidence": "high"}
+  ],
+  "negation": [
+    {"forms": ["ਨਹੀਂ", "ਨਹੀ"], "confidence": "high"},
+    {"forms": ["ਨਾ"], "confidence": "medium", "note": "Also a tag."},
+    {"forms": ["ਮਤ"], "confidence": "low"}
+  ],
+  "number_words": [
+    {"forms": ["ਇੱਕ", "ਇਕ"], "value": 1, "confidence": "high"},
+    {"forms": ["ਦੋ"], "value": 2, "confidence": "high"},
+    {"forms": ["ਤਿੰਨ"], "value": 3, "confidence": "high"},
+    {"forms": ["ਚਾਰ"], "value": 4, "confidence": "high"},
+    {"forms": ["ਪੰਜ"], "value": 5, "confidence": "high"},
+    {"forms": ["ਛੇ"], "value": 6, "confidence": "high"},
+    {"forms": ["ਸੱਤ"], "value": 7, "confidence": "high"},
+    {"forms": ["ਅੱਠ"], "value": 8, "confidence": "high"},
+    {"forms": ["ਨੌਂ", "ਨੌ"], "value": 9, "confidence": "high"},
+    {"forms": ["ਦਸ"], "value": 10, "confidence": "high"}
+  ],
+  "number_suffixes": []
+}

@@ -1,0 +1,66 @@
+{
+  "language": "od",
+  "name": "Odia",
+  "script": "Odia",
+  "verified_by_native_speaker": false,
+  "affix_mode": "prefix",
+  "clitics": [],
+  "vocative_endings": [],
+  "advice": {
+    "informal": "To a grandparent use ଆପଣ with -ନ୍ତୁ requests: 'ଜେଜେମା, ଆପଣ ଖାଇଲେଣି?', 'ବସନ୍ତୁ'. Some families use ତୁମେ; never ତୁ.",
+    "mixed": "Keep one level: ଆପଣ with ବସନ୍ତୁ/ଆସନ୍ତୁ, not ତୁ forms.",
+    "rude_address": "Address the grandparent by the kin word: ଜେଜେମା, ଜେଜେବାପା, ଆଈ, ଅଜା.",
+    "harsh_address": "Use ଧନ, ସୁନା or the child's pet name.",
+    "endearment": "Use ଧନ or ସୁନା (or the child's pet name)."
+  },
+  "pronouns": [
+    {"forms": ["ତୁ", "ତୋତେ", "ତୋର"], "register": "intimate", "severity": "error", "suggest": "ଆପଣ / ଆପଣଙ୍କୁ / ଆପଣଙ୍କର", "confidence": "high"},
+    {"forms": ["ତୋ"], "register": "intimate", "severity": "error", "suggest": "ଆପଣଙ୍କ", "confidence": "medium"},
+    {"forms": ["ତୁମେ", "ତୁମକୁ", "ତୁମର", "ତୁମ", "ତୁମମାନେ"], "register": "familiar", "severity": "warning", "suggest": "ଆପଣ", "confidence": "high", "note": "Many families use ତୁମେ with grandparents; ଆପଣ is the safe default."},
+    {"forms": ["ଆପଣ", "ଆପଣଙ୍କୁ", "ଆପଣଙ୍କର", "ଆପଣଙ୍କ", "ଆପଣମାନେ"], "register": "respectful", "confidence": "high"}
+  ],
+  "verb_forms": [
+    {"forms": ["ନ୍ତୁ"], "match": "suffix", "min_stem": 2, "register": "respectful", "confidence": "medium", "except": ["କିନ୍ତୁ", "ଜନ୍ତୁ", "ତନ୍ତୁ"], "note": "ଆପଣ request (ଆସନ୍ତୁ, ବସନ୍ତୁ, ଖାଆନ୍ତୁ). କିନ୍ତୁ (but) is excluded."}
+  ],
+  "address_words": [
+    {"forms": ["ଆବେ"], "severity": "error", "to_younger": true, "confidence": "low", "note": "Rough 'hey you'."},
+    {"forms": ["ରେ"], "severity": "warning", "to_younger": false, "confidence": "low", "note": "Familiar call particle (ଆସ ରେ); fine to a child, too familiar to an elder."}
+  ],
+  "stiff_words": [],
+  "kinship": [
+    {"concept": "grandmother_paternal", "forms": ["ଜେଜେମା", "ଜେଜେ ମା"], "translit": ["jejema", "jeje maa"], "english": ["grandma", "grandmother", "granny"], "confidence": "high"},
+    {"concept": "grandfather_paternal", "forms": ["ଜେଜେବାପା", "ଜେଜେ ବାପା"], "translit": ["jejebapa"], "english": ["grandpa", "grandfather"], "confidence": "high"},
+    {"concept": "grandfather_paternal", "forms": ["ଜେଜେ"], "translit": ["jeje"], "english": ["grandpa", "grandfather"], "confidence": "medium", "note": "Alone it usually means the grandfather."},
+    {"concept": "grandmother_maternal", "forms": ["ଆଈ", "ଆଈଙ୍କୁ", "ଆଈଙ୍କ"], "match": "word", "translit": ["aai", "aaee"], "english": ["grandma", "grandmother"], "confidence": "medium"},
+    {"concept": "grandfather_maternal", "forms": ["ଅଜା"], "except_prefixes": ["ଅଜାଣ"], "translit": ["aja"], "english": ["grandpa", "grandfather"], "confidence": "medium", "note": "ଅଜାଣା (unknown) is excluded."},
+    {"concept": "mother", "forms": ["ମା", "ମାଆ", "ମାଙ୍କୁ", "ମାଙ୍କ"], "translit": ["maa"], "english": ["mom", "mum", "mother"], "english_ok": true, "confidence": "high"},
+    {"concept": "father", "forms": ["ବାପା"], "translit": ["bapa"], "english": ["dad", "father"], "english_ok": true, "confidence": "high"},
+    {"concept": "aunt_mothers_sister", "forms": ["ମାଉସୀ"], "translit": ["mausi"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "aunt_fathers_sister", "forms": ["ପିଉସୀ"], "translit": ["piusi"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "aunt_fathers_brothers_wife", "forms": ["ଖୁଡ଼ୀ", "ଖୁଡ଼ୀମା", "ବଡ଼ମା"], "translit": ["khudi", "khudima", "badama"], "english": ["aunt", "auntie", "aunty"], "confidence": "medium"},
+    {"concept": "uncle_mothers_brother", "forms": ["ମାମୁଁ", "ମାମୁ"], "translit": ["mamu"], "english": ["uncle"], "confidence": "high"},
+    {"concept": "uncle_fathers_brother", "forms": ["ବଡ଼ବାପା"], "translit": ["badabapa"], "english": ["uncle"], "confidence": "medium"},
+    {"concept": "uncle_fathers_brother", "forms": ["ଦାଦା"], "translit": [], "english": ["uncle"], "confidence": "low", "note": "Not sure whether ଦାଦା is the father's younger brother or an elder brother; no translit kept."},
+    {"concept": "child_endearment", "forms": ["ଧନ", "ସୁନା", "ବାବୁ"], "translit": ["dhana", "suna", "babu"], "english": ["dear", "sweetheart", "darling"], "confidence": "medium", "note": "ଧନ is also 'wealth', ସୁନା 'gold'."},
+    {"concept": "child_endearment", "forms": ["ପୁଅ", "ଝିଅ"], "translit": ["pua", "jhia"], "english": ["son", "daughter", "dear"], "confidence": "medium"},
+    {"concept": "grandson", "forms": ["ନାତି"], "translit": ["nati", "naati"], "english": ["grandson"], "english_ok": true, "confidence": "high"},
+    {"concept": "granddaughter", "forms": ["ନାତୁଣୀ"], "translit": ["natuni"], "english": ["granddaughter"], "english_ok": true, "confidence": "medium"}
+  ],
+  "negation": [
+    {"forms": ["ନାହିଁ", "ନାହି", "ନୁହେଁ", "ନୁହେ"], "confidence": "high"},
+    {"forms": ["ନା", "ନ"], "confidence": "medium"}
+  ],
+  "number_words": [
+    {"forms": ["ଏକ"], "value": 1, "confidence": "high"},
+    {"forms": ["ଦୁଇ"], "value": 2, "confidence": "high"},
+    {"forms": ["ତିନି"], "value": 3, "confidence": "high"},
+    {"forms": ["ଚାରି"], "value": 4, "confidence": "high"},
+    {"forms": ["ପାଞ୍ଚ"], "value": 5, "confidence": "high"},
+    {"forms": ["ଛଅ"], "value": 6, "confidence": "high"},
+    {"forms": ["ସାତ"], "value": 7, "confidence": "high"},
+    {"forms": ["ଆଠ"], "value": 8, "confidence": "high"},
+    {"forms": ["ନଅ"], "value": 9, "confidence": "high"},
+    {"forms": ["ଦଶ"], "value": 10, "confidence": "high"}
+  ],
+  "number_suffixes": []
+}
