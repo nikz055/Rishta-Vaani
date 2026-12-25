@@ -164,7 +164,7 @@
   setInterval(() => { if (!visible) return; pair = (pair + 1) % PAIRS.length; box.classList.add("swap"); setTimeout(() => { show(pair); box.classList.remove("swap"); }, 300); }, 5200);
 })();
 
-// ---- our own cursor, a scroll line, and a way back up ----
+// ---- a scroll line, and a way back up ----
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const bar = document.createElement("div"); bar.className = "fx-line"; document.body.append(bar);
@@ -177,27 +177,4 @@
   };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
-  if (!matchMedia("(pointer: fine)").matches) return;
-  document.documentElement.classList.add("own-cursor");
-  const dot = document.createElement("div"), ring = document.createElement("div");
-  dot.className = "fx-dot"; ring.className = "fx-ring"; document.body.append(ring, dot);
-  let x = -100, y = -100, rx = x, ry = y;
-  addEventListener("pointermove", (e) => {
-    x = e.clientX; y = e.clientY;
-    const el = e.target.closest ? e.target : null;
-    const typing = el && el.closest("input, textarea, select, [contenteditable]");
-    const hot = el && el.closest("a, button, label, summary, .feat, .keep, .stat, .steps li, .flow li");
-    dot.classList.toggle("off", !!typing); ring.classList.toggle("off", !!typing);
-    ring.classList.toggle("hot", !!hot && !typing);
-  }, { passive: true });
-  addEventListener("pointerdown", () => ring.classList.add("down"));
-  addEventListener("pointerup", () => ring.classList.remove("down"));
-  document.addEventListener("pointerleave", () => { x = y = -100; });
-  const loop = () => {
-    rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
-    dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
-    requestAnimationFrame(loop);
-  };
-  loop();
 })();
