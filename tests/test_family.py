@@ -107,7 +107,7 @@ def new_family(web):
 
 
 def test_home_is_the_family_setup_and_call_moved(web):
-    assert "family.js" in web.get("/").text
+    assert "home.js" in web.get("/").text
     assert "start.js" in web.get("/call").text
 
 
@@ -120,7 +120,7 @@ def test_create_family_gives_one_link_each(web):
 
 
 def test_bad_family_is_refused(web):
-    assert web.post("/api/families", json={"members": FAMILY[:1]}).status_code == 400
+    assert web.post("/api/families", json={"members": []}).status_code == 400
     bad = [dict(FAMILY[0], lang="xx"), FAMILY[1]]
     assert web.post("/api/families", json={"members": bad}).status_code == 400
 
@@ -159,3 +159,16 @@ def test_text_message_and_unknown_links(web):
     assert web.post(f"/api/families/{fid}/messages", data={"m": "nobody", "text": "hi"}).status_code == 404
     assert web.get("/api/families/nope").status_code == 404
     assert web.post(f"/api/families/{fid}/messages", data={"m": mid, "text": " "}).status_code == 400
+
+
+def test_one_person_starts_and_others_join_by_one_link(web):
+    me = {"name": "Ananya", "gender": "female", "generation": 2, "lang": "en-IN"}
+    fam = web.post("/api/families", json={"name": "", "members": [me]}).json()
+    assert len(fam["members"]) == 1
+    nani = {"name": "Meena", "gender": "female", "generation": 0, "lang": "hi-IN", "address_as": "Nani"}
+    r = web.post(f"/api/families/{fam['id']}/members", json=nani)
+    assert r.status_code == 200 and r.json()["link"].startswith(f"/f/{fam['id']}?m=")
+    info = web.get(f"/api/families/{fam['id']}").json()
+    assert [m["name"] for m in info["members"]] == ["Ananya", "Meena"]
+    assert web.post(f"/api/families/{fam['id']}/members", json={"name": "", "gender": "x"}).status_code == 400
+    assert web.post("/api/families/nope/members", json=nani).status_code == 404

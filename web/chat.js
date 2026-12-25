@@ -32,8 +32,12 @@ async function boot() {
   const res = await fetch(`/api/families/${famId}`);
   if (!res.ok) { return fatal(EN.ended); }
   fam = await res.json();
-  me = fam.members.find((m) => m.id === params.get("m"));
+  let stored = null;
+  try { stored = localStorage.getItem(`rv:${famId}`); } catch {}
+  me = fam.members.find((m) => m.id === params.get("m")) || fam.members.find((m) => m.id === stored);
   if (!me) return showPick();
+  rememberMe(famId, me.id);
+  if (params.get("m") !== me.id) history.replaceState(null, "", `?m=${me.id}`);
 
   words = me.is_elder && typeof ELDER_WORDS !== "undefined" ? ELDER_WORDS[me.lang] : null;
   document.documentElement.lang = me.lang.slice(0, 2);
@@ -45,18 +49,63 @@ async function boot() {
   $("#gate-go").addEventListener("click", enter, { once: true });
 }
 
-function showPick() {
-  $("#pick-title").textContent = `Who are you? · ${fam.name}`;
-  const ul = $("#pick-list");
-  for (const m of fam.members) {
-    const li = document.createElement("li");
-    const a = document.createElement("a");
-    a.href = `?m=${m.id}`;
-    a.textContent = m.address_as ? `${m.name} (${m.address_as})` : m.name;
-    li.append(a);
-    ul.append(li);
+async function showPick() {
+  $("#pick-title").textContent = `Join ${fam.name}`;
+  const langs = (await (await fetch("/api/config")).json()).languages;
+  const sel = $("#j-lang");
+  for (const [k, name] of Object.entries(langs)) sel.add(new Option(name, k));
+  sel.value = guessLanguage(langs);
+  relationChips($("#j-rel"), "jrel", "");
+  if (fam.members.length) {
+    const ul = $("#pick-list");
+    for (const m of fam.members) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = `?m=${m.id}`;
+      a.textContent = m.address_as ? `${m.name} (${m.address_as})` : m.name;
+      li.append(a);
+      ul.append(li);
+    }
+    $("#pick-old").hidden = false;
   }
+  $("#join").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const rel = document.querySelector('input[name="jrel"]:checked');
+    const err = $("#j-err");
+    err.textContent = "";
+    if (!rel) { err.textContent = "Tap who you are in the family."; return; }
+    const btn = $("#j-go");
+    btn.disabled = true;
+    try {
+      const res = await fetch(`/api/families/${famId}/members`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(memberFrom($("#j-name").value, rel.value, sel.value, $("#j-pet").value)),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Couldn't join.");
+      rememberMe(famId, data.member.id);
+      location.href = data.link;
+    } catch (x) {
+      err.textContent = x.message;
+      btn.disabled = false;
+    }
+  });
   $("#pick").hidden = false;
+}
+
+let inviteReady = false;
+function showInvite() {
+  $("#invite").hidden = false;
+  if (inviteReady) return;
+  inviteReady = true;
+  const link = `${location.origin}/f/${famId}`;
+  const text = `Join our family chat on Rishta Vaani. Talk in your own language, everyone hears you in theirs: ${link}`;
+  $("#invite-wa").href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  $("#invite-copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(link); $("#invite-copy").textContent = "Copied ✓"; }
+    catch { prompt("Copy this link:", link); }
+  });
+  $("#invite-close").addEventListener("click", () => { $("#invite").hidden = true; });
 }
 
 function fatal(text) {
@@ -79,6 +128,11 @@ async function enter() {
     setElderMic("idle");
     $("#elder-replay").textContent = `↻ ${w("listen").replace("…", "")}`;
     $("#elder-replay").disabled = true;
+  }
+  if (!me.is_elder) {
+    $("#invite-open").hidden = false;
+    $("#invite-open").addEventListener("click", showInvite);
+    if (params.get("new") || fam.members.length < 2) showInvite();
   }
   await loadHistory();
   connect();
@@ -111,6 +165,7 @@ function connect() {
     else if (ev.type === "composing") composing(`${ev.from} ${ev.kind === "voice" ? "is sending a voice message…" : "is typing…"}`);
     else if (ev.type === "composing_done") composing("");
     else if (ev.type === "presence") presence(ev.online);
+    else if (ev.type === "members") { fam.members = ev.members; notice(`${ev.members[ev.members.length - 1].name} joined the chat`); }
     else if (ev.type === "error") fatal(ev.message);
   };
   ws.onclose = () => {

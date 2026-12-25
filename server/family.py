@@ -81,6 +81,18 @@ class Family:
                 "members": [m.public() for m in self.members.values()]}
 
 
+def _member(m: dict) -> Member:
+    return Member(
+        id=_id(4),
+        name=str(m.get("name", "")).strip()[:30],
+        gender=m.get("gender", ""),
+        generation=int(m.get("generation", -1)),
+        lang=m.get("lang", ""),
+        address_as=str(m.get("address_as", "")).strip()[:20],
+        pet_names=tuple(str(x).strip()[:20] for x in (m.get("pet_names") or ()) if str(x).strip())[:3],
+    )
+
+
 class FamilyHub:
     def __init__(self, get_client, limiter=None):
         self.get_client = get_client
@@ -93,23 +105,23 @@ class FamilyHub:
     def create(self, name: str, members: list[dict]) -> Family:
         if len(self.families) >= MAX_FAMILIES:
             raise OverflowError("Too many family chats on this server right now. Please try later.")
-        if not 2 <= len(members) <= MAX_MEMBERS:
-            raise ValueError(f"A family chat needs 2 to {MAX_MEMBERS} people.")
+        if not 1 <= len(members) <= MAX_MEMBERS:
+            raise ValueError(f"A family chat has 1 to {MAX_MEMBERS} people.")
         built: dict[str, Member] = {}
         for m in members:
-            mid = _id(4)
-            built[mid] = Member(
-                id=mid,
-                name=m.get("name", ""),
-                gender=m.get("gender", ""),
-                generation=int(m.get("generation", -1)),
-                lang=m.get("lang", ""),
-                address_as=m.get("address_as", ""),
-                pet_names=tuple(m.get("pet_names") or ()),
-            )
+            member = _member(m)
+            built[member.id] = member
         fam = Family(id=_id(6), name=(name or "Our family").strip()[:40], members=built)
         self.families[fam.id] = fam
         return fam
+
+    def add_member(self, fam: Family, data: dict) -> Member:
+        """Someone opened the family link and said who they are."""
+        if len(fam.members) >= MAX_MEMBERS:
+            raise OverflowError(f"This family chat is full ({MAX_MEMBERS} people).")
+        member = _member(data)
+        fam.members[member.id] = member
+        return member
 
     def get(self, family_id: str) -> Family | None:
         return self.families.get(family_id)

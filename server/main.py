@@ -49,7 +49,7 @@ def create_app(
 
     @app.get("/")
     def home():
-        return FileResponse(WEB_DIR / "family.html")
+        return FileResponse(WEB_DIR / "home.html")
 
     @app.get("/call")
     def start():
@@ -67,6 +67,20 @@ def create_app(
             return _error(503, str(e))
         return {**fam.public(),
                 "links": {mid: f"/f/{fam.id}?m={mid}" for mid in fam.members}}
+
+    @app.post("/api/families/{family_id}/members")
+    async def family_join(family_id: str, member: dict = Body(...)):
+        fam = families.get(family_id)
+        if fam is None:
+            return _error(404, "This family chat link no longer works. Please set it up again.")
+        try:
+            m = families.add_member(fam, member)
+        except (ValueError, TypeError) as e:
+            return _error(400, str(e))
+        except OverflowError as e:
+            return _error(409, str(e))
+        await families.broadcast(fam, {"type": "members", "members": fam.public()["members"]})
+        return {"member": m.public(), "link": f"/f/{fam.id}?m={m.id}"}
 
     @app.get("/api/families/{family_id}")
     def family_info(family_id: str):

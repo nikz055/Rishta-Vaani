@@ -1,11 +1,11 @@
 :root {
-  --bg: #fffdf8;
+  --bg: #fcfcfb;
   --card: #ffffff;
   --ink: #141210;
   --muted: #5c534b;
-  --line: #e3d9cc;
-  --elder: #a3461f;
-  --child: #23605f;
+  --line: #ececee;
+  --elder: #c2410c;
+  --child: #4338ca;
   --ok: #1d6b35;
   --wait: #8a5a00;
   --danger: #a01818;
