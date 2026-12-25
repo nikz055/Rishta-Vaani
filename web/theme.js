@@ -4,6 +4,12 @@
   const root = document.documentElement;
   let saved = null;
   try { saved = localStorage.getItem(KEY); } catch {}
+  // ?theme=dark or ?theme=light in a link sets it too (handy for sharing and screenshots).
+  const asked = new URLSearchParams(location.search).get("theme");
+  if (asked === "dark" || asked === "light") {
+    saved = asked;
+    try { localStorage.setItem(KEY, asked); } catch {}
+  }
   if (saved === "dark") root.classList.add("dark");
 
   function label(btn) {
