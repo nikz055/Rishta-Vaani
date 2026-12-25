@@ -5,6 +5,7 @@ Then open http://localhost:8000 to set up a family chat, /call to start a live c
 or /one-screen for both people on one page.
 """
 
+import asyncio
 from pathlib import Path
 
 from fastapi import Body, FastAPI, File, Form, Request, UploadFile, WebSocket
@@ -152,6 +153,37 @@ def create_app(
             return _error(429, f"Spending cap reached: {e}")
         except SarvamError as e:
             return _error(502, f"The speech service returned an error ({e.status}).")
+        return Response(wav, media_type="audio/wav")
+
+    @app.get("/api/families/{family_id}/prep")
+    async def family_prep(request: Request, family_id: str, m: str, about: str):
+        fam = families.get(family_id)
+        if fam is None or m not in fam.members or about not in fam.members or m == about:
+            return _error(404, "This family chat link no longer works.")
+        if not limiter.allow(f"{visitor_id(request)}:{family_id}"):
+            return _error(429, "Lots of requests in a short time. Please wait a few minutes.")
+        try:
+            return await asyncio.to_thread(families.prep, fam, m, about)
+        except cost.BudgetExceeded as e:
+            return _error(429, f"Spending cap reached: {e}")
+        except SarvamError as e:
+            return _error(502, f"The language service returned an error ({e.status}). Please try again.")
+        except RuntimeError as e:
+            return _error(500, str(e))
+
+    @app.get("/api/families/{family_id}/prep/voice")
+    def family_prep_voice(family_id: str, m: str, about: str, slow: int = 0):
+        fam = families.get(family_id)
+        if fam is None or m not in fam.members or about not in fam.members:
+            return _error(404, "No such family.")
+        try:
+            wav = families.prep_voice(fam, m, about, bool(slow))
+        except cost.BudgetExceeded as e:
+            return _error(429, f"Spending cap reached: {e}")
+        except SarvamError as e:
+            return _error(502, f"The speech service returned an error ({e.status}).")
+        if wav is None:
+            return _error(404, "Open 'Before you call' first.")
         return Response(wav, media_type="audio/wav")
 
     @app.get("/f/{family_id}")

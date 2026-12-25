@@ -18,6 +18,7 @@ from fastapi import WebSocket
 
 from rishta.languages import LANGUAGES
 from rishta.message import Member, Processed, process_message
+from rishta.prep import prepare_call, recent_lines
 
 MAX_FAMILIES = 200
 MAX_MEMBERS = 8
@@ -76,6 +77,7 @@ class Family:
     members: dict[str, Member]
     messages: list[Message] = field(default_factory=list)
     sockets: dict[str, set] = field(default_factory=dict)
+    preps: dict = field(default_factory=dict)    # (viewer, about) -> {"prep", "voices"}
 
     def public(self) -> dict:
         return {"id": self.id, "name": self.name,
@@ -166,6 +168,30 @@ class FamilyHub:
         wav = base64.b64decode(r.data["audios"][0])
         with self._voice_lock:
             msg.voices[member_id] = wav
+        return wav
+
+    # ---- before you call ------------------------------------------------------
+
+    def prep(self, fam: Family, viewer_id: str, about_id: str) -> dict:
+        """What `about` shared this week, for `viewer`, and a line to open the call with."""
+        viewer, about = fam.members[viewer_id], fam.members[about_id]
+        lines = recent_lines(fam.messages, about_id, viewer_id)
+        prep = prepare_call(self.get_client(), viewer, about, lines)
+        fam.preps[(viewer_id, about_id)] = {"prep": prep, "voices": {}}
+        return prep
+
+    def prep_voice(self, fam: Family, viewer_id: str, about_id: str, slow: bool) -> bytes | None:
+        """The opening line spoken in her language, in a voice like the caller's, normal or slow."""
+        entry = fam.preps.get((viewer_id, about_id))
+        if not entry:
+            return None
+        if slow in entry["voices"]:
+            return entry["voices"][slow]
+        p, viewer = entry["prep"], fam.members[viewer_id]
+        r = self.get_client().tts(p["say"], p["lang"], model=VOICE_MODEL,
+                                  speaker=VOICE[viewer.gender], pace=0.7 if slow else 0.95)
+        wav = base64.b64decode(r.data["audios"][0])
+        entry["voices"][slow] = wav
         return wav
 
     # ---- live updates --------------------------------------------------------

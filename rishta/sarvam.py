@@ -182,6 +182,22 @@ class SarvamClient:
             mock_data={"request_id": "mock", "translated_text": mock_text},
         )
 
+    # ---- Transliteration: same script-to-Roman letters, no translation ----
+
+    def transliterate(self, text: str, source: str, target: str = "en-IN") -> Result:
+        """Write `text` in another script without translating it, e.g. Hindi in English letters."""
+        body = {"input": text[:1000], "source_language_code": source,
+                "target_language_code": target, "spoken_form": False}
+        return self._call(
+            "transliterate",
+            body,
+            None,
+            estimate=cost.translate_cost(body["input"]),
+            send=lambda: self.http.post("/transliterate", headers=self._headers(), json=body),
+            actual_cost=lambda _d: cost.translate_cost(body["input"]),
+            mock_data={"request_id": "mock", "transliterated_text": "Nani, aap kaisi hain?"},
+        )
+
     # ---- Text language identification ---------------------------------
 
     def text_lid(self, text: str) -> Result:

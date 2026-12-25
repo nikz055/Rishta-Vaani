@@ -306,3 +306,21 @@ body.elder .play { min-height: 56px; font-size: var(--step-1); padding: 0 1.3rem
   .braid.play-a .lit-a, .braid.play-b .lit-b { animation: none; clip-path: inset(0 0 0 0); }
   .mic[data-state="recording"]::after, .elder-mic[data-state="recording"] .ring { transition: none; transform: none; }
 }
+
+/* Before you call: what the elder shared, and a line to say to them */
+.prep-open { background: var(--elder); border-color: var(--elder); color: var(--on-tone, #fff); }
+.prep {
+  margin: 0.6rem auto 0; width: min(100% - 1.5rem, 56rem); padding: 1rem 1.1rem;
+  border: 1px solid var(--line); border-radius: 18px; background: var(--card);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.06);
+}
+.prep-head { display: flex; align-items: center; gap: 0.5rem; font-size: var(--step-1, 1.15rem); }
+.prep-head .invite-x { margin-left: auto; }
+.prep-status { margin: 0.2rem 0 0.4rem; color: var(--muted); }
+.prep-hl { margin: 0 0 0.8rem; padding-left: 1.2rem; line-height: 1.5; }
+.prep-hl li { margin: 0.2rem 0; }
+.prep-say { border-top: 1px solid var(--line); padding-top: 0.8rem; }
+.prep-label { margin: 0; font-size: 0.85rem; font-weight: 700; color: var(--elder); text-transform: uppercase; letter-spacing: 0.04em; }
+.prep-native { margin: 0.35rem 0 0.15rem; font-size: clamp(1.35rem, 1.1rem + 1vw, 1.8rem); font-weight: 700; line-height: 1.35; }
+.prep-roman { margin: 0 0 0.2rem; font-size: 1.05rem; font-style: italic; color: var(--ink); }
+.prep-meaning { margin: 0 0 0.7rem; color: var(--muted); }

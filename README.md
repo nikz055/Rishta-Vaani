@@ -25,6 +25,10 @@ and as voice. The sender's real voice can always be played too.
   medicine, a "don't" or a number went missing, it is translated again sentence by sentence;
   if that still loses it, the message carries a visible warning instead of a confident
   wrong sentence.
+- **Before you call Nani.** One tap shows what she shared this week, in your language, and a
+  line to open the call with in hers, written in English letters underneath with audio at
+  normal and slow speed, so a grandchild can say the first sentence to her themselves.
+  Sarvam 105B writes it; Sarvam Transliterate gives the English letters; Bulbul speaks it.
 - **Elders get a simple screen:** new messages play aloud by themselves, words are large,
   and one big button records a reply that sends itself when they stop talking. No typing,
   no app, no account.

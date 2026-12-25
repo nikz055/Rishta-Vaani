@@ -108,6 +108,56 @@ function showInvite() {
   $("#invite-close").addEventListener("click", () => { $("#invite").hidden = true; });
 }
 
+// ---- Before you call: what the elder shared lately, and a line to say to them ----
+function prepTarget() {
+  return me.is_elder ? null : fam.members.find((m) => m.is_elder && m.id !== me.id) || null;
+}
+
+function updatePrep() {
+  const t = prepTarget();
+  $("#prep-open").hidden = !t;
+  if (t) $("#prep-open").textContent = `Before you call ${t.address_as || t.name}`;
+}
+
+async function openPrep() {
+  const t = prepTarget();
+  if (!t) return;
+  const who = t.address_as || t.name;
+  $("#invite").hidden = true;
+  $("#prep").hidden = false;
+  $("#prep-title").textContent = `Before you call ${who}`;
+  $("#prep-status").textContent = `Reading what ${who} shared this week…`;
+  $("#prep-hl").replaceChildren();
+  $("#prep-say").hidden = true;
+  let p;
+  try {
+    const res = await fetch(`/api/families/${famId}/prep?m=${me.id}&about=${t.id}`);
+    p = await res.json();
+    if (!res.ok) throw new Error(p.error || "Could not get ready right now.");
+  } catch (e) {
+    $("#prep-status").textContent = e.message || "Could not get ready right now.";
+    return;
+  }
+  $("#prep-status").textContent = p.highlights.length
+    ? `What ${who} shared this week`
+    : `${who} hasn't shared anything this week. A good way to start:`;
+  for (const h of p.highlights) {
+    const li = document.createElement("li");
+    li.textContent = h;
+    $("#prep-hl").append(li);
+  }
+  $("#prep-label").textContent = `Say this to ${who}, in ${p.lang_name.split(" · ").pop()}`;
+  $("#prep-native").textContent = p.say;
+  $("#prep-native").lang = p.lang.slice(0, 2);
+  $("#prep-roman").textContent = p.roman;
+  $("#prep-roman").hidden = !p.roman;
+  $("#prep-meaning").textContent = p.meaning;
+  $("#prep-say").hidden = false;
+  const url = (slow) => `/api/families/${famId}/prep/voice?m=${me.id}&about=${t.id}&slow=${slow}`;
+  $("#prep-hear").onclick = () => queue(() => play(url(0), $("#prep-hear")));
+  $("#prep-slow").onclick = () => queue(() => play(url(1), $("#prep-slow")));
+}
+
 function fatal(text) {
   document.body.innerHTML = "";
   const p = document.createElement("p");
@@ -130,6 +180,9 @@ async function enter() {
     $("#elder-replay").disabled = true;
   }
   if (!me.is_elder) {
+    updatePrep();
+    $("#prep-open").addEventListener("click", openPrep);
+    $("#prep-close").addEventListener("click", () => { $("#prep").hidden = true; });
     $("#invite-open").hidden = false;
     $("#invite-open").addEventListener("click", showInvite);
     if (params.get("new") || fam.members.length < 2) showInvite();
@@ -165,7 +218,7 @@ function connect() {
     else if (ev.type === "composing") composing(`${ev.from} ${ev.kind === "voice" ? "is sending a voice message…" : "is typing…"}`);
     else if (ev.type === "composing_done") composing("");
     else if (ev.type === "presence") presence(ev.online);
-    else if (ev.type === "members") { fam.members = ev.members; notice(`${ev.members[ev.members.length - 1].name} joined the chat`); }
+    else if (ev.type === "members") { fam.members = ev.members; updatePrep(); notice(`${ev.members[ev.members.length - 1].name} joined the chat`); }
     else if (ev.type === "error") fatal(ev.message);
   };
   ws.onclose = () => {

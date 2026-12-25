@@ -49,6 +49,7 @@
         <p id="who" class="who"></p>
       </div>
       <p id="presence" class="presence" aria-live="polite"></p>
+      <button id="prep-open" class="invite-open prep-open" type="button" hidden></button>
       <button id="invite-open" class="invite-open" type="button" hidden>+ Invite</button>
       <button data-theme-toggle></button>
     </header>
@@ -59,6 +60,21 @@
         <a id="invite-wa" class="invite-btn wa" target="_blank" rel="noopener">Share on WhatsApp</a>
         <button id="invite-copy" class="invite-btn" type="button">Copy link</button>
         <button id="invite-close" class="invite-x" type="button" aria-label="Hide">×</button>
+      </div>
+    </aside>
+    <aside id="prep" class="prep" hidden aria-live="polite">
+      <div class="prep-head"><b id="prep-title"></b><button id="prep-close" class="invite-x" type="button" aria-label="Hide">×</button></div>
+      <p id="prep-status" class="prep-status"></p>
+      <ul id="prep-hl" class="prep-hl"></ul>
+      <div id="prep-say" class="prep-say" hidden>
+        <p class="prep-label" id="prep-label"></p>
+        <p id="prep-native" class="prep-native"></p>
+        <p id="prep-roman" class="prep-roman"></p>
+        <p id="prep-meaning" class="prep-meaning"></p>
+        <div class="invite-row">
+          <button id="prep-hear" class="invite-btn" type="button">▶ Hear it</button>
+          <button id="prep-slow" class="invite-btn" type="button">▶ Slowly</button>
+        </div>
       </div>
     </aside>
     <main id="thread" class="thread" aria-live="polite"></main>
