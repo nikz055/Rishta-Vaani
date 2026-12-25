@@ -15,7 +15,7 @@ fieldset.person label { display: flex; flex-direction: column; gap: 0.25rem; fon
   font: inherit; font-size: 1.05rem; font-weight: 600; padding: 0.7rem 1.4rem; border-radius: 999px;
   border: none; background: var(--child); color: #fff; cursor: pointer;
 }
-.secondary { background: #fff; color: var(--ink); border: 1px solid var(--line); margin-top: 0.5rem; }
+.secondary { background: var(--card); color: var(--ink); border: 1px solid var(--line); margin-top: 0.5rem; }
 
 .link-row {
   display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
@@ -28,7 +28,7 @@ fieldset.person label { display: flex; flex-direction: column; gap: 0.25rem; fon
 .link-actions { display: flex; gap: 0.5rem; }
 .link-actions button, .link-actions a {
   font: inherit; font-size: 0.9rem; padding: 0.35rem 0.9rem; border-radius: 999px;
-  border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; text-decoration: none;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none;
 }
 .small { font-size: 0.85rem; color: var(--muted); }
 main > .mode-link { text-align: center; margin-top: 1.5rem; }
