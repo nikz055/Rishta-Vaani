@@ -18,6 +18,7 @@ from fastapi import WebSocket
 
 from rishta.languages import LANGUAGES
 from rishta.message import Member, Processed, photo_text, process_message
+from rishta.bulletin import make_bulletin, todays_items
 from rishta.prep import prepare_call, recent_lines
 
 MAX_FAMILIES = 200
@@ -79,7 +80,8 @@ class Family:
     members: dict[str, Member]
     messages: list[Message] = field(default_factory=list)
     sockets: dict[str, set] = field(default_factory=dict)
-    preps: dict = field(default_factory=dict)    # (viewer, about) -> {"prep", "voices"}
+    preps: dict = field(default_factory=dict)
+    bulletins: dict = field(default_factory=dict)  # member id -> {"key", "data", "voice"}    # (viewer, about) -> {"prep", "voices"}
 
     def public(self) -> dict:
         return {"id": self.id, "name": self.name,
@@ -210,6 +212,32 @@ class FamilyHub:
         wav = base64.b64decode(r.data["audios"][0])
         entry["voices"][slow] = wav
         return wav
+
+    # ---- the daily bulletin ---------------------------------------------------
+
+    def bulletin(self, fam: Family, member_id: str) -> dict:
+        """Today's family news for this member, retold in their language. Made again only
+        when something new was said."""
+        me = fam.members[member_id]
+        items = todays_items(fam.messages, me, fam.members)
+        key = tuple(m.id for m in fam.messages if m.sender_id != member_id)[-20:]
+        cached = fam.bulletins.get(member_id)
+        if cached and cached["key"] == key:
+            return cached["data"]
+        data = make_bulletin(self.get_client(), me, items)
+        fam.bulletins[member_id] = {"key": key, "data": data, "voice": None}
+        return data
+
+    def bulletin_voice(self, fam: Family, member_id: str) -> bytes | None:
+        entry = fam.bulletins.get(member_id)
+        if not entry or not entry["data"]["text"]:
+            return None
+        if entry["voice"] is None:
+            me = fam.members[member_id]
+            r = self.get_client().tts(entry["data"]["text"], me.lang, model=VOICE_MODEL,
+                                      speaker="priya", pace=0.9 if me.is_elder else 1.0)
+            entry["voice"] = base64.b64decode(r.data["audios"][0])
+        return entry["voice"]
 
     # ---- live updates --------------------------------------------------------
 

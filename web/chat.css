@@ -332,3 +332,6 @@ body.elder .play { min-height: 56px; font-size: var(--step-1); padding: 0 1.3rem
 }
 .msg .photo { display: block; max-width: min(100%, 18rem); max-height: 14rem; border-radius: 12px; margin: 0.35rem 0 0.5rem; object-fit: cover; border: 1px solid var(--line); }
 .msg .photo[hidden] { display: none; }
+
+/* Nani's daily bulletin button sits above "play again" */
+.elder-news { font-weight: 800; }

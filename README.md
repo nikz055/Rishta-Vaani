@@ -35,6 +35,9 @@ and as voice. The sender's real voice can always be played too.
 - **Photos read aloud.** Tap 📷 and send a photo of a letter, a wedding invitation or a note.
   Sarvam Document AI reads it, and each person gets it in their own language, as text and
   voice, with dates, times and names checked like any message.
+- **Today's family news, for Nani.** One button on her screen: an open model on Sarvam Token
+  Factory retells what everyone said today, warmly and in her language, and Bulbul reads it
+  to her. If the retelling drops any number, time or date, she hears the messages as sent.
 - **Elders get a simple screen:** new messages play aloud by themselves, words are large,
   and one big button records a reply that sends itself when they stop talking. No typing,
   no app, no account.
@@ -69,7 +72,8 @@ talk or type ─► Saaras v4 / text language ID   what was said, and in which l
   Audio is not stored.
 
 Sarvam products used: Saaras (speech to text, and spoken-language detection), Dictate
-(voice messages over 30 seconds), Document AI (photos of letters and invitations), Mayura / Sarvam Translate (translation, transliteration for
+(voice messages over 30 seconds), Document AI (photos of letters and invitations), Token Factory (GLM-5.3 Flash for the
+elder's daily news), Mayura / Sarvam Translate (translation, transliteration for
 the English-letters line, and language identification of typed messages), Sarvam 105B
 (rewrites that keep family words and respect, and the Before-you-call summary), Bulbul
 (text to speech), and Sarvam Prism in the API tests under `spikes/`.

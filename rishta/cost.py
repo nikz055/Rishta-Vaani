@@ -22,6 +22,7 @@ TOKENS_PER_1M = {                       # (input, output)
     "sarvam-105b": (10.0, 25.0),
     "sarvam-105b-conversations": (10.0, 25.0),
     "sarvam-prism": (4.0, 0.0),
+    "glm5.3-flash": (13.5, 45.0),          # Token Factory; reasoning billed as output
 }
 STT_MAX_REST_SECONDS = 30               # REST limit, so a safe upper bound
 

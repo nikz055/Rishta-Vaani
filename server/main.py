@@ -208,6 +208,37 @@ def create_app(
             return _error(404, "Open 'Before you call' first.")
         return Response(wav, media_type="audio/wav")
 
+    @app.get("/api/families/{family_id}/bulletin")
+    async def family_bulletin(request: Request, family_id: str, m: str):
+        fam = families.get(family_id)
+        if fam is None or m not in fam.members:
+            return _error(404, "This family chat link no longer works.")
+        if not limiter.allow(f"{visitor_id(request)}:{family_id}"):
+            return _error(429, "Lots of requests in a short time. Please wait a few minutes.")
+        try:
+            return await asyncio.to_thread(families.bulletin, fam, m)
+        except cost.BudgetExceeded as e:
+            return _error(429, f"Spending cap reached: {e}")
+        except SarvamError as e:
+            return _error(502, f"The language service returned an error ({e.status}). Please try again.")
+        except RuntimeError as e:
+            return _error(500, str(e))
+
+    @app.get("/api/families/{family_id}/bulletin/voice")
+    def family_bulletin_voice(family_id: str, m: str):
+        fam = families.get(family_id)
+        if fam is None or m not in fam.members:
+            return _error(404, "No such family.")
+        try:
+            wav = families.bulletin_voice(fam, m)
+        except cost.BudgetExceeded as e:
+            return _error(429, f"Spending cap reached: {e}")
+        except SarvamError as e:
+            return _error(502, f"The speech service returned an error ({e.status}).")
+        if wav is None:
+            return _error(404, "Nothing new today.")
+        return Response(wav, media_type="audio/wav")
+
     @app.get("/f/{family_id}")
     def family_page(family_id: str):
         return FileResponse(WEB_DIR / "chat.html")

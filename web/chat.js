@@ -22,7 +22,7 @@ const EN = {
   sending: "Sending…", incoming: "A message is coming…", listen: "Play again",
   reconnecting: "Reconnecting…", retry: "Couldn't hear that clearly. Please try again.",
   failed: "Something went wrong. Please try again.", mic: "Please allow the microphone.",
-  ended: "This family chat link no longer works.", you_said: "You said",
+  ended: "This family chat link no longer works.", you_said: "You said", news: "Today's family news",
 };
 const w = (k) => (words && words[k]) || EN[k];
 
@@ -158,6 +158,23 @@ async function openPrep() {
   $("#prep-slow").onclick = () => queue(() => play(url(1), $("#prep-slow")));
 }
 
+// ---- the daily bulletin: today's family news, retold and read aloud ----
+async function playBulletin() {
+  const btn = $("#elder-news");
+  btn.disabled = true;
+  try {
+    const res = await fetch(`/api/families/${famId}/bulletin?m=${me.id}`);
+    const b = await res.json();
+    if (!res.ok) throw new Error(b.error || w("failed"));
+    if (!b.text) { notice(me.is_elder ? "" : "Nothing new from the family today."); return; }
+    await queue(() => play(`/api/families/${famId}/bulletin/voice?m=${me.id}`, btn));
+  } catch (e) {
+    notice(e.message || w("failed"));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 function fatal(text) {
   document.body.innerHTML = "";
   const p = document.createElement("p");
@@ -178,6 +195,8 @@ async function enter() {
     setElderMic("idle");
     $("#elder-replay").textContent = `↻ ${w("listen").replace("…", "")}`;
     $("#elder-replay").disabled = true;
+    $("#elder-news").textContent = `📻 ${w("news")}`;
+    $("#elder-news").addEventListener("click", playBulletin);
   }
   if (!me.is_elder) {
     updatePrep();
