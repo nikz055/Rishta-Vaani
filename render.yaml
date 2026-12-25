@@ -11,10 +11,10 @@ services:
       - key: SARVAM_API_KEY
         sync: false
       - key: DAILY_CAP_INR
-        value: "40"
+        value: "100"
       - key: RUN_CAP_INR
-        value: "40"
+        value: "100"
       - key: TURNS_PER_WINDOW
-        value: "15"
+        value: "30"
       - key: TURN_WINDOW_S
         value: "600"
