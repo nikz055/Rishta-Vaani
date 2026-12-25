@@ -82,6 +82,47 @@ the English-letters line, and language identification of typed messages), Sarvam
 (rewrites that keep family words and respect, and the Before-you-call summary), Bulbul
 (text to speech), and Sarvam Prism in the API tests under `spikes/`.
 
+## Does it help? A first before-and-after test
+
+60 Hindi ↔ English lines between grandparents and grandchildren (26 into Hindi, 34 into
+English), each listing what must come through: family words, numbers, "don't", medicine,
+and the forms that are wrong for an elder (तुम/तू). **Plain** is one Mayura call with its
+default settings; **Rishta Vaani** is the full pipeline. Word rules written per line score
+both, so the system doesn't grade itself.
+
+| Lines where this came through | Plain | Rishta Vaani |
+|---|---|---|
+| Family words (Nani, Dadaji, Mausi, pet names) | 14 / 38 | **29 / 38** |
+| … into Hindi | 3 / 22 | **18 / 22** |
+| Respect (no तुम/तू to an elder, right gender) | 25 / 32 | **30 / 32** |
+| Meaning (numbers, "don't", medicine, days) | 29 / 38 | **35 / 38** |
+| **Every check on the line** | 26 / 60 | **47 / 60** |
+
+Examples from the run:
+
+- "बेटा, दवाई मत भूलना, रोज़ सुबह 8 बजे एक गोली लेनी है।" Plain: *"Beta, apni khud ko rokne ja
+  rahe hain, isliye dawai ka sehla nahi lena chahiye."* Rishta Vaani: *"Annu, don't forget your
+  medicine. Take one tablet every morning at 8 AM."*
+- "Dadaji, Papa has a bad cold since yesterday." Plain: *"Dadaji, Papa को कल से bad cold है।"*
+  Rishta Vaani: *"दादाजी, पापा को कल से ज़ुकाम है।"*
+
+Where it still fails (13 lines): "खाली पेट गोली मत लेना" ("don't take the tablet on an empty
+stomach") came out wrong in both, though Rishta Vaani flagged *"May have lost: medicine"*;
+"गला" (throat) became "stomach"; "उसे बोल…" lost the "tell him to"; "भारी चीजें मत उठाओ" used
+the तुम form for Dadaji; "Mausi" was written माउसी; laddoo and gujiya became "sweets".
+
+How far to trust this:
+
+- The lines were written for the test; recordings of real grandparents come next.
+- Rule-based scoring on one run; no human ratings yet.
+- **Not a blind result.** The first run scored 33 vs 25. It found three bugs: "son" was swapped
+  for the pet name even when it meant a baby boy, names stayed in English letters inside Hindi,
+  and the scorer missed "12th" and plurals. These were fixed and the same lines run again.
+- Hindi and English only so far.
+
+Run it: `python -m eval.before_after --lines <lines.jsonl> --max-inr 20` (about ₹13 the first
+time, nearly free after, since answers are cached).
+
 ## Run it
 
 ```bash

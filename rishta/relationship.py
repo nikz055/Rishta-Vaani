@@ -123,6 +123,25 @@ def _replace(text: str, start: int, end: int, new: str) -> str:
     return text[:start] + new + text[end:]
 
 
+_OPENERS = ("अरे", "हाँ", "हां", "अच्छा", "सुन", "सुनो", "देख", "जीती रह", "जीता रह", "खुश रह", "ख़ुश रह")
+
+
+def _calling(source: str, hit) -> bool:
+    """Is the kin word said TO someone ("बेटा, खाना खाया?") rather than about someone?
+    True at the start of a sentence, after a short opener, or right before a comma."""
+    start = getattr(hit, "start", None)
+    if start is None or start < 0:
+        return True
+    before = source[:start].rstrip()
+    after = source[start + len(hit.text):].lstrip()
+    if after[:1] in (",", "!", "?", "।", ".", "،") or not after:
+        return True
+    if not before or before[-1] in "।?!.,;:":
+        return True
+    tail = before.split("।")[-1].split(",")[-1].strip()
+    return tail in _OPENERS
+
+
 def _english_kin_fixes(source, translated, sl, speaker, listener, family, direction, notes):
     """Rule fixes for kin words going into English. Returns the new text."""
     S, E = _load(sl), _load("en")
@@ -139,6 +158,8 @@ def _english_kin_fixes(source, translated, sl, speaker, listener, family, direct
         if "child_endearment" in hit.concepts:
             if direction != "to_younger":
                 continue  # a child's pet name does not fit an elder or a peer
+            if not _calling(source, hit):
+                continue  # "बहू को बेटा हुआ है" is a baby boy, not the listener
             ok = translits + list(WARM_ENGLISH) + list(listener.pet_names)
             if any(_phrase_at(toks, w, E, "word") for w in ok):
                 continue

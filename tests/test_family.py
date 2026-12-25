@@ -215,3 +215,12 @@ def test_translation_chatter_is_removed():
     assert strip_chatter(raw) == "Dear Annu,\nPlease do come with your family."
     assert strip_chatter("Did you eat?") == "Did you eat?"
     assert strip_chatter('She said "come home" today.') == 'She said "come home" today.'
+
+
+def test_a_baby_boy_is_not_the_listener():
+    from rishta.rules.check import _kin_hits
+    from rishta.relationship import _calling
+    for s, calling in [("पड़ोस वाली शर्मा आंटी की बहू को बेटा हुआ है।", False), ("मेरा बेटा कल आएगा।", False),
+                       ("अरे बेटा, खाना खाया?", True), ("कैसी है बेटा?", True)]:
+        h = next(h for h in _kin_hits(s, "hi") if "child_endearment" in h.concepts)
+        assert _calling(s, h) is calling

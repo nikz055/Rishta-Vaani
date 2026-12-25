@@ -281,6 +281,9 @@ def process_message(
             if fixes:
                 changed = True
                 notes = fixes + notes
+        if m.lang != "en-IN":                 # names an elder can read: Nani -> नानी
+            text, c = native_names(client, text, m.lang)
+            inr += c
         # The copy this listener gets, compared once more with what was said.
         final = check(text, m.lang, m.pet_names)
         if not final.ok:
@@ -332,3 +335,26 @@ def strip_chatter(text: str) -> str:
     if len(out) > 1 and out[0] in "\"\u201c" and out[-1] in "\"\u201d" and out.count('"') <= 2:
         out = out[1:-1].strip()
     return out
+
+
+_NAME = re.compile(r"(?<![A-Za-z])[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*(?![A-Za-z])")
+
+
+def native_names(client: SarvamClient, text: str, lang: str) -> tuple[str, float]:
+    """In an Indian-language message, names and family words the translator left in
+    English letters ("Nani", "Dadaji", "Kavita Mausi") are written in the listener's own
+    script, so an elder who reads only that script can read them. Ordinary English words
+    in small letters ("job", "office") stay, as families mix them when they talk."""
+    if not re.search(r"[^\x00-\x7f]", text):
+        return text, 0.0
+    inr = 0.0
+    for phrase in dict.fromkeys(_NAME.findall(text)):
+        try:
+            r = client.transliterate(phrase, "en-IN", lang)
+        except Exception:
+            continue
+        inr += r.inr
+        native = (r.data.get("transliterated_text") or "").strip()
+        if native and not r.mock and not re.search(r"[A-Za-z]", native):
+            text = re.sub(rf"(?<![A-Za-z]){re.escape(phrase)}(?![A-Za-z])", native, text)
+    return text, inr
