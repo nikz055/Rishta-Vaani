@@ -553,14 +553,21 @@ html:not(.motion) .ad-btn { opacity: 0; } html:not(.motion) .ad-done { opacity: 
 :root.dark .home main > section.why-sec > *, :root.dark .home main > section.keeps > *, :root.dark .home main > section.pipe > *, :root.dark .home main > section.proof > *,
 :root.dark .home main > section.more > *, :root.dark .home main > section.nani > *, :root.dark .home main > section.how > * { --card: var(--card-2); }
 :root.dark .home main > section.why-sec, :root.dark .home main > section.keeps, :root.dark .home main > section.pipe, :root.dark .home main > section.proof,
-:root.dark .home main > section.more, :root.dark .home main > section.nani, :root.dark .home main > section.how { background: linear-gradient(180deg, #1e1a17, #1a1714); }
+:root.dark .home main > section.more, :root.dark .home main > section.nani, :root.dark .home main > section.how { background: var(--card); }
 :root.dark .g-face { box-shadow: 0 8px 22px -8px rgb(0 0 0 / 0.7); }
-:root.dark .n-mid .g-face { background: #5d554d; }
-:root.dark .stat.hi { background: color-mix(in srgb, var(--marigold) 10%, var(--card-2)); }
-:root.dark .np { background: #0b0a09; box-shadow: 0 0 0 1px rgb(255 240 225 / 0.08), 0 34px 70px -28px rgb(0 0 0 / 0.8); }
+:root.dark .n-mid .g-face { background: #52525b; }
+:root.dark .stat.hi { background: var(--card-2); border-color: rgb(251 191 36 / 0.55); box-shadow: 0 0 0 1px rgb(251 191 36 / 0.15), var(--shadow-1); }
+:root.dark .np { background: #000; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 34px 70px -28px rgb(0 0 0 / 0.8); }
 :root.dark .chips li { background: var(--card-2); }
 /* dark: light tones carry dark text, so the white-on-pastel combinations stay readable */
 :root.dark .np-news { color: var(--on-tone); }
 :root.dark .np-mic svg { stroke: var(--on-tone); }
 :root.dark .n-nani .g-face, :root.dark .n-kid .g-face { color: var(--on-tone); }
 :root.dark .ad-btn { background: var(--ink); color: var(--bg); }
+/* dark: faint orange on black turns brown, so icon discs and tinted boxes stay neutral */
+:root.dark .feat-ico, :root.dark .chips svg { background: rgb(255 255 255 / 0.07); }
+:root.dark .feat-ico svg, :root.dark .chips svg { stroke: var(--elder); }
+:root.dark .feat-lead { background: var(--card-2); }
+:root.dark .bad { background: rgb(255 255 255 / 0.04); }
+:root.dark .eyebrow::before { box-shadow: none; }
+:root.dark .vs .p { background: rgb(255 255 255 / 0.22); }
