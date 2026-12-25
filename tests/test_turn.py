@@ -98,6 +98,30 @@ def test_turn_endpoint_in_mock_mode(tmp_path):
     assert body["mock"] is True and body["inr"] == 0 and body["audio_b64"]
 
 
+def test_visitors_are_rate_limited(tmp_path):
+    from server.limits import RateLimiter
+
+    c = SarvamClient(make_settings(tmp_path, mock=True, api_key=""))
+    web = TestClient(create_app(c, limiter=RateLimiter(max_turns=2, window_s=600)))
+    send = lambda: web.post(
+        "/api/turn",
+        files={"audio": ("turn.wav", silent_wav(1.0), "audio/wav")},
+        data={"source": "hi-IN", "target": "en-IN"},
+    )
+    assert send().status_code == 200 and send().status_code == 200
+    r = send()
+    assert r.status_code == 429 and "wait" in r.json()["error"]
+
+
+def test_rate_limit_window_slides():
+    from server.limits import RateLimiter
+
+    lim = RateLimiter(max_turns=1, window_s=10)
+    assert lim.allow("a", now=0) and not lim.allow("a", now=5)
+    assert lim.allow("b", now=5)  # other visitors are unaffected
+    assert lim.allow("a", now=11)
+
+
 def test_turn_endpoint_rejects_bad_input_with_a_readable_message(tmp_path):
     web = app_client(tmp_path)
     wav = ("turn.wav", silent_wav(1.0), "audio/wav")

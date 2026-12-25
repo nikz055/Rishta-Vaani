@@ -6,7 +6,7 @@ Then open http://localhost:8000
 
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, UploadFile
+from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -14,6 +14,7 @@ from rishta import cost
 from rishta.languages import GENDERS, LANGUAGES
 from rishta.sarvam import SarvamClient, SarvamError
 from rishta.turn import translate_turn
+from server.limits import RateLimiter, visitor_id
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 MAX_AUDIO_BYTES = 2 * 1024 * 1024  # about 60 s of 16 kHz mono WAV
@@ -23,9 +24,10 @@ def _error(status: int, message: str) -> JSONResponse:
     return JSONResponse({"error": message}, status_code=status)
 
 
-def create_app(client: SarvamClient | None = None) -> FastAPI:
+def create_app(client: SarvamClient | None = None, limiter: RateLimiter | None = None) -> FastAPI:
     app = FastAPI(title="Rishta Vaani", docs_url=None, redoc_url=None)
     state = {"client": client}
+    limiter = limiter or RateLimiter.from_env()
 
     def get_client() -> SarvamClient:
         if state["client"] is None:
@@ -48,11 +50,14 @@ def create_app(client: SarvamClient | None = None) -> FastAPI:
 
     @app.post("/api/turn")
     def turn(
+        request: Request,
         audio: UploadFile = File(...),
         source: str = Form(...),
         target: str = Form(...),
         gender: str | None = Form(None),
     ):
+        if not limiter.allow(visitor_id(request)):
+            return _error(429, "Lots of turns in a short time. Please wait a few minutes and try again.")
         data = audio.file.read(MAX_AUDIO_BYTES + 1)
         if len(data) > MAX_AUDIO_BYTES:
             return _error(413, "That recording is too long. Please keep it under a minute.")
