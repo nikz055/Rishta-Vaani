@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf3e8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#120d0a" media="(prefers-color-scheme: dark)">
+  <title>Rishta Vaani · Family chat design kit</title>
+  <link rel="stylesheet" href="/static/theme.css">
+  <link rel="stylesheet" href="/static/family.css">
+  <script src="/static/visual.js" defer></script>
+  <script src="/static/braid.js" defer></script>
+  <style>
+    /* Only for this reference page: the screens sit side by side in frames. */
+    .kit-head { max-width: 1240px; margin: 0 auto; padding: 1.25rem clamp(1rem, 3vw, 2rem) 0.5rem; }
+    .kit-head h1 { margin: 0.75rem 0 0.25rem; font: 800 var(--step-3)/1.1 var(--font-display); letter-spacing: -0.03em; }
+    .kit-head p { margin: 0; color: var(--muted); max-width: 60ch; }
+    .screens { max-width: 1240px; margin: 0 auto; padding: 1rem clamp(1rem, 3vw, 2rem) 3rem;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; align-items: start; }
+    .screen-label { margin: 0 0 0.5rem 0.25rem; font: 700 0.75rem/1 var(--font-sans); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+    .phone { position: relative; height: 780px; overflow: auto; border-radius: 34px; border: 1px solid var(--line-strong);
+      background: color-mix(in srgb, var(--bg) 55%, transparent); box-shadow: var(--shadow-2); isolation: isolate; }
+    .phone .el, .phone .join { min-height: 100%; }
+    .phone > .chat-wrap { min-height: 100%; display: flex; flex-direction: column; }
+    .phone .chat-thread { flex: 1; }
+    @media (max-width: 420px) {
+      .screens { padding: 0.5rem 0 2rem; gap: 2rem; }
+      .screen-label { margin-left: 1rem; }
+      .phone { height: auto; overflow: visible; border-radius: 0; border-inline: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body class="stage">
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <clipPath id="logo-b"><path d="M33 15h-8a11 11 0 0 0 0 22h5l7.5 6.5V36A11 11 0 0 0 33 15z"/></clipPath>
+    <symbol id="knot" viewBox="0 0 20 20"><circle cx="7.5" cy="10" r="5"/><circle cx="12.5" cy="10" r="5"/></symbol>
+  </svg>
+
+  <header class="kit-head">
+    <span class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+        <path class="bubble-a" d="M15 5h8a11 11 0 0 1 0 22h-5l-7.5 6.5V26A11 11 0 0 1 15 5z"/>
+        <path class="bubble-b" d="M33 15h-8a11 11 0 0 0 0 22h5l7.5 6.5V36A11 11 0 0 0 33 15z"/>
+        <path class="knot" d="M15 5h8a11 11 0 0 1 0 22h-5l-7.5 6.5V26A11 11 0 0 1 15 5z" clip-path="url(#logo-b)"/>
+      </svg>
+      Rishta Vaani
+    </span>
+    <h1>Family chat: design kit</h1>
+    <p>Reference screens with sample messages. Tap a play button to light its strand of the braid, the mic to see recording, and the elder's button to see her reply state.</p>
+  </header>
+
+  <main class="screens">
+    <!-- 1. A member's chat, read by Ananya (English) -->
+    <section aria-label="Member screen">
+      <p class="screen-label">Member · Ananya reads in English</p>
+      <div class="phone reader-2">
+        <div class="chat-wrap">
+          <header class="chat-top">
+            <div class="faces" aria-hidden="true">
+              <span class="av m-1">न</span><span class="av m-3">M</span><span class="av m-2">A</span><span class="av m-4">K</span>
+            </div>
+            <div class="chat-title">
+              <h1>Sharma family</h1>
+              <p>Nani, Mummy, Ananya, Kabir · you read in English</p>
+            </div>
+          </header>
+
+          <ol class="chat-thread">
+            <li class="day">Today</li>
+
+            <li class="msg m-1">
+              <span class="av" aria-hidden="true">न</span>
+              <div class="msg-head"><span class="name">Nani</span><span class="rel">your grandmother</span><time>8:42 pm</time></div>
+              <div class="msg-card">
+                <p class="msg-text">Ananya, did you eat? Don't stay up late again, dear.</p>
+                <p class="msg-orig"><span class="lang-tag">HI</span><span lang="hi">अनन्या, खाना खाया? फिर से देर तक मत जागना, बेटा।</span></p>
+                <div class="voice">
+                  <div class="braid" data-seed="nani-1" data-a="4" data-b="5"></div>
+                  <div class="voice-btns duo">
+                    <button class="play orig" type="button" aria-pressed="false" data-strand="a" data-secs="4" aria-label="Play Nani's own voice, 4 seconds"><span class="t">Nani</span> <span class="d">0:04</span></button>
+                    <button class="play trans" type="button" aria-pressed="false" data-strand="b" data-secs="5" aria-label="Play it in English, 5 seconds"><span class="t">English</span> <span class="d">0:05</span></button>
+                  </div>
+                </div>
+                <details class="kept" open>
+                  <summary><svg class="kept-knot" aria-hidden="true"><use href="#knot"/></svg>Kept, and why <span class="kept-peek">Ananya · बेटा → dear · don't</span></summary>
+                  <ul>
+                    <li><span class="k-word">Ananya</span><span class="k-why">a name stays a name</span></li>
+                    <li><span class="k-word k-from" lang="hi">बेटा</span><span class="k-arrow" aria-label="became">→</span><span class="k-word">dear</span><span class="k-why">said to a granddaughter, so not "son"</span></li>
+                    <li><span class="k-word">don't</span><span class="k-why">her "no" stays a firm no</span></li>
+                  </ul>
+                </details>
+              </div>
+            </li>
+
+            <li class="msg m-3">
+              <span class="av" aria-hidden="true">M</span>
+              <div class="msg-head"><span class="name">Mummy</span><span class="rel">your mother</span><time>8:44 pm</time></div>
+              <div class="msg-card">
+                <p class="msg-text">Nani made kheer today. Save some for Kabir.</p>
+                <p class="msg-orig"><span class="lang-tag">HI</span><span lang="hi">नानी ने आज खीर बनाई है। कबीर के लिए थोड़ी बचा के रखना।</span></p>
+                <div class="voice">
+                  <div class="braid" data-seed="mummy-7" data-a="3" data-b="3"></div>
+                  <div class="voice-btns duo">
+                    <button class="play orig" type="button" aria-pressed="false" data-strand="a" data-secs="3" aria-label="Play Mummy's own voice, 3 seconds"><span class="t">Mummy</span> <span class="d">0:03</span></button>
+                    <button class="play trans" type="button" aria-pressed="false" data-strand="b" data-secs="3" aria-label="Play it in English, 3 seconds"><span class="t">English</span> <span class="d">0:03</span></button>
+                  </div>
+                </div>
+                <details class="kept">
+                  <summary><svg class="kept-knot" aria-hidden="true"><use href="#knot"/></svg>Kept, and why <span class="kept-peek">Nani · kheer · Kabir</span></summary>
+                  <ul>
+                    <li><span class="k-word">Nani</span><span class="k-why">family names stay as you say them</span></li>
+                    <li><span class="k-word">kheer</span><span class="k-why">a dish keeps its own name</span></li>
+                    <li><span class="k-word">Kabir</span><span class="k-why">a name stays a name</span></li>
+                  </ul>
+                </details>
+              </div>
+            </li>
+
+            <li class="msg mine m-2">
+              <span class="av" aria-hidden="true">A</span>
+              <div class="msg-head"><span class="name">You</span><time>8:45 pm</time></div>
+              <div class="msg-card">
+                <p class="msg-text">Yes Nani, I ate! Going to sleep now.</p>
+                <p class="msg-orig"><span class="lang-tag">HI</span><span lang="hi">हाँ नानी, मैंने खा लिया! अब सोने जा रही हूँ।</span></p>
+                <div class="voice">
+                  <div class="braid reader-1" data-seed="ananya-3" data-a="3" data-b="4"></div>
+                  <div class="voice-btns duo reader-1">
+                    <button class="play orig" type="button" aria-pressed="false" data-strand="a" data-secs="3" aria-label="Play your own voice, 3 seconds"><span class="t">You</span> <span class="d">0:03</span></button>
+                    <button class="play trans" type="button" aria-pressed="false" data-strand="b" data-secs="4" aria-label="हिन्दी: play it as Nani hears it, 4 seconds"><span class="t" lang="hi">हिन्दी</span> <span class="d">0:04</span></button>
+                  </div>
+                </div>
+                <details class="kept">
+                  <summary><svg class="kept-knot" aria-hidden="true"><use href="#knot"/></svg>Kept, and why <span class="kept-peek">Nani · जा रही हूँ</span></summary>
+                  <ul>
+                    <li><span class="k-word">Nani</span><span class="k-why">you call her Nani, so she hears Nani</span></li>
+                    <li><span class="k-word k-from">going</span><span class="k-arrow" aria-label="became">→</span><span class="k-word" lang="hi">जा रही हूँ</span><span class="k-why">said by a granddaughter</span></li>
+                  </ul>
+                </details>
+              </div>
+            </li>
+          </ol>
+
+          <form class="composer" data-state="idle" onsubmit="return false">
+            <textarea class="compose-text" rows="1" placeholder="Type in any language" aria-label="Message"></textarea>
+            <button class="round compose-mic m-2" type="button" aria-label="Hold to talk, or tap to start"><span class="ico ico-mic" aria-hidden="true"></span></button>
+            <div class="rec m-2" aria-live="polite">
+              <button class="round ghost rec-cancel" type="button" aria-label="Cancel, don't send"><span class="ico ico-x" aria-hidden="true"></span></button>
+              <div class="rec-live"><span class="rec-dot" aria-hidden="true"></span><span class="rec-time">0:00</span><canvas aria-hidden="true"></canvas></div>
+              <button class="round rec-send" type="button" aria-label="Send"><span class="ico ico-send" aria-hidden="true"></span></button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. The elder's screen, in Hindi -->
+    <section aria-label="Elder screen">
+      <p class="screen-label">Elder · Nani hears it in Hindi</p>
+      <div class="phone reader-1">
+        <div class="el" lang="hi">
+          <div class="el-top">
+            <span class="pill ok">जुड़ गए</span>
+            <button class="el-reconnect" type="button"><span class="ico ico-refresh" aria-hidden="true"></span>फिर से जोड़ें</button>
+          </div>
+          <article class="el-msg m-2">
+            <p class="el-from"><span class="av" aria-hidden="true">A</span>अनन्या ने कहा</p>
+            <p class="el-text">हाँ नानी, मैंने खा लिया! अब सोने जा रही हूँ।</p>
+            <div class="braid el-braid" data-seed="ananya-3" data-a="3" data-b="4"></div>
+            <button class="play trans big" type="button" aria-pressed="false" data-strand="b" data-secs="4">फिर से सुनिए</button>
+          </article>
+          <button class="el-reply" type="button"><span class="el-disc"><span class="ico ico-mic" aria-hidden="true"></span></span><span class="el-reply-label">जवाब दीजिए</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Joining: pick your name -->
+    <section aria-label="Join screen">
+      <p class="screen-label">Join · pick your name</p>
+      <div class="phone">
+        <div class="join">
+          <div>
+            <h1 class="headline">Who's this?</h1>
+          </div>
+          <p class="join-sub">Tap your name. Talk or type in whatever language you like; we'll pick it up.</p>
+          <ul class="family">
+            <li><button class="who-tile m-1" type="button"><span class="av" aria-hidden="true">न</span><span><span class="name">Nani</span><span class="rel" lang="hi">नानी</span></span></button></li>
+            <li><button class="who-tile m-3" type="button"><span class="av" aria-hidden="true">M</span><span><span class="name">Mummy</span><span class="rel">Ananya's mother</span></span></button></li>
+            <li><button class="who-tile m-2" type="button" aria-pressed="true"><span class="av" aria-hidden="true">A</span><span><span class="name">Ananya</span><span class="rel">granddaughter</span></span></button></li>
+            <li><button class="who-tile m-4" type="button"><span class="av" aria-hidden="true">K</span><span><span class="name">Kabir</span><span class="rel">cousin · Toronto</span></span></button></li>
+          </ul>
+          <p class="join-note"><svg class="kept-knot" aria-hidden="true"><use href="#knot"/></svg>Everyone reads and hears every message in their own language.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Demo only: light a strand for as long as its voice would play.
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".play");
+      if (btn) {
+        const card = btn.closest(".msg-card, .el-msg");
+        const braid = card.querySelector(".braid");
+        const on = btn.getAttribute("aria-pressed") !== "true";
+        card.querySelectorAll(".play").forEach((b) => b.setAttribute("aria-pressed", "false"));
+        clearTimeout(braid._t);
+        window.RVBraid.play(braid, on ? btn.dataset.strand : null);
+        if (on) {
+          btn.setAttribute("aria-pressed", "true");
+          braid._t = setTimeout(() => btn.setAttribute("aria-pressed", "false"), btn.dataset.secs * 1000);
+        }
+        return;
+      }
+      const composer = e.target.closest(".composer");
+      if (composer && e.target.closest(".compose-mic, .rec-cancel, .rec-send")) {
+        const rec = composer.dataset.state !== "recording";
+        composer.dataset.state = rec ? "recording" : "idle";
+        if (!composer._thread) composer._thread = window.RVThread.mount(composer.querySelector("canvas"));
+        composer._thread.setState({ mode: rec ? "speaking" : "idle", flow: 1 });
+        composer._timer ||= window.RVTimer(composer.querySelector(".rec-time"), { limit: 60 });
+        composer._timer.run(rec);
+        if (!rec) composer.querySelector(".rec-time").textContent = "0:00";
+        return;
+      }
+      const reply = e.target.closest(".el-reply");
+      if (reply) {
+        const rec = reply.classList.toggle("recording");
+        reply.querySelector(".el-reply-label").textContent = rec ? "भेजिए" : "जवाब दीजिए";
+      }
+    });
+  </script>
+</body>
+</html>
