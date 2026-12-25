@@ -182,6 +182,22 @@ class SarvamClient:
             mock_data={"request_id": "mock", "translated_text": mock_text},
         )
 
+    # ---- Text language identification ---------------------------------
+
+    def text_lid(self, text: str) -> Result:
+        """Language and script of typed text, e.g. {"language_code": "hi-IN", "script_code": "Latn"}."""
+        body = {"input": text[:1000]}
+        mock_lang = "en-IN" if text.isascii() else "hi-IN"
+        return self._call(
+            "text_lid",
+            body,
+            None,
+            estimate=cost.lid_cost(body["input"]),
+            send=lambda: self.http.post("/text-lid", headers=self._headers(), json=body),
+            actual_cost=lambda _d: cost.lid_cost(body["input"]),
+            mock_data={"request_id": "mock", "language_code": mock_lang, "script_code": None},
+        )
+
     # ---- Bulbul: text to speech ------------------------------------------
 
     def tts(

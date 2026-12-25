@@ -14,7 +14,7 @@ Gujarati, Punjabi, Odia and English. Each side picks its own.
 ```
 tap to speak ─► 16 kHz WAV in the browser, sent over the call's WebSocket
              ─► Saaras v4      speech to text, in the speaker's language
-             ─► Mayura         into Indian languages: everyday spoken style, speaker's gender
+             ─► Mayura         into Indian languages: classic spoken style (few English words), speaker's gender
                 Sarvam Translate into English: plain English
              ─► Bulbul v4      speech in the listener's language (a little slower for elders)
              ─► played back, with both captions, time per step and cost per turn
