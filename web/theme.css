@@ -547,3 +547,22 @@ select:hover { border-color: var(--tone); }
 }
 .theme-toggle:hover { background: var(--card); }
 .theme-toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ---- paper and ink (light): warm paper, crisp ink, hairline cards ---- */
+:root:not(.dark) {
+  --bg: #faf6f0;
+  --card: #ffffff;
+  --card-2: #f3ede4;
+  --ink: #1b1511;
+  --muted: #5e554e;
+  --line: rgb(27 21 17 / 0.11);
+  --line-strong: rgb(27 21 17 / 0.2);
+  --shadow-1: 0 1px 2px rgb(27 21 17 / 0.06), 0 10px 24px -16px rgb(27 21 17 / 0.22);
+  --shadow-2: 0 1px 2px rgb(27 21 17 / 0.06), 0 18px 40px -22px rgb(27 21 17 / 0.3);
+}
+:root {
+  --font-display: "Bricolage Grotesque", "Segoe UI Variable Display", "Segoe UI", -apple-system, system-ui, var(--font-indic), sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  --radius-lg: 18px;
+}
+.mono { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }

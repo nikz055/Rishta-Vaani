@@ -98,7 +98,8 @@
 .scene.go .threads path { animation: draw 900ms var(--ease-out) forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 
-.outs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+.outs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.9rem; }
+.card .say { overflow-wrap: anywhere; }
 @media (max-width: 520px) { .outs { grid-template-columns: 1fr; } .threads { display: none; } .scene { gap: 0.9rem; } }
 .card-out { opacity: 0; transform: translateY(14px) scale(0.98); }
 .scene.go .card-out { animation: arrive 600ms var(--ease-out) forwards; }
@@ -259,3 +260,50 @@
 }
 
 .foot-links { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; }
+
+/* ---- precise details: mono labels, numbered steps, product tags ---- */
+.eyebrow { font: 500 0.75rem/1.4 var(--font-mono); letter-spacing: 0.1em; color: var(--muted); display: inline-flex; align-items: center; gap: 0.55rem; }
+.eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--elder); box-shadow: 0 0 0 4px color-mix(in srgb, var(--elder) 18%, transparent); }
+.home h1, .home h2 { font-weight: 650; letter-spacing: -0.035em; }
+.home h3 { font-weight: 600; letter-spacing: -0.015em; }
+.hero h1 { font-size: clamp(2.3rem, 1.3rem + 3.2vw, 3.8rem); line-height: 1.0; }
+.btn { border-radius: 12px; }
+.card, .keep, .feat, .stat, .steps li, .flow li { border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); background: var(--card); }
+
+.hero { position: relative; isolation: isolate; }
+.hero::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; right: 0; top: 4%; width: 46%; height: 82%;
+  background-image: radial-gradient(color-mix(in srgb, var(--elder) 45%, transparent) 1.1px, transparent 1.4px);
+  background-size: 13px 13px; opacity: 0.45;
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent); mask-image: radial-gradient(closest-side, #000 30%, transparent);
+}
+
+.steps li { position: relative; }
+.steps li > span {
+  position: absolute; top: 1rem; right: 1.15rem; width: auto; height: auto; margin: 0; background: none; border-radius: 0;
+  font: 600 2.4rem/1 var(--font-mono); color: transparent; -webkit-text-stroke: 1.2px var(--line-strong);
+}
+.steps h3 { margin-top: 2.2rem; }
+
+.flow { counter-reset: f; }
+.flow li::before { counter-increment: f; content: "0" counter(f); font: 500 0.72rem/1 var(--font-mono); letter-spacing: 0.1em; color: var(--elder-ink); margin-bottom: 0.35rem; }
+.flow li span, .tags span, .keep .bad span, .keep .good span {
+  font: 500 0.68rem/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+}
+.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: auto 0 0; padding-top: 0.6rem; }
+.tags span { padding: 0.2rem 0.5rem; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: var(--card-2); }
+
+.feat-ico { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; font-size: 0;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--elder) 22%, var(--card)), color-mix(in srgb, var(--elder) 10%, var(--card)));
+  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--elder) 60%, transparent); }
+.feat-ico svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: var(--elder-ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+.stat b { font-family: var(--font-display); font-weight: 650; }
+.stat i { font: 500 0.7rem/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.langs span, .langs li { font-family: var(--font-display); }
+
+/* The example card shares the .stage class, but not the full-page glow and grain:
+   that fixed glow was painting over the top-left of every screen. */
+.hero .stage { background: none; isolation: auto; }
+.hero .stage::before, .hero .stage::after { content: none; }
+.eyebrow { font-size: 0.78rem; color: color-mix(in srgb, var(--ink) 72%, transparent); }

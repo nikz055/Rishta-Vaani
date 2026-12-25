@@ -376,3 +376,8 @@ body:not(.elder) .notes { margin-top: 0.35rem; }
 body:not(.elder) .text { min-height: 2.75rem; padding: 0.6rem 1rem; font-size: 1rem; }
 body:not(.elder) .composer { padding-top: 0.5rem; padding-bottom: max(env(safe-area-inset-bottom), 0.6rem); }
 .notice.info { color: var(--muted); font-weight: 600; background: transparent; padding-block: 0.2rem; margin-top: 0; }
+
+/* ---- precise details in the chat: mono labels ---- */
+body:not(.elder) .how summary, body:not(.elder) .meta { font-family: var(--font-mono); }
+body:not(.elder) .how summary { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; }
+body:not(.elder) .meta { font-size: 0.66rem; letter-spacing: 0.04em; }
