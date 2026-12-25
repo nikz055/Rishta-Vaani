@@ -47,6 +47,10 @@ def create_app(
     families = FamilyHub(get_client, limiter=limiter)
     app.state.families = families
 
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon():
+        return FileResponse(WEB_DIR / "favicon.svg", media_type="image/svg+xml")
+
     @app.get("/")
     def home():
         return FileResponse(WEB_DIR / "home.html")
