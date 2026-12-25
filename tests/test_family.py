@@ -115,7 +115,7 @@ def test_create_family_gives_one_link_each(web):
     fam = new_family(web)
     assert len(fam["links"]) == 3
     elder = next(m for m in fam["members"] if m["name"] == "Meena")
-    assert elder["is_elder"] and elder["lang_name"].endswith("Hindi")
+    assert elder["is_elder"] and elder["lang_name"].endswith("(Hindi)")
     assert "chat.js" in web.get(fam["links"][elder["id"]]).text
 
 

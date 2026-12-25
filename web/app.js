@@ -109,7 +109,7 @@ async function sendTurn(side) {
 function addTurn(side, t) {
   const li = $("#turn-tpl").content.firstElementChild.cloneNode(true);
   li.classList.add(side === "elder" ? "from-elder" : "from-child");
-  $(".who", li).textContent = `${SIDES[side].label} · ${langName(t.source)} to ${langName(t.target)}`;
+  $(".who", li).textContent = `${SIDES[side].label}, ${langName(t.source)} to ${langName(t.target)}`;
   $(".heard", li).textContent = t.heard;
   $(".heard", li).lang = t.source.slice(0, 2);
   $(".translated", li).textContent = t.translated;
@@ -139,7 +139,7 @@ function el(tag, className) {
 
 function langName(code) {
   const opt = document.querySelector(`.lang option[value="${code}"]`);
-  return opt ? opt.text.split(" · ").pop() : code;
+  return opt ? opt.text.replace(/^.*\(|\)$/g, "") : code;
 }
 
 const STAGES = [["stt", "Speech to text"], ["translate", "Translation"], ["tts", "Voice"]];
@@ -161,7 +161,7 @@ function renderTiming(meta, t) {
     legend.append(item);
   }
   const total = el("li", "total");
-  total.textContent = `Total ${ms(t.total_ms)} · ₹${t.inr.toFixed(3)}`;
+  total.textContent = `Total ${ms(t.total_ms)}, ₹${t.inr.toFixed(3)}`;
   legend.append(total);
   const tag = t.mock ? "Mock reply: no real timings" : t.cached ? "Cached" : "";
   if (tag) legend.append(Object.assign(el("li"), { textContent: tag }));

@@ -181,3 +181,5 @@
     padding: var(--space-6) var(--space-6) var(--space-6);
   }
 }
+
+.c-foot { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; }

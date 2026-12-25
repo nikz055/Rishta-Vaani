@@ -42,7 +42,7 @@ async function boot() {
   words = me.is_elder && typeof ELDER_WORDS !== "undefined" ? ELDER_WORDS[me.lang] : null;
   document.documentElement.lang = me.lang.slice(0, 2);
   document.body.classList.toggle("elder", me.is_elder);
-  $("#gate-title").textContent = me.address_as ? `${me.address_as} · ${fam.name}` : `${me.name} · ${fam.name}`;
+  $("#gate-title").textContent = `${me.address_as || me.name} (${fam.name})`;
   $("#gate-sub").textContent = me.is_elder ? "" : `You'll read and hear everything in ${me.lang_name}.`;
   $("#gate-go").textContent = w("start");
   $("#gate").hidden = false;
@@ -146,7 +146,7 @@ async function openPrep() {
     li.textContent = h;
     $("#prep-hl").append(li);
   }
-  $("#prep-label").textContent = `Say this to ${who}, in ${p.lang_name.split(" · ").pop()}`;
+  $("#prep-label").textContent = `Say this to ${who}, in ${p.lang_name.replace(/^.*\(|\)$/g, "")}`;
   $("#prep-native").textContent = p.say;
   $("#prep-native").lang = p.lang.slice(0, 2);
   $("#prep-roman").textContent = p.roman;
@@ -188,7 +188,7 @@ async function enter() {
   $("#gate").hidden = true;
   $("#app").hidden = false;
   $("#fam-name").textContent = fam.name;
-  $("#who").textContent = me.address_as ? `${me.name} · ${me.address_as}` : me.name;
+  $("#who").textContent = me.address_as ? `${me.name} (${me.address_as})` : me.name;
   if (me.is_elder) {
     $("#composer").hidden = true;
     $("#elder-bar").hidden = false;
@@ -280,7 +280,7 @@ function render(m) {
   }
   el.classList.toggle("mine", m.mine);
   el.classList.toggle("from-elder", m.from.generation === 0);
-  const who = m.from.address_as ? `${m.from.name} · ${m.from.address_as}` : m.from.name;
+  const who = m.from.address_as ? `${m.from.name} (${m.from.address_as})` : m.from.name;
   $(".from", el).textContent = m.mine ? w("you_said") : who;
   const pic = $(".photo", el);
   pic.hidden = !m.photo_url;
@@ -291,7 +291,7 @@ function render(m) {
   const orig = $(".orig", el);
   orig.hidden = !m.translated;
   if (m.translated) {
-    orig.textContent = `${m.original_lang_name.split(" · ").pop()}: ${m.original_text}`;
+    orig.textContent = `${m.original_lang_name.replace(/^.*\(|\)$/g, "")}: ${m.original_text}`;
     orig.lang = m.original_lang.slice(0, 2);
   }
 
@@ -300,7 +300,7 @@ function render(m) {
   real.textContent = m.mine ? "▶ My voice" : `▶ ${m.from.name}'s voice`;
   real.onclick = () => queue(() => play(m.original_url, real));
   voice.hidden = m.mine || (!m.translated && !!m.original_url);
-  voice.textContent = me.is_elder ? `▶ ${w("listen").replace("…", "")}` : `▶ In ${m.lang_name.split(" · ").pop()}`;
+  voice.textContent = me.is_elder ? `▶ ${w("listen").replace("…", "")}` : `▶ In ${m.lang_name.replace(/^.*\(|\)$/g, "")}`;
   voice.onclick = () => queue(() => play(m.voice_url, voice));
 
   el._m = m;
@@ -319,7 +319,7 @@ function render(m) {
 
   const secs = (m.total_ms / 1000).toFixed(1);
   $(".meta", el).textContent = me.is_elder ? "" :
-    `${new Date(m.ts * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ready in ${secs} s`;
+    `${new Date(m.ts * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}, ready in ${secs} s`;
   el.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
@@ -337,7 +337,7 @@ function renderHow(el, m) {
   steps.push(`translated by ${MODEL_NAMES[m.model] || "Sarvam"}`);
   const fixes = (m.notes || []).filter((n) => n.kind === "fixed" || n.kind === "kept").length;
   steps.push(fixes ? `family words and respect adjusted (${fixes})` : "family words and respect checked");
-  const p = typeof m.same_meaning === "number" ? ` · Sarvam Prism: ${Math.round(m.same_meaning * 100)}% same meaning` : "";
+  const p = typeof m.same_meaning === "number" ? `, Sarvam Prism: ${Math.round(m.same_meaning * 100)}% same meaning` : "";
   steps.push(`meaning checked word by word${p}`);
   steps.push("voiced by Sarvam Bulbul");
   const cost = typeof m.inr === "number" ? ` Cost ₹${m.inr.toFixed(2)}.` : "";

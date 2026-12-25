@@ -271,7 +271,7 @@
       item.append(make("span", `dot dot-${k}`), `${label} ${fmtMs(st[k] || 0)}`);
       legend.append(item);
     }
-    legend.append(make("li", "total", `Total ${fmtMs(t.total_ms || 0)} · ₹${(t.inr || 0).toFixed(3)}`));
+    legend.append(make("li", "total", `Total ${fmtMs(t.total_ms || 0)}, ₹${(t.inr || 0).toFixed(3)}`));
     const tag = t.mock ? "Mock reply: no real timings" : t.cached ? "Cached" : "";
     if (tag) legend.append(make("li", "", tag));
     meta.replaceChildren(bar, legend);

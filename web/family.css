@@ -206,7 +206,6 @@
 .k-from { font-weight: 600; color: var(--muted); background: transparent; box-shadow: none; outline: 1px dashed var(--line-strong); outline-offset: -1px; }
 .k-arrow { color: var(--kept-ink); font-weight: 800; }
 .k-why { color: var(--muted); flex: 1 1 9rem; }
-.k-why::before { content: "· "; color: var(--kept-ink); font-weight: 800; }
 
 /* ---- the composer: a text box and a big mic, or a live recording ---------- */
 

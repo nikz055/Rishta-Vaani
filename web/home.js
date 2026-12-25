@@ -5,14 +5,14 @@ const $ = (s) => document.querySelector(s);
 // Real outputs from the app (live runs), not mock-ups.
 const SCENES = [
   {
-    src: { av: "A", who: "Ananya · English · typed", say: "Nani, did you eat? Come visit us soon.", lang: "en", voice: false },
-    a: { av: "न", who: "Nani · हिन्दी", say: "नानी, क्या आपने खाना खाया? जल्दी ही हमारे यहाँ आइएगा।", lang: "hi", note: "respectful आप · kept: Nani", elder: true },
-    b: { av: "K", who: "Karthik · தமிழ்", say: "நானி, சாப்பிட்டீங்களா? சீக்கிரம் வந்து பாருங்க.", lang: "ta", note: "kept: Nani" },
+    src: { av: "A", who: "Ananya (English, typed)", say: "Nani, did you eat? Come visit us soon.", lang: "en", voice: false },
+    a: { av: "न", who: "Nani (हिन्दी)", say: "नानी, क्या आपने खाना खाया? जल्दी ही हमारे यहाँ आइएगा।", lang: "hi", note: "respectful आप, kept: Nani", elder: true },
+    b: { av: "K", who: "Karthik (தமிழ்)", say: "நானி, சாப்பிட்டீங்களா? சீக்கிரம் வந்து பாருங்க.", lang: "ta", note: "kept: Nani" },
   },
   {
-    src: { av: "न", who: "Nani · Hindi · voice", say: "बेटा, पढ़ाई कैसी चल रही है? दवाई मत भूलना।", lang: "hi", voice: true },
-    a: { av: "A", who: "Ananya · English", say: "Annu, how are you doing in your studies? Don't forget the medicine.", note: "बेटा → Annu · kept: medicine" },
-    b: { av: "K", who: "Karthik · தமிழ்", say: "மகனே, உன் படிப்புகள் எப்படி போய்க்கொண்டிருக்கின்றன? மருந்தை மறக்காதே.", lang: "ta", note: "மகளே → மகனே (to a grandson)" },
+    src: { av: "न", who: "Nani (Hindi, voice)", say: "बेटा, पढ़ाई कैसी चल रही है? दवाई मत भूलना।", lang: "hi", voice: true },
+    a: { av: "A", who: "Ananya (English)", say: "Annu, how are you doing in your studies? Don't forget the medicine.", note: "बेटा → Annu, kept: medicine" },
+    b: { av: "K", who: "Karthik (தமிழ்)", say: "மகனே, உன் படிப்புகள் எப்படி போய்க்கொண்டிருக்கின்றன? மருந்தை மறக்காதே.", lang: "ta", note: "மகளே → மகனே (to a grandson)" },
   },
 ];
 

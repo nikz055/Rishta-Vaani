@@ -519,7 +519,7 @@ function renderChild() {
   renderVisuals();
 }
 
-function langLabel(name) { return name ? name.split(" · ").pop() : ""; }
+function langLabel(name) { return name ? name.replace(/^.*\(|\)$/g, "") : ""; }
 
 // ---- live visuals: the thread, the timer and whose colour fills the screen --------
 

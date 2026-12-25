@@ -257,3 +257,5 @@
   .flow { grid-template-columns: 1fr; gap: 1.1rem; }
   .flow li:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -1.05rem; transform: translateX(-50%); }
 }
+
+.foot-links { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; }

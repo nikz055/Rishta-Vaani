@@ -112,7 +112,7 @@ def _said_to(listener: Person, speaker: Person) -> str:
 def _lang_name(code: str) -> str:
     for full, label in LANGUAGES.items():
         if full.startswith(code):
-            return label.split("·")[-1].strip()
+            return label.split("(")[-1].rstrip(")").strip()
     return code
 
 
