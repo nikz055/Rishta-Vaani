@@ -1,10 +1,22 @@
 # Rishta Vaani
 
-**Talk to family in their language, and hear them in yours.**
+**One family chat. Everyone in their own language.**
 
 Many grandparents speak an Indian language at home; many grandchildren, especially those
-growing up abroad, are more at ease in English. Rishta Vaani sits between them: one person
-speaks, and the other hears it in their own language a couple of seconds later, with captions.
+growing up abroad, are more at ease in English, and cousins may read a third language.
+In a Rishta Vaani family chat, anyone talks or types in any language (no language picker:
+it is detected), and everyone receives each message in their own language, as text and as
+a voice. The sender's real voice can always be played too.
+
+- **Elders get a simple screen:** new messages play aloud by themselves, words are large,
+  and one big button records a reply that sends itself when they stop talking. No typing.
+- **One translation per language, not per person,** and each person's spoken version is
+  made only when someone plays it.
+- **Live call** (`/call`) and **one-screen mode** (`/one-screen`) use the same engine.
+
+Open http://localhost:8000 to set up a family: names, how the grandchildren address each
+person (Nani, Dadaji, Mummy), pet names, and the language each person reads and hears in.
+Each person gets their own link.
 
 It works with 11 languages: Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi,
 Gujarati, Punjabi, Odia and English. Each side picks its own.

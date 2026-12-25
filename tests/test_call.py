@@ -79,7 +79,7 @@ def test_bad_room_settings_are_refused(web, elder, child, why):
 
 
 def test_start_page_and_one_screen_mode_are_both_served(web):
-    assert "/static/start.js" in web.get("/").text
+    assert "/static/start.js" in web.get("/call").text
     one = web.get("/one-screen").text
     assert "/static/app.js" in one and "/static/wav.js" in one
 

@@ -1,0 +1,179 @@
+"""Family chats: members, messages, voices and live updates. Everything lives in memory.
+
+Each message is processed once (rishta.message), then every member sees it in their
+own language. A member's spoken version is made the first time someone plays it,
+and kept, so nobody pays for voices that are never heard.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import secrets
+import threading
+import time
+from dataclasses import dataclass, field
+
+from fastapi import WebSocket
+
+from rishta.languages import LANGUAGES
+from rishta.message import Member, Processed, process_message
+
+MAX_FAMILIES = 200
+MAX_MEMBERS = 8
+MAX_MESSAGES = 300
+VOICE = {"female": "priya", "male": "shubh"}  # Bulbul v3 voices
+VOICE_MODEL = "bulbul:v3"
+
+
+def _id(n: int = 6) -> str:
+    return secrets.token_urlsafe(n)
+
+
+@dataclass
+class Message:
+    id: str
+    sender_id: str
+    ts: float
+    kind: str                       # "voice" | "text"
+    result: Processed
+    original_audio: bytes | None = None
+    voices: dict = field(default_factory=dict)   # member id -> wav bytes
+
+    def view_for(self, fam: "Family", member_id: str) -> dict:
+        sender = fam.members[self.sender_id]
+        d = self.result.deliveries.get(member_id) or self.result.deliveries[self.sender_id]
+        mine = member_id == self.sender_id
+        base = f"/api/families/{fam.id}/messages/{self.id}"
+        return {
+            "id": self.id,
+            "ts": self.ts,
+            "kind": self.kind,
+            "mine": mine,
+            "from": {"id": sender.id, "name": sender.name, "address_as": sender.address_as,
+                     "generation": sender.generation},
+            "text": d.text,
+            "lang": d.lang,
+            "lang_name": LANGUAGES[d.lang],
+            "translated": d.translated,
+            "original_text": self.result.source_text,
+            "original_lang": self.result.source_lang,
+            "original_lang_name": LANGUAGES[self.result.source_lang],
+            "notes": d.notes,
+            "original_url": f"{base}/original" if self.original_audio else None,
+            "voice_url": f"{base}/voice?m={member_id}",
+            "stages_ms": self.result.stages_ms,
+            "total_ms": self.result.total_ms,
+            "inr": self.result.inr,
+        }
+
+
+@dataclass
+class Family:
+    id: str
+    name: str
+    members: dict[str, Member]
+    messages: list[Message] = field(default_factory=list)
+    sockets: dict[str, set] = field(default_factory=dict)
+
+    def public(self) -> dict:
+        return {"id": self.id, "name": self.name,
+                "members": [m.public() for m in self.members.values()]}
+
+
+class FamilyHub:
+    def __init__(self, get_client, limiter=None):
+        self.get_client = get_client
+        self.limiter = limiter
+        self.families: dict[str, Family] = {}
+        self._voice_lock = threading.Lock()
+
+    # ---- setup -------------------------------------------------------------
+
+    def create(self, name: str, members: list[dict]) -> Family:
+        if len(self.families) >= MAX_FAMILIES:
+            raise OverflowError("Too many family chats on this server right now. Please try later.")
+        if not 2 <= len(members) <= MAX_MEMBERS:
+            raise ValueError(f"A family chat needs 2 to {MAX_MEMBERS} people.")
+        built: dict[str, Member] = {}
+        for m in members:
+            mid = _id(4)
+            built[mid] = Member(
+                id=mid,
+                name=m.get("name", ""),
+                gender=m.get("gender", ""),
+                generation=int(m.get("generation", -1)),
+                lang=m.get("lang", ""),
+                address_as=m.get("address_as", ""),
+                pet_names=tuple(m.get("pet_names") or ()),
+            )
+        fam = Family(id=_id(6), name=(name or "Our family").strip()[:40], members=built)
+        self.families[fam.id] = fam
+        return fam
+
+    def get(self, family_id: str) -> Family | None:
+        return self.families.get(family_id)
+
+    # ---- messages ----------------------------------------------------------
+
+    async def send(self, fam: Family, sender_id: str, *, audio: bytes | None = None,
+                   text: str | None = None) -> Message:
+        sender = fam.members[sender_id]
+        await self.broadcast(fam, {"type": "composing", "from": sender.name,
+                                   "kind": "voice" if audio else "text"}, skip=sender_id)
+        try:
+            result = await asyncio.to_thread(
+                process_message, self.get_client(), sender, list(fam.members.values()),
+                audio=audio, text=text)
+        except Exception:
+            await self.broadcast(fam, {"type": "composing_done", "from": sender.name})
+            raise
+        msg = Message(id=_id(5), sender_id=sender_id, ts=time.time(),
+                      kind="voice" if audio else "text", result=result, original_audio=audio)
+        fam.messages.append(msg)
+        del fam.messages[:-MAX_MESSAGES]
+        for mid in fam.members:
+            await self.push(fam, mid, {"type": "message", "message": msg.view_for(fam, mid)})
+        return msg
+
+    def find(self, fam: Family, message_id: str) -> Message | None:
+        return next((m for m in fam.messages if m.id == message_id), None)
+
+    def voice(self, fam: Family, msg: Message, member_id: str) -> bytes:
+        """The message spoken in this member's language, in a voice matching the sender."""
+        with self._voice_lock:
+            if member_id in msg.voices:
+                return msg.voices[member_id]
+        d = msg.result.deliveries.get(member_id) or msg.result.deliveries[msg.sender_id]
+        listener = fam.members.get(member_id)
+        slow = listener is not None and listener.is_elder
+        sender = fam.members[msg.sender_id]
+        r = self.get_client().tts(d.text, d.lang, model=VOICE_MODEL,
+                                  speaker=VOICE[sender.gender], pace=0.9 if slow else 1.0)
+        wav = base64.b64decode(r.data["audios"][0])
+        with self._voice_lock:
+            msg.voices[member_id] = wav
+        return wav
+
+    # ---- live updates --------------------------------------------------------
+
+    def join(self, fam: Family, member_id: str, ws: WebSocket) -> None:
+        fam.sockets.setdefault(member_id, set()).add(ws)
+
+    def leave(self, fam: Family, member_id: str, ws: WebSocket) -> None:
+        fam.sockets.get(member_id, set()).discard(ws)
+
+    def online(self, fam: Family) -> list[str]:
+        return [mid for mid, socks in fam.sockets.items() if socks]
+
+    async def push(self, fam: Family, member_id: str, event: dict) -> None:
+        for ws in list(fam.sockets.get(member_id, ())):
+            try:
+                await ws.send_json(event)
+            except Exception:
+                fam.sockets[member_id].discard(ws)
+
+    async def broadcast(self, fam: Family, event: dict, skip: str | None = None) -> None:
+        for mid in fam.members:
+            if mid != skip:
+                await self.push(fam, mid, event)

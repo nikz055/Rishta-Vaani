@@ -1,0 +1,161 @@
+"""Family chats, offline: mock mode, no key, no network, no cost."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from rishta.message import Member, keyterms_for, process_message
+from rishta.sarvam import SarvamClient, silent_wav
+from rishta.turn import TurnError
+from server.main import create_app
+from tests.test_client import make_settings
+
+FAMILY = [
+    {"name": "Meena", "gender": "female", "generation": 0, "lang": "hi-IN", "address_as": "Nani"},
+    {"name": "Ananya", "gender": "female", "generation": 2, "lang": "en-IN", "pet_names": ["Annu"]},
+    {"name": "Karthik", "gender": "male", "generation": 2, "lang": "ta-IN"},
+]
+
+
+@pytest.fixture
+def client(tmp_path):
+    return SarvamClient(make_settings(tmp_path, mock=True, api_key=""))
+
+
+@pytest.fixture
+def web(client):
+    with TestClient(create_app(client)) as c:
+        yield c
+
+
+def members():
+    return [Member(id=str(i), **{k: (tuple(v) if k == "pet_names" else v) for k, v in m.items()})
+            for i, m in enumerate(FAMILY)]
+
+
+# ---- the message pipeline ------------------------------------------------------
+
+
+def test_text_reaches_everyone_in_their_language(client):
+    fam = members()
+    p = process_message(client, fam[1], fam, text="Did you eat, Nani?")
+    assert p.source_lang == "en-IN"
+    assert p.deliveries["1"].text == "Did you eat, Nani?" and not p.deliveries["1"].translated
+    assert p.deliveries["0"].lang == "hi-IN" and p.deliveries["0"].translated
+    assert p.deliveries["2"].lang == "ta-IN" and p.deliveries["2"].translated
+    assert "detect_language" in p.stages_ms and "translate" in p.stages_ms
+
+
+def test_speech_is_detected_not_chosen(client, monkeypatch):
+    fam = members()
+    sent = {}
+    real = client.stt
+
+    def spy(audio, **kw):
+        sent.update(kw)
+        return real(audio, **kw)
+
+    monkeypatch.setattr(client, "stt", spy)
+    p = process_message(client, fam[0], fam, audio=silent_wav())
+    assert sent["language_code"] == "unknown"
+    assert "Nani" in sent["keyterms"] and "Annu" in sent["keyterms"]
+    assert p.deliveries["0"].translated is False
+
+
+def test_same_language_listener_gets_the_original(client):
+    fam = members()
+    fam.append(Member(id="3", name="Priya", gender="female", generation=1, lang="en-IN"))
+    p = process_message(client, fam[1], fam, text="Coming home on Friday")
+    assert p.deliveries["3"].text == "Coming home on Friday" and not p.deliveries["3"].translated
+
+
+def test_one_translation_per_language_not_per_person(client, monkeypatch):
+    fam = members() + [Member(id="3", name="Ravi", gender="male", generation=1, lang="hi-IN")]
+    calls = []
+    real = client.translate
+    monkeypatch.setattr(client, "translate", lambda *a, **k: calls.append(a[2]) or real(*a, **k))
+    process_message(client, fam[1], fam, text="Hello everyone")
+    assert sorted(calls) == ["hi-IN", "ta-IN"]
+
+
+def test_empty_and_overlong_messages_are_refused(client):
+    fam = members()
+    with pytest.raises(TurnError):
+        process_message(client, fam[1], fam, text="   ")
+    with pytest.raises(TurnError):
+        process_message(client, fam[1], fam, text="x" * 600)
+    with pytest.raises(TurnError):
+        process_message(client, fam[1], fam)
+
+
+def test_member_validation():
+    with pytest.raises(ValueError):
+        Member(id="x", name="", gender="female", generation=0, lang="hi-IN")
+    with pytest.raises(ValueError):
+        Member(id="x", name="A", gender="female", generation=5, lang="hi-IN")
+    with pytest.raises(ValueError):
+        Member(id="x", name="A", gender="female", generation=0, lang="xx-IN")
+    assert keyterms_for(members())[:2] == ["Meena", "Nani"]
+
+
+# ---- the server ----------------------------------------------------------------
+
+
+def new_family(web):
+    r = web.post("/api/families", json={"name": "Sharma family", "members": FAMILY})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_home_is_the_family_setup_and_call_moved(web):
+    assert "family.js" in web.get("/").text
+    assert "start.js" in web.get("/call").text
+
+
+def test_create_family_gives_one_link_each(web):
+    fam = new_family(web)
+    assert len(fam["links"]) == 3
+    elder = next(m for m in fam["members"] if m["name"] == "Meena")
+    assert elder["is_elder"] and elder["lang_name"].endswith("Hindi")
+    assert "chat.js" in web.get(fam["links"][elder["id"]]).text
+
+
+def test_bad_family_is_refused(web):
+    assert web.post("/api/families", json={"members": FAMILY[:1]}).status_code == 400
+    bad = [dict(FAMILY[0], lang="xx"), FAMILY[1]]
+    assert web.post("/api/families", json={"members": bad}).status_code == 400
+
+
+def test_message_flow_with_live_updates_and_voices(web):
+    fam = new_family(web)
+    ids = {m["name"]: m["id"] for m in fam["members"]}
+    fid = fam["id"]
+    with web.websocket_connect(f"/ws/families/{fid}/{ids['Meena']}") as nani:
+        assert nani.receive_json()["type"] == "presence"
+        r = web.post(f"/api/families/{fid}/messages",
+                     data={"m": ids["Ananya"]},
+                     files={"audio": ("m.wav", silent_wav(), "audio/wav")})
+        assert r.status_code == 200, r.text
+        mine = r.json()
+        assert mine["mine"] and mine["original_url"]
+        while True:
+            ev = nani.receive_json()
+            if ev["type"] == "message":
+                break
+        got = ev["message"]
+        assert not got["mine"] and got["from"]["name"] == "Ananya" and got["lang"] == "hi-IN"
+
+    voice = web.get(got["voice_url"])
+    assert voice.status_code == 200 and voice.content[:4] == b"RIFF"
+    assert web.get(got["original_url"]).content[:4] == b"RIFF"
+    history = web.get(f"/api/families/{fid}/messages", params={"m": ids["Karthik"]}).json()
+    assert history["messages"][0]["lang"] == "ta-IN"
+
+
+def test_text_message_and_unknown_links(web):
+    fam = new_family(web)
+    fid, mid = fam["id"], fam["members"][1]["id"]
+    r = web.post(f"/api/families/{fid}/messages", data={"m": mid, "text": "Good night everyone"})
+    assert r.status_code == 200 and r.json()["original_url"] is None
+    assert web.post(f"/api/families/{fid}/messages", data={"m": "nobody", "text": "hi"}).status_code == 404
+    assert web.get("/api/families/nope").status_code == 404
+    assert web.post(f"/api/families/{fid}/messages", data={"m": mid, "text": " "}).status_code == 400

@@ -1,19 +1,22 @@
-"""Web server: two-device calls over WebSockets, plus the one-screen page.
+"""Web server: family voice chats, plus live two-device calls and the one-screen page.
 
 Run:  python -m uvicorn server.main:app --reload
-Then open http://localhost:8000 to start a call, or /one-screen for both people on one page.
+Then open http://localhost:8000 to set up a family chat, /call to start a live call,
+or /one-screen for both people on one page.
 """
 
 from pathlib import Path
 
 from fastapi import Body, FastAPI, File, Form, Request, UploadFile, WebSocket
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from rishta import cost
 from rishta.languages import GENDERS, LANGUAGES
 from rishta.sarvam import SarvamClient, SarvamError
 from rishta.turn import translate_turn
+from rishta.turn import TurnError
+from server.family import FamilyHub
 from server.limits import RateLimiter, visitor_id
 from server.rooms import MAX_AUDIO_BYTES, RoomHub
 
@@ -41,9 +44,120 @@ def create_app(
     hub = RoomHub(get_client, play_grace_s=play_grace_s, limiter=limiter)
     app.state.hub = hub
 
+    families = FamilyHub(get_client, limiter=limiter)
+    app.state.families = families
+
     @app.get("/")
+    def home():
+        return FileResponse(WEB_DIR / "family.html")
+
+    @app.get("/call")
     def start():
         return FileResponse(WEB_DIR / "start.html")
+
+    # ---- family chats --------------------------------------------------------
+
+    @app.post("/api/families")
+    def create_family(name: str = Body(""), members: list[dict] = Body(...)):
+        try:
+            fam = families.create(name, members)
+        except (ValueError, TypeError) as e:
+            return _error(400, str(e))
+        except OverflowError as e:
+            return _error(503, str(e))
+        return {**fam.public(),
+                "links": {mid: f"/f/{fam.id}?m={mid}" for mid in fam.members}}
+
+    @app.get("/api/families/{family_id}")
+    def family_info(family_id: str):
+        fam = families.get(family_id)
+        if fam is None:
+            return _error(404, "This family chat link no longer works. Please set it up again.")
+        return {**fam.public(), "online": families.online(fam), "mock": get_client().s.mock}
+
+    @app.get("/api/families/{family_id}/messages")
+    def family_messages(family_id: str, m: str):
+        fam = families.get(family_id)
+        if fam is None or m not in fam.members:
+            return _error(404, "This family chat link no longer works.")
+        return {"messages": [msg.view_for(fam, m) for msg in fam.messages]}
+
+    @app.post("/api/families/{family_id}/messages")
+    async def family_send(
+        request: Request,
+        family_id: str,
+        m: str = Form(...),
+        text: str | None = Form(None),
+        audio: UploadFile | None = File(None),
+    ):
+        fam = families.get(family_id)
+        if fam is None or m not in fam.members:
+            return _error(404, "This family chat link no longer works.")
+        if not limiter.allow(f"{visitor_id(request)}:{family_id}"):
+            return _error(429, "Lots of messages in a short time. Please wait a few minutes.")
+        data = None
+        if audio is not None:
+            data = await audio.read(MAX_AUDIO_BYTES + 1)
+            if len(data) > MAX_AUDIO_BYTES:
+                return _error(413, "That recording is too long. Please keep it under 30 seconds.")
+            if not data:
+                return _error(400, "The recording was empty.")
+        try:
+            msg = await families.send(fam, m, audio=data, text=None if data else (text or ""))
+        except (TurnError, ValueError) as e:
+            return _error(400, str(e))
+        except cost.BudgetExceeded as e:
+            return _error(429, f"Spending cap reached: {e}")
+        except SarvamError as e:
+            return _error(502, f"The speech service returned an error ({e.status}). Please try again.")
+        except RuntimeError as e:  # missing key
+            return _error(500, str(e))
+        return msg.view_for(fam, m)
+
+    @app.get("/api/families/{family_id}/messages/{message_id}/original")
+    def family_original(family_id: str, message_id: str):
+        fam = families.get(family_id)
+        msg = families.find(fam, message_id) if fam else None
+        if msg is None or not msg.original_audio:
+            return _error(404, "No recording for this message.")
+        return Response(msg.original_audio, media_type="audio/wav")
+
+    @app.get("/api/families/{family_id}/messages/{message_id}/voice")
+    def family_voice(family_id: str, message_id: str, m: str):
+        fam = families.get(family_id)
+        msg = families.find(fam, message_id) if fam else None
+        if msg is None or m not in fam.members:
+            return _error(404, "No such message.")
+        try:
+            wav = families.voice(fam, msg, m)
+        except cost.BudgetExceeded as e:
+            return _error(429, f"Spending cap reached: {e}")
+        except SarvamError as e:
+            return _error(502, f"The speech service returned an error ({e.status}).")
+        return Response(wav, media_type="audio/wav")
+
+    @app.get("/f/{family_id}")
+    def family_page(family_id: str):
+        return FileResponse(WEB_DIR / "chat.html")
+
+    @app.websocket("/ws/families/{family_id}/{member_id}")
+    async def family_socket(ws: WebSocket, family_id: str, member_id: str):
+        fam = families.get(family_id)
+        await ws.accept()
+        if fam is None or member_id not in fam.members:
+            await ws.send_json({"type": "error", "message": "This family chat link no longer works."})
+            await ws.close()
+            return
+        families.join(fam, member_id, ws)
+        await families.broadcast(fam, {"type": "presence", "online": families.online(fam)})
+        try:
+            while True:
+                await ws.receive_text()  # keep-alive pings from the page
+        except Exception:
+            pass
+        finally:
+            families.leave(fam, member_id, ws)
+            await families.broadcast(fam, {"type": "presence", "online": families.online(fam)})
 
     @app.get("/one-screen")
     def one_screen():

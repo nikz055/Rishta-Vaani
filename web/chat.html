@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rishta Vaani · Family chat</title>
+  <meta name="theme-color" content="#fbf5ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16110e" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="/static/theme.css">
+  <link rel="stylesheet" href="/static/chat.css">
+</head>
+<body class="chat-page">
+  <!-- Who are you? (when the link has no member) -->
+  <section id="pick" class="pick" hidden>
+    <p class="brand">Rishta Vaani</p>
+    <h1 id="pick-title">Who are you?</h1>
+    <ul id="pick-list" class="pick-list"></ul>
+  </section>
+
+  <!-- First tap: lets the page play sound and use the microphone -->
+  <section id="gate" class="gate" hidden>
+    <p class="brand">Rishta Vaani</p>
+    <h1 id="gate-title"></h1>
+    <p id="gate-sub" class="muted"></p>
+    <button id="gate-go" class="big-go" type="button"></button>
+  </section>
+
+  <div id="app" class="app" hidden>
+    <header class="bar">
+      <div>
+        <p id="fam-name" class="fam-name"></p>
+        <p id="who" class="who"></p>
+      </div>
+      <p id="presence" class="presence" aria-live="polite"></p>
+    </header>
+
+    <main id="thread" class="thread" aria-live="polite"></main>
+    <p id="composing" class="composing" aria-live="polite"></p>
+    <p id="notice" class="notice" role="status"></p>
+
+    <!-- Everyone except elders -->
+    <form id="composer" class="composer" autocomplete="off">
+      <input id="text" class="text" placeholder="Type in any language…" maxlength="500" aria-label="Message">
+      <button id="send" class="send" type="submit" aria-label="Send" hidden>➤</button>
+      <button id="mic" class="mic" type="button" aria-label="Record a voice message">
+        <span class="mic-dot" aria-hidden="true"></span>
+      </button>
+    </form>
+
+    <!-- Elders: one huge button, no typing -->
+    <section id="elder-bar" class="elder-bar" hidden>
+      <button id="elder-mic" class="elder-mic" type="button">
+        <span class="ring" aria-hidden="true"></span>
+        <span id="elder-mic-label"></span>
+      </button>
+      <button id="elder-replay" class="elder-replay" type="button"></button>
+    </section>
+  </div>
+
+  <template id="msg-tpl">
+    <article class="msg">
+      <p class="from"></p>
+      <p class="say"></p>
+      <p class="orig"></p>
+      <div class="plays">
+        <button type="button" class="play play-real"></button>
+        <button type="button" class="play play-voice"></button>
+      </div>
+      <ul class="notes"></ul>
+      <p class="meta"></p>
+    </article>
+  </template>
+
+  <script src="/static/wav.js"></script>
+  <script src="/static/words.js"></script>
+  <script src="/static/chat.js"></script>
+</body>
+</html>
