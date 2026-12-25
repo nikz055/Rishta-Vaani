@@ -1,0 +1,49 @@
+{
+  "language": "en",
+  "name": "English",
+  "script": "Latin",
+  "verified_by_native_speaker": false,
+  "note": "Used only to find kin words in English source text and to count negation and numbers. English output is not checked for register. Romanised kin words (nani, beta, paati) come from the translit lists of the other files.",
+  "affix_mode": "word",
+  "clitics": ["ji"],
+  "vocative_endings": [],
+  "kinship": [
+    {"concept": "grandmother", "forms": ["grandma", "grandmother", "granny", "grandmom", "grandmum"], "confidence": "high"},
+    {"concept": "grandfather", "forms": ["grandpa", "grandfather", "granddad", "grandad", "gramps"], "confidence": "high"},
+    {"concept": "mother", "forms": ["mom", "mum", "mother", "mommy", "mummy"], "confidence": "high"},
+    {"concept": "father", "forms": ["dad", "father", "daddy"], "confidence": "high"},
+    {"concept": "aunt", "forms": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "uncle", "forms": ["uncle"], "confidence": "high"},
+    {"concept": "grandson", "forms": ["grandson"], "confidence": "high"},
+    {"concept": "granddaughter", "forms": ["granddaughter"], "confidence": "high"},
+    {"concept": "grandchild", "forms": ["grandchild", "grandkid", "grandchildren", "grandkids"], "confidence": "high"},
+    {"concept": "child_endearment", "forms": ["sweetheart", "sweetie", "kiddo"], "confidence": "medium"},
+    {"concept": "child_endearment", "forms": ["honey", "darling"], "confidence": "low", "note": "Also ordinary words (honey the food)."}
+  ],
+  "negation": [
+    {"forms": ["not", "no", "never", "nothing", "nobody", "none", "neither", "nor", "cannot"], "confidence": "high"},
+    {"forms": ["n't"], "match": "suffix", "confidence": "high", "note": "don't, didn't, won't, can't, isn't."}
+  ],
+  "number_words": [
+    {"forms": ["zero"], "value": 0, "confidence": "high"},
+    {"forms": ["one"], "value": 1, "confidence": "medium", "note": "Also a pronoun ('this one')."},
+    {"forms": ["two"], "value": 2, "confidence": "high"},
+    {"forms": ["three"], "value": 3, "confidence": "high"},
+    {"forms": ["four"], "value": 4, "confidence": "high"},
+    {"forms": ["five"], "value": 5, "confidence": "high"},
+    {"forms": ["six"], "value": 6, "confidence": "high"},
+    {"forms": ["seven"], "value": 7, "confidence": "high"},
+    {"forms": ["eight"], "value": 8, "confidence": "high"},
+    {"forms": ["nine"], "value": 9, "confidence": "high"},
+    {"forms": ["ten"], "value": 10, "confidence": "high"},
+    {"forms": ["eleven"], "value": 11, "confidence": "high"},
+    {"forms": ["twelve"], "value": 12, "confidence": "high"},
+    {"forms": ["twenty"], "value": 20, "confidence": "high"},
+    {"forms": ["thirty"], "value": 30, "confidence": "high"},
+    {"forms": ["hundred"], "value": 100, "confidence": "high"},
+    {"forms": ["thousand"], "value": 1000, "confidence": "high"},
+    {"forms": ["half"], "value": 0.5, "confidence": "medium"},
+    {"forms": ["twice"], "value": 2, "confidence": "medium"}
+  ],
+  "number_suffixes": []
+}

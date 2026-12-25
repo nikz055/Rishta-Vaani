@@ -1,0 +1,70 @@
+{
+  "language": "ml",
+  "name": "Malayalam",
+  "script": "Malayalam",
+  "verified_by_native_speaker": false,
+  "affix_mode": "prefix",
+  "clitics": [],
+  "vocative_endings": [],
+  "advice": {
+    "informal": "Malayalam avoids 'you' toward an elder: use the kin word instead of a pronoun, 'അമ്മൂമ്മ കഴിച്ചോ?', and polite verbs like വരൂ, ഇരിക്കൂ.",
+    "mixed": "Keep one level: polite വരൂ/ഇരിക്കൂ with the kin word, not നീ forms like വാ/ഇരിക്ക്.",
+    "rude_address": "Address the grandparent by the kin word: അമ്മൂമ്മ, അപ്പൂപ്പൻ, അച്ഛമ്മ.",
+    "harsh_address": "Use മോനേ, മോളേ or the child's pet name.",
+    "stiff": "Use the kin word instead of a pronoun.",
+    "endearment": "Use മോനേ or മോളേ (or the child's pet name)."
+  },
+  "pronouns": [
+    {"forms": ["നീ", "നിന്നെ", "നിനക്ക്", "നിന്റെ", "നിന്നോട്"], "register": "intimate", "severity": "error", "suggest": "the kin word (അമ്മൂമ്മ, അപ്പൂപ്പൻ)", "confidence": "high"},
+    {"forms": ["നിങ്ങൾ", "നിങ്ങളെ", "നിങ്ങൾക്ക്", "നിങ്ങളുടെ"], "register": "familiar", "severity": "info", "suggest": "the kin word", "confidence": "low", "note": "Plural or neutral 'you'; toward an elder it can sound blunt in many regions."}
+  ],
+  "verb_forms": [
+    {"forms": ["വാ", "പോ", "ഇരിക്ക്", "കഴിക്ക്", "നോക്ക്", "കേൾക്ക്", "ഉറങ്ങ്"], "register": "intimate", "severity": "warning", "confidence": "medium", "note": "Bare imperative; to an elder വരൂ, ഇരിക്കൂ, കഴിക്കൂ, നോക്കൂ.", "suggest": "the -ഊ form (വരൂ, ഇരിക്കൂ)"},
+    {"forms": ["വരൂ", "പോകൂ", "ഇരിക്കൂ", "കഴിക്കൂ", "പറയൂ", "നോക്കൂ", "കേൾക്കൂ", "ഉറങ്ങൂ"], "register": "respectful", "confidence": "medium"},
+    {"forms": ["ോളൂ"], "match": "suffix", "register": "respectful", "confidence": "medium", "note": "Polite 'please do' (കഴിച്ചോളൂ)."}
+  ],
+  "address_words": [
+    {"forms": ["എടാ", "എടീ", "ഡാ", "ഡീ"], "severity": "error", "to_younger": false, "confidence": "high", "note": "Familiar calls; fine from an elder to a child, rude to an elder."},
+    {"forms": ["എടോ"], "severity": "error", "to_younger": false, "confidence": "medium"},
+    {"forms": ["കിളവി", "കിളവൻ"], "severity": "error", "to_younger": false, "confidence": "medium", "note": "'Old woman / old man'; insulting."}
+  ],
+  "stiff_words": [
+    {"forms": ["താങ്കൾ", "താങ്കളുടെ", "താങ്കൾക്ക്"], "suggest": "the kin word (അമ്മൂമ്മ)", "confidence": "high", "note": "Formal 'you'; for strangers and speeches."}
+  ],
+  "kinship": [
+    {"concept": "grandmother", "forms": ["അമ്മൂമ്മ", "അമ്മൂമ്മേ", "മുത്തശ്ശി", "മുത്തശ്ശീ"], "translit": ["ammoomma", "ammumma", "muthassi", "muthashi"], "english": ["grandma", "grandmother", "granny"], "confidence": "high"},
+    {"concept": "grandmother_maternal", "forms": ["അമ്മമ്മ", "അമ്മമ്മേ"], "translit": ["ammamma"], "english": ["grandma", "grandmother"], "confidence": "medium", "note": "Regional."},
+    {"concept": "grandmother_paternal", "forms": ["അച്ഛമ്മ", "അച്ഛമ്മേ", "അച്ചമ്മ"], "translit": ["achamma", "achhamma"], "english": ["grandma", "grandmother"], "confidence": "high"},
+    {"concept": "grandfather", "forms": ["അപ്പൂപ്പൻ", "അപ്പൂപ്പന്", "അപ്പൂപ്പാ", "മുത്തശ്ശൻ", "മുത്തശ്ശന്", "മുത്തശ്ശാ"], "translit": ["appooppan", "appuppan", "appooppa", "muthassan"], "english": ["grandpa", "grandfather"], "confidence": "high"},
+    {"concept": "grandfather_paternal", "forms": ["അച്ചാച്ചൻ", "അച്ചാച്ചന്", "അച്ചാച്ചാ"], "translit": ["achachan"], "english": ["grandpa", "grandfather"], "confidence": "medium"},
+    {"concept": "mother", "forms": ["അമ്മ", "അമ്മേ"], "translit": ["amma"], "english": ["mom", "mum", "mother"], "english_ok": true, "confidence": "high"},
+    {"concept": "father", "forms": ["അച്ഛൻ", "അച്ഛന്", "അച്ഛാ", "അച്ചൻ"], "translit": ["achan", "achhan", "acha"], "english": ["dad", "father"], "english_ok": true, "confidence": "high"},
+    {"concept": "aunt", "forms": ["അമ്മായി"], "translit": ["ammayi", "ammaayi"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "aunt", "forms": ["ചെറിയമ്മ", "വല്യമ്മ", "ഇളയമ്മ", "അപ്പച്ചി"], "translit": ["cheriyamma", "valyamma", "appachi"], "english": ["aunt", "auntie", "aunty"], "confidence": "medium"},
+    {"concept": "uncle", "forms": ["അമ്മാവൻ", "അമ്മാവന്", "മാമൻ", "മാമന്", "മാമാ"], "translit": ["ammavan", "maman", "mama"], "english": ["uncle"], "confidence": "high"},
+    {"concept": "uncle", "forms": ["ചെറിയച്ഛൻ", "ചെറിയച്ഛന്", "വല്യച്ഛൻ", "വല്യച്ഛന്"], "translit": ["cheriyachan", "valyachan"], "english": ["uncle"], "confidence": "medium"},
+    {"concept": "child_endearment", "forms": ["മോനേ", "മോളേ", "മോൻ", "മോൾ", "മോന്", "മോള്", "മോനു", "മോളു"], "translit": ["mone", "mole", "monu", "molu"], "english": ["son", "daughter", "dear", "sweetheart"], "confidence": "high"},
+    {"concept": "child_endearment", "forms": ["കുട്ടാ", "കുഞ്ഞേ", "ചക്കരേ", "കുട്ടീ"], "translit": ["kutta", "kunje", "chakkare"], "english": ["dear", "sweetheart", "little one"], "confidence": "medium"},
+    {"concept": "grandson", "forms": ["കൊച്ചുമകൻ", "കൊച്ചുമോൻ"], "translit": ["kochumakan", "kochumon"], "english": ["grandson"], "english_ok": true, "confidence": "medium"},
+    {"concept": "granddaughter", "forms": ["കൊച്ചുമകൾ", "കൊച്ചുമോൾ"], "translit": ["kochumakal", "kochumol"], "english": ["granddaughter"], "english_ok": true, "confidence": "medium"},
+    {"concept": "grandchild", "forms": ["പേരക്കുട്ടി"], "translit": ["perakkutty"], "english": ["grandchild", "grandkid"], "english_ok": true, "confidence": "medium"}
+  ],
+  "negation": [
+    {"forms": ["ഇല്ല", "അല്ല", "വേണ്ട"], "confidence": "high"},
+    {"forms": ["ില്ല"], "match": "suffix", "confidence": "high", "note": "Attached: കഴിച്ചില്ല, വന്നില്ല. The tag form കഴിച്ചില്ലേ is not counted."},
+    {"forms": ["രുത്"], "match": "suffix", "confidence": "medium", "note": "Must not: പോകരുത്."}
+  ],
+  "number_words": [
+    {"forms": ["ഒന്ന്"], "value": 1, "confidence": "high"},
+    {"forms": ["രണ്ട്"], "value": 2, "confidence": "high"},
+    {"forms": ["മൂന്ന്"], "value": 3, "confidence": "high"},
+    {"forms": ["നാല്"], "value": 4, "confidence": "high"},
+    {"forms": ["അഞ്ച്"], "value": 5, "confidence": "high"},
+    {"forms": ["ആറ്"], "value": 6, "confidence": "medium", "note": "Also 'river'."},
+    {"forms": ["ഏഴ്"], "value": 7, "confidence": "high"},
+    {"forms": ["എട്ട്"], "value": 8, "confidence": "high"},
+    {"forms": ["ഒമ്പത്", "ഒൻപത്"], "value": 9, "confidence": "high"},
+    {"forms": ["പത്ത്"], "value": 10, "confidence": "high"}
+  ],
+  "number_suffixes": []
+}

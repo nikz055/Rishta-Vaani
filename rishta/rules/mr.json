@@ -1,0 +1,72 @@
+{
+  "language": "mr",
+  "name": "Marathi",
+  "script": "Devanagari",
+  "verified_by_native_speaker": false,
+  "affix_mode": "prefix",
+  "clitics": [],
+  "vocative_endings": [],
+  "advice": {
+    "informal": "To a grandparent use तुम्ही with -लात/-आ verbs: 'आजी, तुम्ही जेवलात का?'. Many families say तू to आई or आजी; follow the family if known.",
+    "mixed": "Keep one level: तुम्ही with जेवलात/बसा, or तू with जेवलास/जेवलीस.",
+    "rude_address": "Call the grandparent अहो आजी / आजोबा, not अरे.",
+    "harsh_address": "Use बाळ, बाळा or the child's pet name.",
+    "stiff": "Use तुम्ही and everyday words.",
+    "endearment": "Use बाळ or बाळा (or the child's pet name)."
+  },
+  "pronouns": [
+    {"forms": ["तू", "तुला", "तुझा", "तुझी", "तुझे", "तुझं", "तुझ्याशी"], "register": "intimate", "severity": "warning", "suggest": "तुम्ही / तुम्हाला / तुमचा", "confidence": "high", "note": "Many families say तू to a mother or grandmother; तुम्ही is the safe default."},
+    {"forms": ["तुझ्या"], "match": "prefix", "register": "intimate", "severity": "warning", "suggest": "तुमच्या", "confidence": "high", "note": "Also with attached postpositions: तुझ्याकडे, तुझ्यासाठी."},
+    {"forms": ["तुम्ही", "तुम्हाला", "तुम्हांला", "तुमचा", "तुमची", "तुमचे", "तुमचं"], "register": "respectful", "confidence": "high"},
+    {"forms": ["तुमच्या"], "match": "prefix", "register": "respectful", "confidence": "high"},
+    {"forms": ["अहो"], "register": "respectful", "confidence": "high", "note": "Respectful call to an elder."}
+  ],
+  "verb_forms": [
+    {"forms": ["लास", "लीस"], "match": "suffix", "register": "intimate", "severity": "warning", "confidence": "high", "except": ["विलास", "कैलास", "पोलीस", "पोलिस"], "note": "तू past (जेवलास, आलीस); with तुम्ही say जेवलात, आलात.", "suggest": "the -लात form (जेवलात, आलात)"},
+    {"forms": ["शील"], "match": "suffix", "register": "intimate", "severity": "warning", "confidence": "high", "except": ["सुशील"], "note": "तू future (येशील, करशील); with तुम्ही say याल, कराल."},
+    {"forms": ["तोस", "तेस"], "match": "suffix", "register": "intimate", "severity": "warning", "confidence": "medium", "note": "तू present (करतोस, जातेस)."},
+    {"forms": ["लात"], "match": "suffix", "register": "respectful", "confidence": "medium", "note": "तुम्ही past (जेवलात, आलात)."},
+    {"forms": ["बसा", "जेवा", "सांगा", "करा", "घ्या", "झोपा", "थांबा"], "register": "respectful", "confidence": "medium", "note": "तुम्ही imperative. या (come) is left out: it also means 'this'."}
+  ],
+  "address_words": [
+    {"forms": ["अरे"], "severity": "warning", "to_younger": false, "confidence": "medium", "note": "Familiar call; अहो is used for elders."},
+    {"forms": ["अबे"], "severity": "error", "to_younger": true, "confidence": "high", "note": "Rough 'hey you'."},
+    {"forms": ["म्हातारी", "म्हातारा", "म्हाताऱ्या"], "severity": "warning", "to_younger": false, "confidence": "low", "note": "'Old woman / old man'; neutral as a description, rude as address."}
+  ],
+  "stiff_words": [
+    {"forms": ["महोदय", "महोदया"], "suggest": "the kin word (आजी, आजोबा)", "confidence": "high", "note": "'Sir / Madam'; letter Marathi."}
+  ],
+  "kinship": [
+    {"concept": "grandmother", "forms": ["आजी"], "except_prefixes": ["आजीव"], "translit": ["aaji", "aji"], "english": ["grandma", "grandmother", "granny"], "confidence": "high", "note": "Same word for both grandmothers. आजीवन (lifelong) is excluded."},
+    {"concept": "grandfather", "forms": ["आजोबा"], "translit": ["aajoba", "ajoba"], "english": ["grandpa", "grandfather"], "confidence": "high"},
+    {"concept": "mother", "forms": ["आई", "आईला", "आईचा", "आईची", "आईचे", "आईचं", "आईच्या", "आईने", "आईनं"], "translit": ["aai", "aayi"], "english": ["mom", "mum", "mother"], "english_ok": true, "confidence": "high"},
+    {"concept": "father", "forms": ["बाबा", "पप्पा", "वडील"], "translit": ["baba", "pappa", "vadil"], "english": ["dad", "father"], "english_ok": true, "confidence": "high"},
+    {"concept": "aunt_fathers_sister", "forms": ["आत्या"], "translit": ["aatya", "atya"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "aunt_mothers_sister", "forms": ["मावशी"], "translit": ["mavshi", "maushi"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "aunt", "forms": ["काकू"], "translit": ["kaku"], "english": ["aunt", "auntie", "aunty"], "confidence": "high", "note": "Father's brother's wife, also any older woman."},
+    {"concept": "aunt_mothers_brothers_wife", "forms": ["मामी"], "translit": ["mami"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "uncle", "forms": ["काका"], "translit": ["kaka"], "english": ["uncle"], "confidence": "high", "note": "Father's brother, also mother's sister's husband and any older man."},
+    {"concept": "uncle", "forms": ["मामा"], "translit": ["mama"], "english": ["uncle"], "confidence": "high", "note": "Mother's brother, also father's sister's husband."},
+    {"concept": "child_endearment", "forms": ["बाळ", "बाळा", "बाळू"], "translit": ["bala", "baal", "balu"], "english": ["dear", "sweetheart", "child", "little one"], "confidence": "high"},
+    {"concept": "child_endearment", "forms": ["पिल्लू", "सोन्या", "सोनू", "छकुली"], "translit": ["pillu", "sonya", "sonu", "chhakuli"], "english": ["dear", "sweetheart", "darling"], "confidence": "medium"},
+    {"concept": "grandson", "forms": ["नातू"], "translit": ["natu", "naatu"], "english": ["grandson"], "english_ok": true, "confidence": "high"},
+    {"concept": "granddaughter", "forms": ["नात", "नातीला", "नातीचा", "नातीची", "नातीचं"], "match": "word", "translit": ["naat"], "english": ["granddaughter"], "english_ok": true, "confidence": "high", "note": "Word match only, so नाते (relation) is not read as granddaughter."}
+  ],
+  "negation": [
+    {"forms": ["नाही", "नाहीस", "नाहीत", "नाहीये", "नाहीय", "नको", "नकोस", "नका", "नये"], "confidence": "high", "note": "नकोस (to तू) and नका (to तुम्ही) are both counted."},
+    {"forms": ["न"], "confidence": "medium"}
+  ],
+  "number_words": [
+    {"forms": ["एक"], "value": 1, "confidence": "high"},
+    {"forms": ["दोन"], "value": 2, "confidence": "high"},
+    {"forms": ["तीन"], "value": 3, "confidence": "high"},
+    {"forms": ["चार"], "value": 4, "confidence": "high"},
+    {"forms": ["पाच"], "value": 5, "confidence": "high"},
+    {"forms": ["सहा"], "value": 6, "confidence": "high"},
+    {"forms": ["सात"], "value": 7, "confidence": "high"},
+    {"forms": ["आठ"], "value": 8, "confidence": "high"},
+    {"forms": ["नऊ"], "value": 9, "confidence": "high"},
+    {"forms": ["दहा"], "value": 10, "confidence": "high"}
+  ],
+  "number_suffixes": []
+}

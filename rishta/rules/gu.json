@@ -1,0 +1,71 @@
+{
+  "language": "gu",
+  "name": "Gujarati",
+  "script": "Gujarati",
+  "verified_by_native_speaker": false,
+  "affix_mode": "prefix",
+  "clitics": [],
+  "vocative_endings": [],
+  "advice": {
+    "informal": "To a grandparent use તમે: 'બા, તમે જમ્યા?'. Many families say તું to a mother; follow the family if known.",
+    "mixed": "Keep one level: તમે with આવજો/જમજો, or તું with આવજે/જમજે.",
+    "rude_address": "Address the grandparent by the kin word: બા, દાદા, નાના, નાની.",
+    "harsh_address": "Use બેટા, દીકરા or the child's pet name.",
+    "endearment": "Use બેટા or દીકરા/દીકરી (or the child's pet name)."
+  },
+  "pronouns": [
+    {"forms": ["તું", "તુ", "તને", "તારો", "તારી", "તારું", "તારે", "તારાથી"], "register": "intimate", "severity": "warning", "suggest": "તમે / તમને / તમારો", "confidence": "high", "note": "Many families say તું to a mother; તમે is the safe default for a grandparent."},
+    {"forms": ["તારા"], "register": "intimate", "severity": "warning", "suggest": "તમારા", "confidence": "medium", "note": "Also 'stars'."},
+    {"forms": ["તમે", "તમને", "તમારો", "તમારી", "તમારું", "તમારા", "તમારે", "તમારાથી"], "register": "respectful", "confidence": "high"}
+  ],
+  "verb_forms": [
+    {"forms": ["આવ", "જા", "ખા", "બેસ", "સાંભળ"], "register": "intimate", "severity": "warning", "confidence": "medium", "note": "તું imperative; with તમે say આવો, જાઓ, ખાઓ, બેસો, સાંભળો.", "suggest": "the -ઓ form (બેસો, જાઓ)"},
+    {"forms": ["જે"], "match": "suffix", "register": "intimate", "severity": "warning", "confidence": "medium", "except": ["આજે", "કાજે"], "note": "તું polite future (આવજે, જમજે); with તમે say આવજો, જમજો. આજે (today) is excluded."},
+    {"forms": ["જો"], "match": "suffix", "register": "respectful", "confidence": "medium", "except": ["મોજો"], "note": "તમે polite future (આવજો, જમજો, કરજો)."},
+    {"forms": ["શો"], "match": "suffix", "register": "respectful", "confidence": "medium", "note": "તમે future (આવશો, જમશો)."},
+    {"forms": ["બેસો", "જમો", "ખાઓ", "જાઓ", "સાંભળો"], "register": "respectful", "confidence": "medium", "note": "આવો is left out: it also means 'such'."}
+  ],
+  "address_words": [
+    {"forms": ["એય"], "severity": "error", "to_younger": true, "confidence": "medium", "note": "Rough 'hey'."},
+    {"forms": ["અલ્યા", "અલી"], "severity": "warning", "to_younger": false, "confidence": "medium", "note": "Familiar call to a man / woman."},
+    {"forms": ["ડોસી", "ડોશી", "ડોસો"], "severity": "warning", "to_younger": false, "confidence": "low", "note": "'Old woman / old man'; neutral in some rural speech, rude in most."}
+  ],
+  "stiff_words": [],
+  "kinship": [
+    {"concept": "grandmother", "forms": ["બા", "બાને", "બાનું", "બાની", "બાનો", "બાએ"], "match": "word", "translit": ["ba"], "english": ["grandma", "grandmother", "granny"], "confidence": "high", "note": "In some families બા is the mother."},
+    {"concept": "grandmother_maternal", "forms": ["નાની", "નાનીમા", "નાનીબા"], "translit": ["nani", "nanima"], "english": ["grandma", "grandmother"], "confidence": "medium", "note": "નાની also means 'small'."},
+    {"concept": "grandfather_maternal", "forms": ["નાના", "નાનાજી"], "translit": ["nana", "nanaji"], "english": ["grandpa", "grandfather"], "confidence": "medium", "note": "નાના also means 'small'."},
+    {"concept": "grandmother_paternal", "forms": ["દાદી", "દાદીમા"], "translit": ["dadi", "dadima"], "english": ["grandma", "grandmother"], "confidence": "high"},
+    {"concept": "grandfather_paternal", "forms": ["દાદા", "દાદાજી"], "translit": ["dada", "dadaji"], "english": ["grandpa", "grandfather"], "confidence": "high"},
+    {"concept": "mother", "forms": ["મમ્મી", "મા", "માતા"], "translit": ["mummy", "maa"], "english": ["mom", "mum", "mother"], "english_ok": true, "confidence": "high"},
+    {"concept": "father", "forms": ["પપ્પા", "પિતા"], "translit": ["pappa", "papa"], "english": ["dad", "father"], "english_ok": true, "confidence": "high"},
+    {"concept": "father", "forms": ["બાપુ", "બાપુજી"], "translit": ["bapu", "bapuji"], "english": ["dad", "father"], "english_ok": true, "confidence": "medium", "note": "Also used for a grandfather or any elder man."},
+    {"concept": "aunt_fathers_sister", "forms": ["ફોઈ", "ફઈ", "ફોઇ"], "translit": ["foi", "phoi", "fai"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "aunt_mothers_sister", "forms": ["માસી"], "translit": ["masi", "maasi"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "aunt_fathers_brothers_wife", "forms": ["કાકી"], "translit": ["kaki"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "aunt_mothers_brothers_wife", "forms": ["મામી"], "translit": ["mami"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
+    {"concept": "uncle_fathers_brother", "forms": ["કાકા"], "translit": ["kaka"], "english": ["uncle"], "confidence": "high"},
+    {"concept": "uncle_mothers_brother", "forms": ["મામા"], "translit": ["mama"], "english": ["uncle"], "confidence": "high"},
+    {"concept": "uncle_mothers_sisters_husband", "forms": ["માસા"], "translit": ["masa"], "english": ["uncle"], "confidence": "high"},
+    {"concept": "uncle_fathers_sisters_husband", "forms": ["ફુવા", "ફૂવા"], "translit": ["fuva", "phuva"], "english": ["uncle"], "confidence": "high"},
+    {"concept": "child_endearment", "forms": ["બેટા", "બેટી", "દીકરા", "દીકરી"], "translit": ["beta", "beti", "dikra", "dikri"], "english": ["son", "daughter", "dear", "sweetheart", "child"], "confidence": "high"},
+    {"concept": "child_endearment", "forms": ["બકા", "બકુ"], "translit": ["baka", "baku"], "english": ["dear", "sweetheart"], "confidence": "medium"}
+  ],
+  "negation": [
+    {"forms": ["નથી", "નહીં", "નહિ"], "confidence": "high"},
+    {"forms": ["ના"], "confidence": "medium"}
+  ],
+  "number_words": [
+    {"forms": ["એક"], "value": 1, "confidence": "high"},
+    {"forms": ["બે"], "value": 2, "confidence": "high"},
+    {"forms": ["ત્રણ"], "value": 3, "confidence": "high"},
+    {"forms": ["ચાર"], "value": 4, "confidence": "high"},
+    {"forms": ["પાંચ"], "value": 5, "confidence": "high"},
+    {"forms": ["છ"], "value": 6, "confidence": "high"},
+    {"forms": ["સાત"], "value": 7, "confidence": "high"},
+    {"forms": ["આઠ"], "value": 8, "confidence": "high"},
+    {"forms": ["નવ"], "value": 9, "confidence": "high"},
+    {"forms": ["દસ"], "value": 10, "confidence": "high"}
+  ],
+  "number_suffixes": []
+}
