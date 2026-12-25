@@ -24,7 +24,7 @@ def translation_settings(target: str, source: str | None = None) -> dict:
     keeps many English words ("क्या आपने आज अपनी medicine properly ली?"), while its
     classic style uses the elder's own words ("क्या आपने आज अपनी दवा ठीक से ली?") and
     still keeps the respectful form and the speaker's gender.
-    """
+
     Between two Indian languages Mayura kept English words and even lost the
     meaning (Hindi "दवाई समय पर लेना" came out in Tamil as something about medicine
     fading), so those pairs also go through Sarvam Translate.
