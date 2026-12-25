@@ -1,4 +1,4 @@
-// Light by default; a sun/moon button switches to dark and the choice is remembered.
+// Dark by default; a sun/moon button switches to light and the choice is remembered.
 (function () {
   const KEY = "rv:theme";
   const root = document.documentElement;
@@ -10,7 +10,7 @@
     saved = asked;
     try { localStorage.setItem(KEY, asked); } catch {}
   }
-  if (saved === "dark") root.classList.add("dark");
+  if (saved !== "light") root.classList.add("dark");
 
   function label(btn) {
     const dark = root.classList.contains("dark");
