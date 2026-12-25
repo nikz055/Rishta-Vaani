@@ -2,15 +2,19 @@
 
 The relationship layer checks that its own rewrite keeps the meaning. This
 module checks the translation itself against the sender's words, before anyone
-hears it:
+hears it. Whatever was said must have a counterpart in the translation:
 
-- health words (medicine, doctor, pain, hospital...) said must still be there,
-- a "don't" / "not" said must still be there,
-- numbers said must still be there,
-- a kin word used to call a child must match that child's gender
-  (Tamil மகளே, "daughter", said to a grandson becomes மகனே).
+- health words (medicine, doctor, pain, hospital, fever),
+- a "don't" / "not",
+- numbers,
+- family names and pet names (in any script: Annu, अन्नू, அன்னு),
+- kin words (नानी may become "Nani", "Grandma", நானி or பாட்டி, but must not vanish).
 
-Word lists are short and written by hand; entries outside Hindi, Tamil and
+A kin word used to call a child must also match that child's gender
+(Tamil மகளே, "daughter", said to a grandson becomes மகனே).
+
+The word lists live in rishta/rules/*.json ("health", "vocative_gender",
+"kinship", "negation", "number_words"). Entries outside Hindi, Tamil and
 English have not yet been checked by a native speaker.
 """
 
@@ -19,102 +23,30 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from functools import lru_cache
 
-from rishta.rules.check import _load, _negations, _numbers, lang_code, normalize, tokenize
+from rishta.rules.check import (
+    _accept,
+    _kin_hits,
+    _load,
+    _negations,
+    _numbers,
+    lang_code,
+    load_rules,
+    normalize,
+    tokenize,
+)
 
-# Health words by concept. Indian-language forms match as word prefixes, so
-# inflected forms count (மருந்தை, दवाइयाँ); English forms match whole words.
-HEALTH: dict[str, dict[str, tuple[str, ...]]] = {
-    "medicine": {
-        "en": ("medicine", "medicines", "medication", "medications", "tablet", "tablets", "pill", "pills",
-               "dose", "doses", "insulin"),
-        "hi": ("दवा", "दवाई", "दवाइ", "दवाओं", "गोली", "गोलियां", "गोलियाँ", "इंसुलिन", "मेडिसिन"),
-        "ta": ("மருந்", "மாத்திரை", "இன்சுலின்"),
-        "ml": ("മരുന്ന", "ഗുളിക", "ഇൻസുലിൻ"),
-        "bn": ("ওষুধ", "ঔষধ", "ট্যাবলেট", "বড়ি"),
-        "te": ("మందు", "మందుల", "మాత్ర", "టాబ్లెట్"),
-        "kn": ("ಔಷಧ", "ಮಾತ್ರೆ", "ಮದ್ದು"),
-        "mr": ("औषध", "गोळी", "गोळ्या"),
-        "gu": ("દવા", "ગોળી"),
-        "pa": ("ਦਵਾਈ", "ਦਵਾ", "ਗੋਲੀ"),
-        "od": ("ଔଷଧ", "ଓଷୁଧ", "ବଟିକା"),
-    },
-    "doctor": {
-        "en": ("doctor", "doctors", "doc", "physician"),
-        "hi": ("डॉक्टर", "डाक्टर", "वैद्य"),
-        "ta": ("டாக்டர்", "மருத்துவர்", "வைத்தியர்"),
-        "ml": ("ഡോക്ടർ", "വൈദ്യ"),
-        "bn": ("ডাক্তার", "চিকিৎসক"),
-        "te": ("డాక్టర్", "వైద్యుడ", "వైద్యుల"),
-        "kn": ("ಡಾಕ್ಟರ್", "ವೈದ್ಯ"),
-        "mr": ("डॉक्टर", "डाॅक्टर", "वैद्य"),
-        "gu": ("ડૉક્ટર", "ડોક્ટર", "વૈદ્ય"),
-        "pa": ("ਡਾਕਟਰ",),
-        "od": ("ଡାକ୍ତର",),
-    },
-    "hospital": {
-        "en": ("hospital", "hospitals", "clinic"),
-        "hi": ("अस्पताल", "हॉस्पिटल", "दवाखान"),
-        "ta": ("மருத்துவமனை", "ஆஸ்பத்திரி", "ஹாஸ்பிடல்"),
-        "ml": ("ആശുപത്രി", "ഹോസ്പിറ്റൽ"),
-        "bn": ("হাসপাতাল",),
-        "te": ("ఆసుపత్రి", "హాస్పిటల్", "దవాఖాన"),
-        "kn": ("ಆಸ್ಪತ್ರೆ",),
-        "mr": ("रुग्णालय", "दवाखान", "हॉस्पिटल"),
-        "gu": ("હોસ્પિટલ", "દવાખાન"),
-        "pa": ("ਹਸਪਤਾਲ",),
-        "od": ("ଡାକ୍ତରଖାନା", "ହସ୍ପିଟାଲ"),
-    },
-    "pain": {
-        "en": ("pain", "pains", "ache", "aches", "aching", "hurt", "hurts", "hurting", "sore"),
-        "hi": ("दर्द", "पीड़ा"),
-        "ta": ("வலி",),
-        "ml": ("വേദന",),
-        "bn": ("ব্যথা", "যন্ত্রণা"),
-        "te": ("నొప్పి",),
-        "kn": ("ನೋವು", "ನೋವ"),
-        "mr": ("दुख", "वेदना"),
-        "gu": ("દુખ", "પીડા"),
-        "pa": ("ਦਰਦ", "ਪੀੜ"),
-        "od": ("ଯନ୍ତ୍ରଣା", "ବିନ୍ଧା"),
-    },
-    "fever": {
-        "en": ("fever", "temperature"),
-        "hi": ("बुखार", "ज्वर"),
-        "ta": ("காய்ச்சல்", "ஜுரம்"),
-        "ml": ("പനി",),
-        "bn": ("জ্বর",),
-        "te": ("జ్వరం", "జ్వర"),
-        "kn": ("ಜ್ವರ",),
-        "mr": ("ताप",),
-        "gu": ("તાવ",),
-        "pa": ("ਬੁਖਾਰ", "ਬੁਖ਼ਾਰ"),
-        "od": ("ଜ୍ୱର",),
-    },
-}
-
-# A kin word used to call a child, by gender: (female form, male form).
-VOCATIVE_PAIRS: dict[str, tuple[tuple[str, str], ...]] = {
-    "en": (("daughter", "son"), ("granddaughter", "grandson")),
-    "hi": (("बेटी", "बेटा"),),
-    "ta": (("மகளே", "மகனே"), ("மகள்", "மகன்"), ("பேத்தி", "பேரன்")),
-    "ml": (("മോളേ", "മോനേ"), ("മോളെ", "മോനെ"), ("മകളേ", "മകനേ")),
-    "te": (("అమ్మాయి", "అబ్బాయి"), ("కూతురా", "కొడుకా")),
-    "kn": (("ಮಗಳೇ", "ಮಗನೇ"), ("ಮಗಳು", "ಮಗ")),
-    "bn": (("মেয়ে", "ছেলে"),),
-    "mr": (("मुली", "मुला"), ("लेकी", "लेका")),
-    "gu": (("દીકરી", "દીકરા"),),
-    "pa": (("ਧੀਏ", "ਪੁੱਤ"),),
-    "od": (("ଝିଅ", "ପୁଅ"),),
-}
+# Warm English words that stand in for a child's pet name (बेटा -> "dear").
+WARM_ENGLISH = ("dear", "sweetheart", "darling", "honey", "sweetie", "child", "kid")
 
 _SENTENCE_END = re.compile(r"(?<=[.?!।॥])\s+")
 
 
-@dataclass
+@dataclass(frozen=True)
 class Loss:
-    kind: str      # "health" | "negation" | "number"
-    what: str      # "medicine", "don't", "5"
+    kind: str      # "health" | "negation" | "number" | "name" | "kin"
+    what: str      # "medicine", "don't", "5", "Annu", "Nani"
 
     def label(self) -> str:
         return {"negation": "a 'don't' or 'not'"}.get(self.kind, self.what)
@@ -128,29 +60,170 @@ class Check:
     def ok(self) -> bool:
         return not self.losses
 
+    def labels(self) -> list[str]:
+        return list(dict.fromkeys(l.label() for l in self.losses))
 
-def _is_latin(lang: str) -> bool:
-    return lang == "en"
+
+# ---- word lists from the rule files ------------------------------------------
+
+
+@lru_cache(maxsize=None)
+def _health(code: str) -> tuple[tuple[str, str, bool], ...]:
+    """(concept, normalised form, whole word only) for one language."""
+    out = []
+    for e in load_rules(code).get("health", ()):
+        for f in e["forms"]:
+            out.append((e["concept"], normalize(f), code == "en" or f.isascii()))
+    return tuple(out)
+
+
+@lru_cache(maxsize=None)
+def vocative_pairs(code: str) -> tuple[dict, ...]:
+    return tuple(load_rules(code).get("vocative_gender", ()))
+
+
+@lru_cache(maxsize=None)
+def _child_words(code: str) -> frozenset:
+    """Words used to call a child in this language (மகனே, son, dear)."""
+    words = {normalize(w) for e in vocative_pairs(code) for w in (e["female"], e["male"])}
+    if code == "en":
+        words |= {normalize(w) for w in WARM_ENGLISH}
+    return frozenset(words)
 
 
 def health_concepts(text: str, lang: str) -> set[str]:
+    """Health concepts named in `text`. Indian-language forms match as word
+    prefixes, so inflected forms count (மருந்தை, दवाइयाँ); English forms, also
+    when mixed into Indian-language text, match whole words."""
     code = lang_code(lang)
     toks = [t.norm for t in tokenize(unicodedata.normalize("NFC", text))]
+    forms = _health(code) + (_health("en") if code != "en" else ())
     found = set()
-    for concept, by_lang in HEALTH.items():
-        forms = by_lang.get(code, ()) + (by_lang["en"] if code != "en" else ())  # code-mixed English counts
-        for f in forms:
-            nf = normalize(f)
-            if _is_latin(code) or f.isascii():
-                if nf in toks:
-                    found.add(concept)
-            elif any(t.startswith(nf) for t in toks):
-                found.add(concept)
+    for concept, form, whole in forms:
+        if (form in toks) if whole else any(t.startswith(form) for t in toks):
+            found.add(concept)
     return found
 
 
-def compare(source: str, translated: str, source_lang: str, target_lang: str) -> Check:
-    """What was said that the translation no longer says."""
+# ---- names and kin words written in another script ---------------------------
+
+_VOWELS = {"A": "a", "AA": "aa", "I": "i", "II": "ii", "U": "u", "UU": "uu", "E": "e", "EE": "ee",
+           "AI": "ai", "O": "o", "OO": "oo", "AU": "au", "VOCALIC R": "ri"}
+
+
+def romanize(word: str) -> str:
+    """A rough Latin spelling of an Indic word, from Unicode character names
+    (நானி -> 'naani', अन्नू -> 'annuu'). Good enough to compare names loosely."""
+    out: list[str] = []
+    inherent = False  # the last consonant still carries its built-in 'a'
+    for ch in unicodedata.normalize("NFC", word):
+        if ch.isascii():
+            out.append(ch.lower())
+            inherent = False
+            continue
+        try:
+            name = unicodedata.name(ch)
+        except ValueError:
+            continue
+        if " VOWEL SIGN " in name:
+            if inherent:
+                out.pop()
+            out.append(_VOWELS.get(name.split(" VOWEL SIGN ")[1].replace("SHORT ", ""), ""))
+            inherent = False
+        elif "VIRAMA" in name or "PULLI" in name:
+            if inherent:
+                out.pop()
+            inherent = False
+        elif any(s in name for s in ("ANUSVARA", "CANDRABINDU", "TIPPI", "BINDI")):
+            out.append("n")
+            inherent = False
+        elif "CHILLU" in name:
+            out.append(name.split("CHILLU ")[1].lower()[:1])
+            inherent = False
+        elif " LETTER " in name:
+            sound = name.split(" LETTER ")[1].replace("SHORT ", "")
+            if sound in _VOWELS:
+                out.append(_VOWELS[sound])
+                inherent = False
+            else:
+                base = sound.lower().split()[-1]
+                base = base[:-1] if base.endswith("a") and len(base) > 1 else base
+                out.extend([base, "a"])
+                inherent = True
+        # nukta, visarga and other signs add nothing to the sound here
+    if inherent and len(out) > 2:  # a final inherent vowel is not said: कार्तिक = 'kartik'
+        out.pop()
+    return "".join(out)
+
+
+def _sound_key(latin: str) -> str:
+    """Fold spellings that sound alike: Karthik/कार्तिक/கார்த்திக், Meena/मीना."""
+    s = re.sub(r"[^a-z]", "", latin.lower())
+    s = s.replace("ee", "i").replace("oo", "u")
+    s = s.replace("h", "").replace("w", "v").replace("z", "j").replace("q", "k").replace("x", "ks")
+    s = s.translate(str.maketrans("gdbf", "ktpp"))  # Tamil script writes k/g, t/d, p/b alike
+    return re.sub(r"(.)\1+", r"\1", s)
+
+
+def spelled_in(name: str, text: str) -> bool:
+    """True if `text` contains `name`, as written or in another script
+    (Nani in நானி, नानी, நானியை)."""
+    target = _sound_key(name if name.isascii() else romanize(name))
+    if not target:
+        return False
+    for t in tokenize(text):
+        if t.norm == normalize(name):
+            return True
+        key = _sound_key(t.text if t.text.isascii() else romanize(t.text))
+        if key == target:
+            return True
+        # an Indian-language case ending on the name (நானியை)
+        if (len(target) >= 3 and not t.text.isascii() and key.startswith(target)
+                and len(key) - len(target) <= 3):
+            return True
+    return False
+
+
+sounds_present = spelled_in  # the name used by the first version
+
+
+# ---- the comparison ----------------------------------------------------------
+
+
+def _kin_losses(source: str, translated: str, sl: str, tl: str, ok_words, names) -> list[Loss]:
+    S = _load(sl)
+    tgt_concepts = set()
+    for h in _kin_hits(translated, tl):
+        tgt_concepts |= h.concepts
+    tgt_words = {t.norm for t in tokenize(translated)}
+    name_keys = {_sound_key(n) for n in names if n.isascii()}
+    losses = []
+    for hit in _kin_hits(source, sl):
+        if hit.text.isascii() and _sound_key(hit.text) in name_keys:
+            continue  # a family name that looks like a kin word; checked as a name
+        if _accept(hit.concepts) & tgt_concepts:
+            continue  # the same relation in the listener's words (नानी -> பாட்டி, Grandma)
+        entries = [p.entry for p in S.kinship if p.concepts & hit.concepts]
+        translits = [t for e in entries for t in e.get("translit", ())]
+        if any(spelled_in(s, translated) for s in [hit.text] + translits):
+            continue  # kept as the word itself, in any script (Nani -> நானி)
+        if "child_endearment" in hit.concepts:
+            child = _child_words(tl) | {normalize(w) for w in ok_words}
+            glosses = {normalize(g) for e in entries for g in e.get("english", ())} if tl == "en" else set()
+            if tgt_words & (child | glosses) or any(spelled_in(w, translated) for w in ok_words):
+                continue  # बेटा -> "dear", "Annu", மகனே
+        word = hit.text if hit.text.isascii() else (translits[0].title() if translits else hit.text)
+        losses.append(Loss("kin", word))
+    return losses
+
+
+def compare(source: str, translated: str, source_lang: str, target_lang: str,
+            names=(), ok_words=()) -> Check:
+    """What was said that the translation no longer says.
+
+    names: family names and pet names that must survive if said.
+    ok_words: words that may stand in for a child's pet name (the listener's pet names).
+    """
     sl, tl = lang_code(source_lang), lang_code(target_lang)
     losses: list[Loss] = []
     for concept in sorted(health_concepts(source, sl) - health_concepts(translated, tl)):
@@ -159,10 +232,13 @@ def compare(source: str, translated: str, source_lang: str, target_lang: str) ->
     t_langs = [_load(tl)] + ([_load("en")] if tl != "en" else [])
     if _negations(source, s_langs)[0] and not _negations(translated, t_langs)[0]:
         losses.append(Loss("negation", "don't"))
-    missing = _numbers(source, s_langs) - _numbers(translated, t_langs)
-    for value in sorted(missing):
+    for value in sorted(_numbers(source, s_langs) - _numbers(translated, t_langs)):
         losses.append(Loss("number", value))
-    return Check(losses)
+    for name in dict.fromkeys(n for n in names if n):
+        if spelled_in(name, source) and not spelled_in(name, translated):
+            losses.append(Loss("name", name))
+    losses += _kin_losses(source, translated, sl, tl, ok_words, names)
+    return Check(list(dict.fromkeys(losses)))
 
 
 def sentences(text: str) -> list[str]:
@@ -170,20 +246,30 @@ def sentences(text: str) -> list[str]:
     return parts or [text.strip()]
 
 
+def _calling(text: str, start: int, end: int) -> bool:
+    """Is the word at text[start:end] used to call someone ("Son, eat", "Eat, son!",
+    "மகளே, எப்படி?") rather than to talk about them ("My daughter called")?"""
+    after = text[end:].lstrip()
+    before = text[:start].rstrip()
+    if not after or after[0] in ",!?":
+        return True
+    return after[0] in ".।" and (not before or before[-1] in ",.!?।:;")
+
+
 def fix_vocative_gender(text: str, lang: str, listener_gender: str) -> tuple[str, list[dict]]:
-    """Swap a child-calling kin word whose gender contradicts the listener's."""
+    """Swap a child-calling kin word whose gender contradicts the listener's
+    (the pairs are the "vocative_gender" lists in rishta/rules)."""
     code = lang_code(lang)
-    pairs = VOCATIVE_PAIRS.get(code, ())
+    pairs = vocative_pairs(code)
     if not pairs or listener_gender not in ("female", "male"):
         return text, []
-    toks = tokenize(text)
     notes, out, last = [], [], 0
-    for t in toks:
+    for t in tokenize(text):
         new = t.text
-        for female, male in pairs:
-            wrong, right = (male, female) if listener_gender == "female" else (female, male)
-            if code == "hi" and listener_gender == "female":
-                continue  # बेटा is said lovingly to girls too
+        for e in pairs if _calling(text, t.start, t.end) else ():
+            if listener_gender not in e.get("fix_for", ("female", "male")):
+                continue
+            wrong, right = (e["male"], e["female"]) if listener_gender == "female" else (e["female"], e["male"])
             if t.norm == normalize(wrong):
                 new = right[:1].upper() + right[1:] if t.text[:1].isupper() else right
                 who = "a granddaughter or girl" if listener_gender == "female" else "a grandson or boy"
@@ -192,61 +278,3 @@ def fix_vocative_gender(text: str, lang: str, listener_gender: str) -> tuple[str
         out.append(text[last:t.start] + new)
         last = t.end
     return "".join(out) + text[last:], notes
-
-
-# ---- names written in another script -----------------------------------------
-
-_VOWEL_SIGNS = {"AA": "a", "I": "i", "II": "i", "U": "u", "UU": "u", "E": "e", "EE": "e", "AI": "ai",
-                "O": "o", "OO": "o", "AU": "au", "VOCALIC R": "ri"}
-
-
-def romanize(word: str) -> str:
-    """A rough Latin spelling of an Indic word from Unicode character names
-    (நானி -> 'naani' -> compared loosely with 'Nani')."""
-    out = []
-    for ch in unicodedata.normalize("NFC", word):
-        if ch.isascii():
-            out.append(ch.lower())
-            continue
-        try:
-            name = unicodedata.name(ch)
-        except ValueError:
-            continue
-        if " VOWEL SIGN " in name:
-            if out and out[-1] == "a":
-                out.pop()
-            out.append(_VOWEL_SIGNS.get(name.split(" VOWEL SIGN ")[1], ""))
-        elif " SIGN VIRAMA" in name or name.endswith("SIGN VIRAMA") or "PULLI" in name:
-            if out and out[-1] == "a":
-                out.pop()
-        elif " LETTER " in name:
-            sound = name.split(" LETTER ")[1].lower()
-            if sound in ("a", "aa", "i", "ii", "u", "uu", "e", "ee", "ai", "o", "oo", "au"):
-                out.append(_VOWEL_SIGNS.get(sound.upper(), sound[0]))
-            else:
-                out.append(sound + "a" if not sound.endswith("a") else sound)
-    return "".join(out)
-
-
-def _skeleton(s: str) -> str:
-    s = s.lower()
-    s = re.sub(r"[^a-z]", "", s)
-    s = s.replace("h", "").replace("w", "v").replace("z", "j").replace("q", "k")
-    if not s:
-        return s
-    # keep the first letter; after it, consonants only, doubled letters merged
-    return s[0] + re.sub(r"(.)\1+", r"\1", re.sub(r"[aeiou]+", "", s[1:]))
-
-
-def sounds_present(name: str, text: str) -> bool:
-    """True if the translation contains the name written in another script."""
-    target = _skeleton(name)
-    if len(target) < 2:
-        return False
-    for t in tokenize(text):
-        if t.text.isascii():
-            continue
-        sk = _skeleton(romanize(t.text))
-        if sk.startswith(target) and sk[0] == target[0]:
-            return True
-    return False

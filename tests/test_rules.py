@@ -35,7 +35,7 @@ def blocking(findings):
 # ------------------------------------------------------------ rule files
 
 ENTRY_SECTIONS = ("pronouns", "verb_forms", "address_words", "stiff_words", "kinship",
-                  "negation", "number_words", "number_suffixes")
+                  "negation", "number_words", "number_suffixes", "health")
 
 
 def test_a_rule_file_for_every_app_language():
@@ -63,6 +63,10 @@ def test_rule_file_shape(code):
                 assert e["concept"] in CONCEPTS, e
                 if code != "en":
                     assert "english" in e and "translit" in e, e
+    for e in data.get("vocative_gender", []):
+        assert e.get("confidence") in CONFIDENCE, e
+        assert normalize(e["female"]) and normalize(e["male"]) and e["female"] != e["male"], e
+        assert set(e.get("fix_for", ("female", "male"))) <= {"female", "male"}, e
 
 
 @pytest.mark.parametrize("code", LANGS)

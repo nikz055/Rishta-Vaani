@@ -2,7 +2,11 @@
 
     speech  -> Saaras (language detected) ┐
     text    -> text language ID           ┴-> one translation per listening language
+            -> meaning check: anything said that the translation lost (health words,
+               "don't", numbers, names, kin words) -> one retry sentence by sentence,
+               then with the other model; a warning if nothing keeps it all
             -> relationship check per listener (if rishta.relationship is present)
+            -> each listener's copy checked again against what was said
 
 Speech for each listener is made later, only when someone plays it (see the server).
 No web code here, so the same function serves the live app and offline runs.
@@ -20,6 +24,7 @@ from rishta.sarvam import SarvamClient
 from rishta.turn import MAX_TRANSLATE_CHARS, TurnError, translation_settings
 
 from rishta import meaning
+from rishta.rules.check import normalize
 
 try:  # the relationship layer is optional: without it, translations pass through unchanged
     from rishta.relationship import Person, relate
@@ -77,6 +82,7 @@ class Delivery:
     notes: list = field(default_factory=list)
     changed: bool = False         # the relationship rewrite was used
     kept_original: bool = False   # a rewrite was rejected by the safety check
+    lost: list = field(default_factory=list)  # what this copy may have lost ("medicine", "Nani")
 
 
 @dataclass
@@ -101,13 +107,30 @@ def keyterms_for(members: list[Member]) -> list[str]:
 
 
 def _dedupe(notes: list[dict], limit: int = 4) -> list[dict]:
+    """One note per thing said, warnings first, and a warning is never cut off."""
     seen, out = set(), []
-    order = {"fixed": 0, "flag": 1, "kept": 2}
+    order = {"flag": 0, "fixed": 1, "kept": 2}
     for n in sorted(notes, key=lambda n: order.get(n["kind"], 3)):
-        if n["text"] not in seen:
-            seen.add(n["text"])
+        key = re.sub(r"\s+", " ", n["text"]).strip().casefold()
+        if key not in seen:
+            seen.add(key)
             out.append(n)
-    return out[:limit]
+    flags = [n for n in out if n["kind"] == "flag"]
+    return flags + [n for n in out if n["kind"] != "flag"][:max(0, limit - len(flags))]
+
+
+def other_model(settings: dict, target: str) -> dict | None:
+    """The second translation model to try when the first one lost something.
+    Into English only Sarvam Translate gives plain English, so there is none."""
+    if settings["model"].startswith("mayura"):
+        return {"model": "sarvam-translate:v1", "mode": "formal"}
+    if target == "en-IN":
+        return None
+    return {"model": "mayura:v1", "mode": "classic-colloquial"}
+
+
+def _lost_note(check: meaning.Check) -> dict:
+    return {"kind": "flag", "text": f"May have lost: {', '.join(check.labels())}. Check the original"}
 
 
 def process_message(
@@ -152,36 +175,57 @@ def process_message(
     listeners = [m for m in members if m.id != sender.id]
     targets = sorted({m.lang for m in listeners if m.lang != source_lang})
 
-    def translate_text(text: str, target: str):
-        settings = translation_settings(target, source_lang)
+    # Names that must come through if said; address words are checked as kin words.
+    names = list(dict.fromkeys(w for m in members for w in (m.name, *m.pet_names) if w))
+
+    def check(text: str, target: str, ok_words) -> meaning.Check:
+        return meaning.compare(source_text, text, source_lang, target, names, ok_words)
+
+    def attempt(target: str, settings: dict, split: bool):
         gender = sender.gender.title() if settings["model"].startswith("mayura") else None
-        return client.translate(text, source_lang, target, speaker_gender=gender, **settings)
+        parts = meaning.sentences(source_text) if split else [source_text]
+        pieces, cost, was_mock = [], 0.0, False
+        for part in parts:
+            r = client.translate(part, source_lang, target, speaker_gender=gender, **settings)
+            cost += r.inr
+            was_mock |= r.mock
+            pieces.append((r.data.get("translated_text") or "").strip())
+        return " ".join(x for x in pieces if x), cost, was_mock
 
     def translate(target: str):
-        """Translate, then compare with what was said. If a health word, a "don't"
-        or a number went missing, translate once more sentence by sentence and keep
-        whichever version loses nothing."""
-        res = translate_text(source_text, target)
-        cost, was_mock = res.inr, res.mock
-        out = (res.data.get("translated_text") or "").strip()
+        """Translate, then compare with what was said. If anything said went
+        missing (a health word, a "don't", a number, a name, a kin word), try
+        again: sentence by sentence, then with the other model. A retry is used
+        as soon as one keeps everything; if none does, the version that loses
+        least is kept (the first one on a tie) and each listener is warned below."""
+        settings = translation_settings(target, source_lang)
+        ok_words = [p for m in listeners if m.lang == target for p in m.pet_names]
+        out, cost, was_mock = attempt(target, settings, split=False)
+        if not out:
+            return target, out, [], cost, was_mock
+        first = best = check(out, target, ok_words)
+        retries = []
+        if len(meaning.sentences(source_text)) > 1:
+            retries.append(("sentence by sentence", settings, True))
+        alt = other_model(settings, target)
+        if alt:
+            retries.append(("with a second model", alt, False))
         notes: list[dict] = []
-        check = meaning.compare(source_text, out, source_lang, target) if out else meaning.Check()
-        parts = meaning.sentences(source_text)
-        if out and not check.ok and len(parts) > 1:
-            pieces = []
-            for part in parts:
-                r = translate_text(part, target)
-                cost += r.inr
-                pieces.append((r.data.get("translated_text") or "").strip())
-            retry = " ".join(x for x in pieces if x)
-            again = meaning.compare(source_text, retry, source_lang, target) if retry else check
-            if retry and len(again.losses) < len(check.losses):
-                kept = ", ".join(l.label() for l in check.losses if l not in again.losses)
-                notes.append({"kind": "fixed", "text": f"Translated again, sentence by sentence, to keep {kept}"})
-                out, check = retry, again
-        if out and not check.ok:
-            lost = ", ".join(l.label() for l in check.losses)
-            notes.append({"kind": "flag", "text": f"May have lost: {lost}. Check the original"})
+        used = ""
+        for how, s, split in retries if not first.ok else ():
+            text, c, m = attempt(target, s, split)
+            cost += c
+            was_mock |= m
+            if not text:
+                continue
+            again = check(text, target, ok_words)
+            if len(again.losses) < len(best.losses):
+                out, best, used = text, again, how
+            if again.ok:
+                break
+        if best is not first:
+            kept = ", ".join(l for l in first.labels() if l not in best.labels()) or "more of what was said"
+            notes.append({"kind": "fixed", "text": f"Translated again {used} to keep {kept}"})
         return target, out, notes, cost, was_mock
 
     t_tr = time.perf_counter()
@@ -217,20 +261,24 @@ def process_message(
                          listener=m.person(), family=family)
             inr += rel.inr
             text, changed, kept = rel.text, rel.changed, rel.kept_original
-            for n in rel.notes:
-                # a name kept in the listener's own script is not dropped
-                dropped = re.match(r"'(.+)' was dropped$", n["text"])
-                if dropped and meaning.sounds_present(dropped.group(1), text):
-                    continue
-                notes.append(n)
+            # "'Nani' was dropped" is decided by the meaning check below, which
+            # also knows a name kept in the listener's own script (நானி)
+            notes += [n for n in rel.notes if not n["text"].endswith("was dropped")]
         if sender.generation < m.generation:  # calling a child: the kin word must fit them
             text, fixes = meaning.fix_vocative_gender(text, m.lang, m.gender)
             if fixes:
                 changed = True
                 notes = fixes + notes
-        notes = _dedupe(notes)
-        deliveries[m.id] = Delivery(lang=m.lang, text=text, translated=True, notes=notes,
-                                    changed=changed or text != out, kept_original=kept)
+        # The copy this listener gets, compared once more with what was said.
+        final = check(text, m.lang, m.pet_names)
+        if not final.ok:
+            lost = {normalize(x) for x in final.labels()}
+            notes = [n for n in notes if not (n["kind"] == "kept" and
+                                              normalize(n["text"].removeprefix("Kept ").strip("'")) in lost)]
+            notes.append(_lost_note(final))
+        deliveries[m.id] = Delivery(lang=m.lang, text=text, translated=True, notes=_dedupe(notes),
+                                    changed=changed or text != out, kept_original=kept,
+                                    lost=final.labels())
     if relate is not None and listeners:
         stages["relationship"] = (time.perf_counter() - t_rel) * 1000
 

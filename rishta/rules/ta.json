@@ -68,5 +68,18 @@
     {"forms": ["ஒன்பது"], "value": 9, "confidence": "high"},
     {"forms": ["பத்து"], "value": 10, "confidence": "high"}
   ],
-  "number_suffixes": []
+  "number_suffixes": [],
+  "health": [
+    {"concept": "medicine", "forms": ["மருந்", "மாத்திரை", "இன்சுலின்"], "confidence": "medium"},
+    {"concept": "doctor", "forms": ["டாக்டர்", "மருத்துவர்", "வைத்தியர்"], "confidence": "medium"},
+    {"concept": "hospital", "forms": ["மருத்துவமனை", "ஆஸ்பத்திரி", "ஹாஸ்பிடல்"], "confidence": "medium"},
+    {"concept": "pain", "forms": ["வலி"], "confidence": "medium"},
+    {"concept": "fever", "forms": ["காய்ச்சல்", "ஜுரம்"], "confidence": "medium"}
+  ],
+  "vocative_gender": [
+    {"female": "மகளே", "male": "மகனே", "confidence": "medium"},
+    {"female": "மகள்", "male": "மகன்", "confidence": "medium"},
+    {"female": "பேத்தி", "male": "பேரன்", "confidence": "medium"},
+    {"female": "பேத்தியே", "male": "பேரனே", "confidence": "medium"}
+  ]
 }

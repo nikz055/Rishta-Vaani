@@ -67,5 +67,16 @@
     {"forms": ["తొమ్మిది"], "value": 9, "confidence": "high"},
     {"forms": ["పది"], "value": 10, "confidence": "high"}
   ],
-  "number_suffixes": []
+  "number_suffixes": [],
+  "health": [
+    {"concept": "medicine", "forms": ["మందు", "మందుల", "మాత్ర", "టాబ్లెట్"], "confidence": "low"},
+    {"concept": "doctor", "forms": ["డాక్టర్", "వైద్యుడ", "వైద్యుల"], "confidence": "low"},
+    {"concept": "hospital", "forms": ["ఆసుపత్రి", "హాస్పిటల్", "దవాఖాన"], "confidence": "low"},
+    {"concept": "pain", "forms": ["నొప్పి"], "confidence": "low"},
+    {"concept": "fever", "forms": ["జ్వరం", "జ్వర"], "confidence": "low"}
+  ],
+  "vocative_gender": [
+    {"female": "అమ్మాయి", "male": "అబ్బాయి", "confidence": "low"},
+    {"female": "కూతురా", "male": "కొడుకా", "confidence": "low"}
+  ]
 }

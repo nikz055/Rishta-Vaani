@@ -68,5 +68,16 @@
     {"forms": ["नऊ"], "value": 9, "confidence": "high"},
     {"forms": ["दहा"], "value": 10, "confidence": "high"}
   ],
-  "number_suffixes": []
+  "number_suffixes": [],
+  "health": [
+    {"concept": "medicine", "forms": ["औषध", "गोळी", "गोळ्या"], "confidence": "low"},
+    {"concept": "doctor", "forms": ["डॉक्टर", "डाॅक्टर", "वैद्य"], "confidence": "low"},
+    {"concept": "hospital", "forms": ["रुग्णालय", "दवाखान", "हॉस्पिटल"], "confidence": "low"},
+    {"concept": "pain", "forms": ["दुख", "वेदना"], "confidence": "low"},
+    {"concept": "fever", "forms": ["ताप"], "confidence": "low"}
+  ],
+  "vocative_gender": [
+    {"female": "मुली", "male": "मुला", "confidence": "low"},
+    {"female": "लेकी", "male": "लेका", "confidence": "low"}
+  ]
 }

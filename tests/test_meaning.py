@@ -1,23 +1,72 @@
-"""Meaning safety, offline: translations compared with what was said."""
+"""Meaning safety, offline: translations compared with what was said.
+
+The canned translations below are the ones a live run returned on 25 Dec for the
+family in tests/test_family.py (Meena "Nani", Ananya "Annu", Karthik).
+"""
+
+import pytest
 
 from rishta import meaning
-from rishta.message import process_message
+from rishta.message import _dedupe, process_message
+from rishta.rules.check import LANGS, check_preserved, load_rules
 from tests.test_family import client, members  # noqa: F401  (pytest fixture)
 
 NANI_SAYS = "बेटा, पढ़ाई कैसी चल रही है? दवाई मत भूलना।"
+NANI_PARTS = ("बेटा, पढ़ाई कैसी चल रही है?", "दवाई मत भूलना।")
+ANANYA_SAYS = "Nani, did you eat? Come visit us soon."
+
+# What Sarvam Translate returned live: the two sentences merged, the medicine gone,
+# and the Tamil copy for a grandson calling him "daughter" (மகளே).
+LIVE_EN = "Annu, how are you doing? Don't forget your studies."
+LIVE_TA = "மகளே, எப்படி இருக்கிறாய்? உன் படிப்பை மறக்காதே."
+LIVE_TA_NANI = "நானி, சாப்பிட்டீங்களா? சீக்கிரம் வந்து பாருங்க."
+
+NAMES = ["Meena", "Ananya", "Annu", "Karthik"]
+
+
+class Canned:
+    """Stands in for client.translate: answers from a table keyed by
+    (text, target, model family); records every call."""
+
+    def __init__(self, client, table):
+        self.real, self.table, self.calls = client.translate, table, []
+
+    def __call__(self, text, source, target, **kw):
+        model = "mayura" if kw.get("model", "").startswith("mayura") else "translate"
+        self.calls.append((text, target, model))
+        r = self.real(text, source, target, **kw)
+        for key in ((text, target, model), (text, target)):
+            if key in self.table:
+                r.data["translated_text"] = self.table[key]
+                break
+        return r
+
+
+def run(client, monkeypatch, sender, text, table):
+    fam = members()
+    canned = Canned(client, table)
+    monkeypatch.setattr(client, "translate", canned)
+    return process_message(client, fam[sender], fam, text=text), canned
+
+
+def texts(notes):
+    return [n["text"] for n in notes]
+
+
+# ---- the comparison ------------------------------------------------------------
 
 
 def test_lost_medicine_is_caught():
-    lost = meaning.compare(NANI_SAYS, "Annu, how are you doing? Don't forget your studies.", "hi-IN", "en-IN")
-    assert [l.what for l in lost.losses] == ["medicine"]
-    ta = meaning.compare(NANI_SAYS, "மகளே, எப்படி இருக்கிறாய்? உன் படிப்பை மறக்காதே.", "hi-IN", "ta-IN")
-    assert [l.what for l in ta.losses] == ["medicine"]
+    en = meaning.compare(NANI_SAYS, LIVE_EN, "hi-IN", "en-IN", NAMES, ["Annu"])
+    assert en.labels() == ["medicine"]
+    ta = meaning.compare(NANI_SAYS, LIVE_TA, "hi-IN", "ta-IN", NAMES)
+    assert ta.labels() == ["medicine"]  # மகளே still calls the child; its gender is fixed separately
 
 
 def test_faithful_translations_pass():
     assert meaning.compare(NANI_SAYS, "Beta, how are your studies? Don't forget your medicine.",
-                           "hi-IN", "en-IN").ok
-    assert meaning.compare(NANI_SAYS, "மகனே, படிப்பு எப்படி? மருந்தை மறக்காதே.", "hi-IN", "ta-IN").ok
+                           "hi-IN", "en-IN", NAMES).ok
+    assert meaning.compare(NANI_SAYS, "மகனே, படிப்பு எப்படி? மருந்தை மறக்காதே.", "hi-IN", "ta-IN", NAMES).ok
 
 
 def test_lost_negation_and_numbers_are_caught():
@@ -26,67 +75,132 @@ def test_lost_negation_and_numbers_are_caught():
     assert kinds == {"negation", "number"}
 
 
+def test_names_and_kin_words_must_survive():
+    lost = meaning.compare("अन्नू, नानी को फोन करना।", "Call Grandma.", "hi-IN", "en-IN", NAMES)
+    assert lost.labels() == ["Annu"]  # Grandma keeps the relation; the relationship layer restores 'Nani'
+    gone = meaning.compare(ANANYA_SAYS, "சாப்பிட்டீங்களா? சீக்கிரம் வந்து பாருங்க.", "en-IN", "ta-IN", NAMES)
+    assert gone.labels() == ["Nani"]
+    assert meaning.compare(ANANYA_SAYS, "பாட்டி, சாப்பிட்டீங்களா?", "en-IN", "ta-IN", NAMES).ok
+
+
+@pytest.mark.parametrize("name,text", [
+    ("Nani", "நானி, சாப்பிட்டீங்களா?"), ("Nani", "नानी, खाना खाया?"), ("Nani", "நானியை பாருங்க"),
+    ("Annu", "அன்னு, எப்படி இருக்கே?"), ("Annu", "अन्नू, खाना खाया?"),
+    ("Karthik", "கார்த்திக், சாப்பிட்டியா?"), ("Karthik", "कार्तिक, खाना खाया?"),
+    ("Meena", "मीना जी"), ("Ananya", "அனன்யா வந்தாள்"),
+])
+def test_names_in_another_script_count_as_kept(name, text):
+    assert meaning.spelled_in(name, text)
+
+
+@pytest.mark.parametrize("name,text", [("Nani", "மகனே, எப்படி?"), ("Annu", "अनाज लाना"), ("Meena", "महीना")])
+def test_other_words_are_not_mistaken_for_names(name, text):
+    assert not meaning.spelled_in(name, text)
+
+
+def test_every_language_has_health_words():
+    for code in LANGS + ("en",):
+        concepts = {e["concept"] for e in load_rules(code)["health"]}
+        assert concepts == {"medicine", "doctor", "hospital", "pain", "fever"}, code
+    assert meaning.health_concepts("அம்மா மருந்தை சாப்பிட்டாங்க", "ta-IN") == {"medicine"}
+    assert meaning.health_concepts("BP की medicine ली?", "hi-IN") == {"medicine"}
+
+
+# ---- kin word gender -----------------------------------------------------------
+
+
 def test_kin_word_follows_the_listener():
-    text, notes = meaning.fix_vocative_gender("மகளே, எப்படி இருக்கிறாய்?", "ta-IN", "male")
-    assert text.startswith("மகனே") and notes and notes[0]["kind"] == "fixed"
+    text, notes = meaning.fix_vocative_gender(LIVE_TA, "ta-IN", "male")
+    assert text.startswith("மகனே,") and texts(notes) == ["'மகளே' → 'மகனே' (said to a grandson or boy)"]
+    assert text.replace("மகனே", "மகளே") == LIVE_TA  # nothing else touched
+    girl, _ = meaning.fix_vocative_gender("Son, take 2 tablets, not 3.", "en-IN", "female")
+    assert girl == "Daughter, take 2 tablets, not 3."
+    assert not [f for f in check_preserved("Son, take 2 tablets, not 3.", girl) if f.severity == "error"]
     same, none = meaning.fix_vocative_gender("बेटा, खाना खाया?", "hi-IN", "female")
     assert same == "बेटा, खाना खाया?" and not none  # beta is said lovingly to girls too
+    boy, fixed = meaning.fix_vocative_gender("बेटी, खाना खाया?", "hi-IN", "male")
+    assert boy == "बेटा, खाना खाया?" and fixed
+    for about in ("My daughter called today.", "Annu is my daughter.", "உன் மகள் வந்தாள்."):
+        lang = "ta-IN" if not about.isascii() else "en-IN"
+        assert meaning.fix_vocative_gender(about, lang, "male") == (about, [])  # talked about, not called
+    assert meaning.fix_vocative_gender("Eat well, daughter.", "en-IN", "male")[0] == "Eat well, son."
 
 
-def test_names_in_another_script_count_as_kept():
-    assert meaning.sounds_present("Nani", "நானி, சாப்பிட்டீங்களா?")
-    assert meaning.sounds_present("Nani", "नानी, खाना खाया?")
-    assert not meaning.sounds_present("Nani", "மகனே, எப்படி?")
+# ---- case 1: the medicine dropped by a merged translation ------------------------
 
 
-def test_pipeline_retries_sentence_by_sentence(client, monkeypatch):  # noqa: F811
-    fam = members()
-    merged = {"en-IN": "Annu, how are you doing? Don't forget your studies.",
-              "ta-IN": "மகளே, எப்படி இருக்கிறாய்? உன் படிப்பை மறக்காதே."}
-    pieces = {("बेटा, पढ़ाई कैसी चल रही है?", "en-IN"): "Son, how are your studies going?",
-              ("दवाई मत भूलना।", "en-IN"): "Don't forget your medicine.",
-              ("बेटा, पढ़ाई कैसी चल रही है?", "ta-IN"): "மகளே, படிப்பு எப்படி போகுது?",
-              ("दवाई मत भूलना।", "ta-IN"): "மருந்தை மறக்காதே."}
-    real = client.translate
-
-    def fake(text, source, target, **kw):
-        r = real(text, source, target, **kw)
-        r.data["translated_text"] = merged[target] if text == NANI_SAYS else pieces[(text, target)]
-        return r
-
-    monkeypatch.setattr(client, "translate", fake)
-    p = process_message(client, fam[0], fam, text=NANI_SAYS)
+def test_lost_medicine_is_recovered_sentence_by_sentence(client, monkeypatch):  # noqa: F811
+    p, canned = run(client, monkeypatch, 0, NANI_SAYS, {
+        (NANI_SAYS, "en-IN"): LIVE_EN,
+        (NANI_SAYS, "ta-IN"): LIVE_TA,
+        (NANI_PARTS[0], "en-IN"): "Son, how are your studies going?",
+        (NANI_PARTS[1], "en-IN"): "Don't forget your medicine.",
+        (NANI_PARTS[0], "ta-IN"): "மகளே, படிப்பு எப்படி போகுது?",
+        (NANI_PARTS[1], "ta-IN"): "மருந்தை மறக்காதே.",
+    })
     en, ta = p.deliveries["1"], p.deliveries["2"]
-    assert "medicine" in en.text and "Son" not in en.text
-    assert any("sentence by sentence" in n["text"] for n in en.notes)
-    assert "மருந்" in ta.text and ta.text.startswith("மகனே")
-    assert any("மகனே" in n["text"] for n in ta.notes)
+    assert en.text == "Annu, how are your studies going? Don't forget your medicine."
+    assert "Translated again sentence by sentence to keep medicine" in texts(en.notes)
+    assert ta.text == "மகனே, படிப்பு எப்படி போகுது? மருந்தை மறக்காதே."
+    assert "'மகளே' → 'மகனே' (said to a grandson or boy)" in texts(ta.notes)
+    assert not en.lost and not ta.lost
+    assert not any(n["kind"] == "flag" for n in en.notes + ta.notes)
+    assert ("दवाई मत भूलना।", "ta-IN", "mayura") not in canned.calls  # passed, so no second model
+    assert all(model == "translate" for _, _, model in canned.calls)
 
 
-def test_pipeline_flags_what_it_cannot_recover(client, monkeypatch):  # noqa: F811
-    fam = members()
-    real = client.translate
+def test_second_model_is_tried_when_splitting_does_not_help(client, monkeypatch):  # noqa: F811
+    p, canned = run(client, monkeypatch, 0, NANI_SAYS, {
+        (NANI_SAYS, "en-IN"): LIVE_EN, (NANI_SAYS, "ta-IN", "translate"): LIVE_TA,
+        (NANI_PARTS[0], "en-IN"): "How are your studies?", (NANI_PARTS[1], "en-IN"): "Don't forget your medicine.",
+        (NANI_PARTS[0], "ta-IN"): "படிப்பு எப்படி?", (NANI_PARTS[1], "ta-IN"): "மறக்காதே.",
+        (NANI_SAYS, "ta-IN", "mayura"): "கண்ணா, படிப்பு எப்படி இருக்கு? மருந்து சாப்பிட மறக்காதே.",
+    })
+    ta = p.deliveries["2"]
+    assert ta.text.startswith("கண்ணா") and "மருந்" in ta.text and not ta.lost
+    assert "Translated again with a second model to keep medicine" in texts(ta.notes)
+    assert (NANI_SAYS, "ta-IN", "mayura") in canned.calls
+    assert not any(t == "en-IN" and m == "mayura" for _, t, m in canned.calls)  # English stays on Translate
 
-    def fake(text, source, target, **kw):
-        r = real(text, source, target, **kw)
-        r.data["translated_text"] = "Don't forget your studies." if target == "en-IN" else "உன் படிப்பை மறக்காதே."
-        return r
 
-    monkeypatch.setattr(client, "translate", fake)
-    p = process_message(client, fam[0], fam, text=NANI_SAYS)
-    assert any(n["kind"] == "flag" and "medicine" in n["text"] for n in p.deliveries["1"].notes)
+def test_unrecoverable_loss_is_flagged_with_the_original_kept(client, monkeypatch):  # noqa: F811
+    p, canned = run(client, monkeypatch, 0, NANI_SAYS, {
+        (NANI_SAYS, "en-IN"): LIVE_EN, (NANI_SAYS, "ta-IN"): LIVE_TA,
+        (NANI_PARTS[0], "en-IN"): "How are your studies?", (NANI_PARTS[1], "en-IN"): "Don't forget them.",
+        (NANI_PARTS[0], "ta-IN"): "மகளே, படிப்பு எப்படி?", (NANI_PARTS[1], "ta-IN"): "மறக்காதே.",
+        (NANI_SAYS, "ta-IN", "mayura"): "மகளே, படிப்பை மறக்காதே.",
+    })
+    en, ta = p.deliveries["1"], p.deliveries["2"]
+    assert en.text == LIVE_EN  # nothing better came back: the first translation is delivered
+    assert ta.text == LIVE_TA.replace("மகளே", "மகனே")
+    for d in (en, ta):
+        assert d.lost == ["medicine"]
+        assert d.notes[0] == {"kind": "flag", "text": "May have lost: medicine. Check the original"}
+    assert p.source_text == NANI_SAYS  # the original stays available to every listener
+    assert len(canned.calls) == 2 + 2 * 2 + 1  # first try, two split retries, one second-model retry
+
+
+# ---- case 3: no false alarm for a name kept in the listener's script -------------
 
 
 def test_no_false_dropped_warning_for_tamil_nani(client, monkeypatch):  # noqa: F811
-    fam = members()
-    real = client.translate
+    p, _ = run(client, monkeypatch, 1, ANANYA_SAYS, {(ANANYA_SAYS, "ta-IN"): LIVE_TA_NANI})
+    ta = p.deliveries["2"]
+    assert ta.text == LIVE_TA_NANI
+    assert not any(n["kind"] == "flag" for n in ta.notes) and not ta.lost
 
-    def fake(text, source, target, **kw):
-        r = real(text, source, target, **kw)
-        if target == "ta-IN":
-            r.data["translated_text"] = "நானி, சாப்பிட்டீங்களா? சீக்கிரம் வந்து பாருங்க."
-        return r
 
-    monkeypatch.setattr(client, "translate", fake)
-    p = process_message(client, fam[1], fam, text="Nani, did you eat? Come visit us soon.")
-    assert not any("dropped" in n["text"] for n in p.deliveries["2"].notes)
+def test_a_really_dropped_nani_is_flagged_once(client, monkeypatch):  # noqa: F811
+    p, _ = run(client, monkeypatch, 1, ANANYA_SAYS, {(ANANYA_SAYS, "ta-IN"): "சாப்பிட்டீங்களா? சீக்கிரம் வாங்க."})
+    ta = p.deliveries["2"]
+    assert texts(ta.notes).count("May have lost: Nani. Check the original") == 1
+    assert not any("dropped" in t for t in texts(ta.notes))
+
+
+def test_notes_are_deduplicated_and_warnings_kept():
+    notes = [{"kind": "kept", "text": "Kept 'Nani'"}, {"kind": "kept", "text": "Kept  'Nani'"},
+             *({"kind": "fixed", "text": f"fix {i}"} for i in range(5)),
+             {"kind": "flag", "text": "May have lost: medicine. Check the original"}]
+    out = _dedupe(notes)
+    assert out[0]["kind"] == "flag" and len(out) == 4
+    assert len(_dedupe(notes[:2])) == 1

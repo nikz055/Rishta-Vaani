@@ -768,11 +768,12 @@ def review_list(lang: str, levels=("low", "medium")) -> list[tuple[str, str, lis
     data = load_rules(lang)
     out = []
     for section in ("pronouns", "verb_forms", "address_words", "stiff_words", "kinship",
-                    "negation", "number_words", "number_suffixes"):
+                    "negation", "number_words", "number_suffixes", "health", "vocative_gender"):
         for e in data.get(section, ()):
             if e.get("confidence") in levels:
                 label = section + (f" ({e['concept']})" if "concept" in e else "")
-                out.append((label, e["confidence"], _forms(e), e.get("note", "")))
+                forms = [e["female"], e["male"]] if section == "vocative_gender" else _forms(e)
+                out.append((label, e["confidence"], forms, e.get("note", "")))
     return sorted(out, key=lambda r: CONFIDENCE.index(r[1]), reverse=True)
 
 
