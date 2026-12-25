@@ -5,19 +5,17 @@
 /* ---- one colour per family member ---------------------------------------- */
 
 :root {
-  --plum: #8c3b6e;  --plum-ink: #74305b;  --plum-soft: #f4e1ec;
-  --indigo: #3d58a6; --indigo-ink: #2f4687; --indigo-soft: #e2e8f6;
+  --plum: #a21caf;  --plum-ink: #86198f;  --plum-soft: #fbeafd;
+  --indigo: #0f766e; --indigo-ink: #115e59; --indigo-soft: #e3f5f2;
   --amber: #9a6200; --amber-ink: #7f5200; --amber-soft: #f8ecd2;
   --kept-ink: #7a4f00;
   --reader: var(--child); /* the colour of whoever is reading: strand b */
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --plum: #e39bcb;  --plum-ink: #f0b8dc;  --plum-soft: #3a1f30;
-    --indigo: #9db3f2; --indigo-ink: #bccbf7; --indigo-soft: #1d2640;
-    --amber: #f2c14e; --amber-ink: #f6d27c; --amber-soft: #3a2c10;
-    --kept-ink: #f2c14e;
-  }
+:root.dark {
+  --plum: #f0abfc;  --plum-ink: #f5d0fe;  --plum-soft: #35163a;
+  --indigo: #5eead4; --indigo-ink: #99f6e4; --indigo-soft: #0f2e2b;
+  --amber: #f2c14e; --amber-ink: #f6d27c; --amber-soft: #3a2c10;
+  --kept-ink: #f2c14e;
 }
 .m-1 { --tone: var(--elder);  --tone-ink: var(--elder-ink);  --tone-soft: var(--elder-soft); }
 .m-2 { --tone: var(--child);  --tone-ink: var(--child-ink);  --tone-soft: var(--child-soft); }

@@ -1,12 +1,13 @@
 /* Rishta Vaani design system: colours, type, spacing and shared components.
    Linked before any page stylesheet, so pages only add their own layout.
 
-   Look: a full-bleed, grainy warm gradient that takes the colour of whoever is
-   speaking (terracotta for the elder, teal for the grandchild, marigold between),
+   Look: a full-bleed, grainy gradient that takes the colour of whoever is
+   speaking (saffron for the elder, indigo for the grandchild, marigold between),
    big tight bold headlines, round buttons, glass panels.
 
    Every text colour was checked against WCAG 2.1 AA (4.5:1 or better) on the
-   strongest gradient colours in both light and dark schemes; marigold is
+   strongest gradient colours in both light and dark themes (dark is the
+   .dark class that theme.js sets from the sun/moon toggle); marigold is
    decorative only and never carries text. Fonts are system fonts: Indian
    scripts fall back to Nirmala UI on Windows, Noto on Android and Linux, and
    the system Indic fonts on Apple devices. */
@@ -14,51 +15,51 @@
 /* ---- tokens ------------------------------------------------------------ */
 
 /* Registered so the gradient can glide from one speaker's colour to the other. */
-@property --glow-1 { syntax: "<color>"; inherits: true; initial-value: #f4c7ab; }
-@property --glow-2 { syntax: "<color>"; inherits: true; initial-value: #f7d892; }
-@property --glow-3 { syntax: "<color>"; inherits: true; initial-value: #dcefea; }
+@property --glow-1 { syntax: "<color>"; inherits: true; initial-value: #fedcc4; }
+@property --glow-2 { syntax: "<color>"; inherits: true; initial-value: #fde7b0; }
+@property --glow-3 { syntax: "<color>"; inherits: true; initial-value: #e6e8ff; }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  /* surfaces and text */
-  --bg: #fbf3e8;
-  --card: #fffaf4;
-  --card-2: #f5ece1;
-  --glass: rgb(255 250 244 / 0.62);
-  --glass-strong: rgb(255 250 244 / 0.82);
-  --ink: #1f1612;
-  --muted: #5b4a3f;
-  --line: rgb(31 22 18 / 0.1);
-  --line-strong: rgb(31 22 18 / 0.2);
+  /* surfaces and text: near-white, near-black ink, hairline borders */
+  --bg: #fcfcfb;
+  --card: #ffffff;
+  --card-2: #f5f5f4;
+  --glass: rgb(255 255 255 / 0.66);
+  --glass-strong: rgb(255 255 255 / 0.86);
+  --ink: #17171c;
+  --muted: #5d5f6b;
+  --line: rgb(20 20 30 / 0.09);
+  --line-strong: rgb(20 20 30 / 0.17);
 
-  /* the two people */
-  --elder: #a7461d;
-  --elder-ink: #8a3511;
-  --elder-soft: #f8e3d5;
-  --elder-glow: #f2bb98;
-  --elder-glow-2: #f9d9c2;
-  --child: #1d6a6d;
-  --child-ink: #145457;
-  --child-soft: #dcefea;
-  --child-glow: #a9d9d0;
-  --child-glow-2: #d3ece6;
+  /* the two people: elder (saffron) and grandchild (indigo) */
+  --elder: #c2410c;
+  --elder-ink: #9a3412;
+  --elder-soft: #fff1e8;
+  --elder-glow: #fedcc4;
+  --elder-glow-2: #ffe9da;
+  --child: #4338ca;
+  --child-ink: #3730a3;
+  --child-soft: #eef0ff;
+  --child-glow: #d3d6fc;
+  --child-glow-2: #e6e8ff;
   --on-tone: #ffffff;
 
   /* accents and states */
-  --marigold: #d99a1e;
-  --marigold-glow: #f6d382;
-  --focus: #9a6400;
-  --ok: #1d6b35;
+  --marigold: #f59e0b;
+  --marigold-glow: #fde7b0;
+  --focus: #4338ca;
+  --ok: #15803d;
   --wait: #8a5a00;
-  --danger: #941b1b;
-  --danger-soft: #fbe3e0;
-  --rec: #b3261e;
+  --danger: #b91c1c;
+  --danger-soft: #fdecec;
+  --rec: #dc2626;
 
   /* the three steps of a turn */
-  --stage-stt: #d99a1e;
-  --stage-translate: #b8536a;
-  --stage-tts: #4b6cb0;
+  --stage-stt: #f59e0b;
+  --stage-translate: #db2777;
+  --stage-tts: #4338ca;
 
   /* type */
   --font-indic: "Nirmala UI", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Tamil",
@@ -90,8 +91,8 @@
   --space-7: 3rem;
   --tap: 48px;
   --mic-size: 7.75rem;
-  --shadow-1: 0 1px 2px rgb(60 30 15 / 0.06), 0 6px 18px rgb(60 30 15 / 0.07);
-  --shadow-2: 0 2px 6px rgb(60 30 15 / 0.08), 0 18px 40px rgb(60 30 15 / 0.14);
+  --shadow-1: 0 0 0 1px rgb(20 20 30 / 0.04), 0 4px 16px rgb(20 20 30 / 0.05);
+  --shadow-2: 0 1px 2px rgb(20 20 30 / 0.05), 0 12px 32px rgb(20 20 30 / 0.08);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* icons, drawn as masks so they follow the text colour */
@@ -113,46 +114,45 @@
   --glow-3: var(--child-glow-2);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #120d0a;
-    --card: #211915;
-    --card-2: #2a201b;
-    --glass: rgb(36 27 22 / 0.58);
-    --glass-strong: rgb(36 27 22 / 0.82);
-    --ink: #f8f0e7;
-    --muted: #d0c0b2;
-    --line: rgb(248 240 231 / 0.1);
-    --line-strong: rgb(248 240 231 / 0.2);
+:root.dark {
+  color-scheme: dark;
+  --bg: #0e0f13;
+  --card: #17181e;
+  --card-2: #202129;
+  --glass: rgb(23 24 30 / 0.6);
+  --glass-strong: rgb(23 24 30 / 0.86);
+  --ink: #f2f2f5;
+  --muted: #a6a8b5;
+  --line: rgb(242 242 245 / 0.1);
+  --line-strong: rgb(242 242 245 / 0.2);
 
-    --elder: #f08c5e;
-    --elder-ink: #f7a983;
-    --elder-soft: #3a2116;
-    --elder-glow: #5a2915;
-    --elder-glow-2: #3a1c10;
-    --child: #5cc4c1;
-    --child-ink: #86d8d4;
-    --child-soft: #133230;
-    --child-glow: #0f3d3b;
-    --child-glow-2: #0b2928;
-    --on-tone: #1a110c;
+  --elder: #fb923c;
+  --elder-ink: #fdba74;
+  --elder-soft: #2b1a10;
+  --elder-glow: #4a2410;
+  --elder-glow-2: #2b160b;
+  --child: #a5b4fc;
+  --child-ink: #c7d2fe;
+  --child-soft: #1c1f45;
+  --child-glow: #23286a;
+  --child-glow-2: #161a45;
+  --on-tone: #111114;
 
-    --marigold: #e6ad3a;
-    --marigold-glow: #4d3510;
-    --focus: #f2b84b;
-    --ok: #7bd88f;
-    --wait: #f2c14e;
-    --danger: #ff8a80;
-    --danger-soft: #3d1d1a;
-    --rec: #ff8a80;
+  --marigold: #fbbf24;
+  --marigold-glow: #45330c;
+  --focus: #a5b4fc;
+  --ok: #86efac;
+  --wait: #fbbf24;
+  --danger: #fca5a5;
+  --danger-soft: #3a1717;
+  --rec: #f87171;
 
-    --stage-stt: #e6ad3a;
-    --stage-translate: #e3849a;
-    --stage-tts: #8aa6e8;
+  --stage-stt: #fbbf24;
+  --stage-translate: #f9a8d4;
+  --stage-tts: #a5b4fc;
 
-    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 18px rgb(0 0 0 / 0.28);
-    --shadow-2: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 40px rgb(0 0 0 / 0.45);
-  }
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 14px rgb(0 0 0 / 0.3);
+  --shadow-2: 0 2px 4px rgb(0 0 0 / 0.4), 0 14px 34px rgb(0 0 0 / 0.45);
 }
 
 .elder, .from-elder, .tone-elder, [data-voice="elder"] {
@@ -217,7 +217,7 @@ a { color: var(--tone-ink); text-underline-offset: 0.2em; }
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background-image: var(--grain); background-size: 160px; opacity: 0.16;
 }
-@media (prefers-color-scheme: dark) { .stage::after { opacity: 0.3; mix-blend-mode: screen; filter: invert(1); } }
+:root.dark .stage::after { opacity: 0.3; mix-blend-mode: screen; filter: invert(1); }
 
 @keyframes drift {
   from { translate: 0 0; }
@@ -537,3 +537,13 @@ select:hover { border-color: var(--tone); }
   }
   .stage::before { animation: none; }
 }
+
+/* ---- theme toggle (theme.js adds this class to [data-theme-toggle]) ------ */
+.theme-toggle {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--glass-strong); color: var(--ink);
+  cursor: pointer; font-size: 1.05rem; line-height: 1;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.theme-toggle:hover { background: var(--card); }
+.theme-toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

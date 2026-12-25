@@ -1,0 +1,377 @@
+// Family chat page. Everyone sees each message in their own language.
+// Elders get a simple screen: new messages play aloud by themselves (the sender's real
+// voice first, then the translation), and one big button records a reply that sends
+// itself when they stop talking.
+
+const $ = (s, el = document) => el.querySelector(s);
+const famId = location.pathname.split("/").filter(Boolean).pop();
+const params = new URLSearchParams(location.search);
+
+const MAX_SECONDS = 28;          // the speech service takes up to 30 s per message
+const SILENCE_MS = 1400;         // stop by itself after this much quiet, once speech was heard
+const MIN_SPEECH_MS = 400;
+const SPEECH_LEVEL = 0.035;      // RMS above this counts as speech
+
+let fam = null, me = null, words = null, ws = null;
+const seen = new Map();          // message id -> element
+let lastIncoming = null;
+let playing = Promise.resolve();
+
+const EN = {
+  start: "Open the family chat", tap: "Tap to talk", listening: "Listening… tap to send",
+  sending: "Sending…", incoming: "A message is coming…", listen: "Play again",
+  reconnecting: "Reconnecting…", retry: "Couldn't hear that clearly. Please try again.",
+  failed: "Something went wrong. Please try again.", mic: "Please allow the microphone.",
+  ended: "This family chat link no longer works.", you_said: "You said",
+};
+const w = (k) => (words && words[k]) || EN[k];
+
+// ---- startup -------------------------------------------------------------
+
+async function boot() {
+  const res = await fetch(`/api/families/${famId}`);
+  if (!res.ok) { return fatal(EN.ended); }
+  fam = await res.json();
+  let stored = null;
+  try { stored = localStorage.getItem(`rv:${famId}`); } catch {}
+  me = fam.members.find((m) => m.id === params.get("m")) || fam.members.find((m) => m.id === stored);
+  if (!me) return showPick();
+  rememberMe(famId, me.id);
+  if (params.get("m") !== me.id) history.replaceState(null, "", `?m=${me.id}`);
+
+  words = me.is_elder && typeof ELDER_WORDS !== "undefined" ? ELDER_WORDS[me.lang] : null;
+  document.documentElement.lang = me.lang.slice(0, 2);
+  document.body.classList.toggle("elder", me.is_elder);
+  $("#gate-title").textContent = me.address_as ? `${me.address_as} · ${fam.name}` : `${me.name} · ${fam.name}`;
+  $("#gate-sub").textContent = me.is_elder ? "" : `You'll read and hear everything in ${me.lang_name}.`;
+  $("#gate-go").textContent = w("start");
+  $("#gate").hidden = false;
+  $("#gate-go").addEventListener("click", enter, { once: true });
+}
+
+async function showPick() {
+  $("#pick-title").textContent = `Join ${fam.name}`;
+  const langs = (await (await fetch("/api/config")).json()).languages;
+  const sel = $("#j-lang");
+  for (const [k, name] of Object.entries(langs)) sel.add(new Option(name, k));
+  sel.value = guessLanguage(langs);
+  relationChips($("#j-rel"), "jrel", "");
+  if (fam.members.length) {
+    const ul = $("#pick-list");
+    for (const m of fam.members) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = `?m=${m.id}`;
+      a.textContent = m.address_as ? `${m.name} (${m.address_as})` : m.name;
+      li.append(a);
+      ul.append(li);
+    }
+    $("#pick-old").hidden = false;
+  }
+  $("#join").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const rel = document.querySelector('input[name="jrel"]:checked');
+    const err = $("#j-err");
+    err.textContent = "";
+    if (!rel) { err.textContent = "Tap who you are in the family."; return; }
+    const btn = $("#j-go");
+    btn.disabled = true;
+    try {
+      const res = await fetch(`/api/families/${famId}/members`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(memberFrom($("#j-name").value, rel.value, sel.value, $("#j-pet").value)),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Couldn't join.");
+      rememberMe(famId, data.member.id);
+      location.href = data.link;
+    } catch (x) {
+      err.textContent = x.message;
+      btn.disabled = false;
+    }
+  });
+  $("#pick").hidden = false;
+}
+
+let inviteReady = false;
+function showInvite() {
+  $("#invite").hidden = false;
+  if (inviteReady) return;
+  inviteReady = true;
+  const link = `${location.origin}/f/${famId}`;
+  const text = `Join our family chat on Rishta Vaani. Talk in your own language, everyone hears you in theirs: ${link}`;
+  $("#invite-wa").href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  $("#invite-copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(link); $("#invite-copy").textContent = "Copied ✓"; }
+    catch { prompt("Copy this link:", link); }
+  });
+  $("#invite-close").addEventListener("click", () => { $("#invite").hidden = true; });
+}
+
+function fatal(text) {
+  document.body.innerHTML = "";
+  const p = document.createElement("p");
+  p.className = "fatal";
+  p.textContent = text;
+  document.body.append(p);
+}
+
+async function enter() {
+  // This tap is what lets the browser play incoming messages later without another tap.
+  $("#gate").hidden = true;
+  $("#app").hidden = false;
+  $("#fam-name").textContent = fam.name;
+  $("#who").textContent = me.address_as ? `${me.name} · ${me.address_as}` : me.name;
+  if (me.is_elder) {
+    $("#composer").hidden = true;
+    $("#elder-bar").hidden = false;
+    setElderMic("idle");
+    $("#elder-replay").textContent = `↻ ${w("listen").replace("…", "")}`;
+    $("#elder-replay").disabled = true;
+  }
+  if (!me.is_elder) {
+    $("#invite-open").hidden = false;
+    $("#invite-open").addEventListener("click", showInvite);
+    if (params.get("new") || fam.members.length < 2) showInvite();
+  }
+  await loadHistory();
+  connect();
+}
+
+async function loadHistory() {
+  const res = await fetch(`/api/families/${famId}/messages?m=${me.id}`);
+  if (!res.ok) return;
+  const { messages } = await res.json();
+  messages.forEach((m) => render(m));
+  const last = [...messages].reverse().find((m) => !m.mine);
+  if (last) { lastIncoming = last; $("#elder-replay") && ($("#elder-replay").disabled = false); }
+}
+
+// ---- live updates --------------------------------------------------------
+
+let retryMs = 1000, pinger = null;
+function connect() {
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  ws = new WebSocket(`${proto}://${location.host}/ws/families/${famId}/${me.id}`);
+  ws.onopen = () => {
+    retryMs = 1000;
+    notice("");
+    clearInterval(pinger);
+    pinger = setInterval(() => ws.readyState === 1 && ws.send("ping"), 25000);
+  };
+  ws.onmessage = (e) => {
+    const ev = JSON.parse(e.data);
+    if (ev.type === "message") onMessage(ev.message);
+    else if (ev.type === "composing") composing(`${ev.from} ${ev.kind === "voice" ? "is sending a voice message…" : "is typing…"}`);
+    else if (ev.type === "composing_done") composing("");
+    else if (ev.type === "presence") presence(ev.online);
+    else if (ev.type === "members") { fam.members = ev.members; notice(`${ev.members[ev.members.length - 1].name} joined the chat`); }
+    else if (ev.type === "error") fatal(ev.message);
+  };
+  ws.onclose = () => {
+    clearInterval(pinger);
+    notice(w("reconnecting"));
+    setTimeout(async () => { await loadHistory(); connect(); }, retryMs);
+    retryMs = Math.min(retryMs * 2, 15000);
+  };
+}
+
+function onMessage(m) {
+  const isNew = !seen.has(m.id);
+  render(m);
+  if (m.mine || !isNew) return;
+  composing("");
+  lastIncoming = m;
+  if (me.is_elder) {
+    $("#elder-replay").disabled = false;
+    playMessage(m);
+  }
+}
+
+function presence(online) {
+  const others = fam.members.filter((m) => m.id !== me.id && online.includes(m.id)).map((m) => m.name);
+  $("#presence").textContent = others.length ? `● ${others.join(", ")}` : "";
+}
+
+function composing(text) { $("#composing").textContent = text; }
+function notice(text) { $("#notice").textContent = text; }
+
+// ---- messages ------------------------------------------------------------
+
+function render(m) {
+  let el = seen.get(m.id);
+  if (!el) {
+    el = $("#msg-tpl").content.firstElementChild.cloneNode(true);
+    seen.set(m.id, el);
+    $("#thread").append(el);
+  }
+  el.classList.toggle("mine", m.mine);
+  el.classList.toggle("from-elder", m.from.generation === 0);
+  const who = m.from.address_as ? `${m.from.name} · ${m.from.address_as}` : m.from.name;
+  $(".from", el).textContent = m.mine ? w("you_said") : who;
+  $(".say", el).textContent = m.text;
+  $(".say", el).lang = m.lang.slice(0, 2);
+
+  const orig = $(".orig", el);
+  orig.hidden = !m.translated;
+  if (m.translated) {
+    orig.textContent = `${m.original_lang_name.split(" · ").pop()}: ${m.original_text}`;
+    orig.lang = m.original_lang.slice(0, 2);
+  }
+
+  const real = $(".play-real", el), voice = $(".play-voice", el);
+  real.hidden = !m.original_url;
+  real.textContent = m.mine ? "▶ My voice" : `▶ ${m.from.name}'s voice`;
+  real.onclick = () => queue(() => play(m.original_url, real));
+  voice.hidden = m.mine || (!m.translated && !!m.original_url);
+  voice.textContent = me.is_elder ? `▶ ${w("listen").replace("…", "")}` : `▶ In ${m.lang_name.split(" · ").pop()}`;
+  voice.onclick = () => queue(() => play(m.voice_url, voice));
+
+  const notes = $(".notes", el);
+  notes.replaceChildren();
+  for (const n of m.notes || []) {
+    const li = document.createElement("li");
+    li.className = `note ${n.kind || ""}`;
+    li.textContent = n.text;
+    notes.append(li);
+  }
+  notes.hidden = !notes.children.length;
+
+  const secs = (m.total_ms / 1000).toFixed(1);
+  $(".meta", el).textContent = me.is_elder ? "" :
+    `${new Date(m.ts * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ready in ${secs} s · ₹${m.inr.toFixed(2)}`;
+  el.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+
+// One sound at a time, in order.
+function queue(fn) { playing = playing.then(fn, fn); return playing; }
+
+function play(url, button) {
+  return new Promise((resolve) => {
+    const a = new Audio(url);
+    button && button.classList.add("on");
+    const done = () => { button && button.classList.remove("on"); resolve(); };
+    a.onended = done;
+    a.onerror = done;
+    a.play().catch(done);
+  });
+}
+
+function playMessage(m) {
+  const el = seen.get(m.id);
+  if (m.original_url) queue(() => play(m.original_url, el && $(".play-real", el)));
+  if (m.translated || !m.original_url) queue(() => play(m.voice_url, el && $(".play-voice", el)));
+}
+
+async function send(form) {
+  form.append("m", me.id);
+  const res = await fetch(`/api/families/${famId}/messages`, { method: "POST", body: form });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { notice(res.status === 400 ? w("retry") : (data.error || w("failed"))); return false; }
+  notice("");
+  render(data);
+  return true;
+}
+
+// ---- typing --------------------------------------------------------------
+
+const text = $("#text");
+text.addEventListener("input", () => {
+  const has = !!text.value.trim();
+  $("#send").hidden = !has;
+  $("#mic").hidden = has;
+});
+$("#composer").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const value = text.value.trim();
+  if (!value) return;
+  text.value = "";
+  text.dispatchEvent(new Event("input"));
+  const f = new FormData();
+  f.append("text", value);
+  if (!(await send(f))) { text.value = value; text.dispatchEvent(new Event("input")); }
+});
+
+// ---- recording -----------------------------------------------------------
+
+let rec = null;
+
+async function startRecording(onState) {
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    });
+  } catch { notice(w("mic")); onState("idle"); return; }
+
+  const chunks = [];
+  const mr = new MediaRecorder(stream);
+  const ctx = new AudioContext();
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 1024;
+  ctx.createMediaStreamSource(stream).connect(analyser);
+  const buf = new Float32Array(analyser.fftSize);
+  const t0 = performance.now();
+  let speechMs = 0, quietSince = null, last = t0, raf = 0;
+
+  rec = { stop: () => mr.state === "recording" && mr.stop() };
+  mr.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  mr.onstop = async () => {
+    cancelAnimationFrame(raf);
+    stream.getTracks().forEach((t) => t.stop());
+    ctx.close();
+    rec = null;
+    document.body.style.setProperty("--level", 0);
+    if (speechMs < MIN_SPEECH_MS) { onState("idle"); notice(w("retry")); return; }
+    onState("sending");
+    try {
+      const { wav } = await toWav(new Blob(chunks, { type: mr.mimeType }));
+      const f = new FormData();
+      f.append("audio", new Blob([wav], { type: "audio/wav" }), "message.wav");
+      await send(f);
+    } catch { notice(w("failed")); }
+    onState("idle");
+  };
+
+  const tick = (now) => {
+    analyser.getFloatTimeDomainData(buf);
+    let sum = 0;
+    for (const x of buf) sum += x * x;
+    const rms = Math.sqrt(sum / buf.length);
+    document.body.style.setProperty("--level", Math.min(1, rms * 8).toFixed(3));
+    const dt = now - last; last = now;
+    if (rms > SPEECH_LEVEL) { speechMs += dt; quietSince = null; }
+    else if (speechMs >= MIN_SPEECH_MS) { quietSince ??= now; }
+    const tooLong = now - t0 > MAX_SECONDS * 1000;
+    const doneTalking = quietSince !== null && now - quietSince > SILENCE_MS;
+    if (tooLong || doneTalking) { rec && rec.stop(); return; }
+    raf = requestAnimationFrame(tick);
+  };
+  mr.start();
+  onState("recording");
+  raf = requestAnimationFrame(tick);
+}
+
+function setMic(state) {
+  const b = $("#mic");
+  b.dataset.state = state;
+  b.disabled = state === "sending";
+  b.setAttribute("aria-label", state === "recording" ? "Stop and send" : "Record a voice message");
+  $("#text").disabled = state !== "idle";
+  if (state === "sending") composing(w("sending"));
+  else if (state === "idle") composing("");
+}
+
+function setElderMic(state) {
+  const b = $("#elder-mic");
+  b.dataset.state = state;
+  b.disabled = state === "sending";
+  $("#elder-mic-label").textContent =
+    state === "recording" ? w("listening") : state === "sending" ? w("sending") : w("tap");
+}
+
+$("#mic").addEventListener("click", () => (rec ? rec.stop() : startRecording(setMic)));
+$("#elder-mic").addEventListener("click", () => (rec ? rec.stop() : startRecording(setElderMic)));
+$("#elder-replay").addEventListener("click", () => lastIncoming && playMessage(lastIncoming));
+
+boot();

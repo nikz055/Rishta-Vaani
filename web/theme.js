@@ -1,0 +1,27 @@
+// Light by default; a sun/moon button switches to dark and the choice is remembered.
+(function () {
+  const KEY = "rv:theme";
+  const root = document.documentElement;
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch {}
+  if (saved === "dark") root.classList.add("dark");
+
+  function label(btn) {
+    const dark = root.classList.contains("dark");
+    btn.textContent = dark ? "☀" : "☾";
+    btn.setAttribute("aria-label", dark ? "Switch to light colours" : "Switch to dark colours");
+    btn.title = btn.getAttribute("aria-label");
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+      btn.classList.add("theme-toggle");
+      btn.type = "button";
+      label(btn);
+      btn.addEventListener("click", () => {
+        const dark = root.classList.toggle("dark");
+        try { localStorage.setItem(KEY, dark ? "dark" : "light"); } catch {}
+        document.querySelectorAll("[data-theme-toggle]").forEach(label);
+      });
+    });
+  });
+})();

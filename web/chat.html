@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rishta Vaani · Family chat</title>
+  <meta name="theme-color" content="#fbf5ec">
+  <link rel="stylesheet" href="/static/theme.css">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/chat.css">
+</head>
+<body class="chat-page">
+  <!-- Who are you? (when the link has no member) -->
+  <section id="pick" class="pick" hidden>
+    <p class="brand">Rishta Vaani</p>
+    <h1 id="pick-title">Join the family chat</h1>
+    <p class="muted" id="pick-sub">Say who you are. Everyone else will read and hear you in their own language.</p>
+    <form id="join" class="join" autocomplete="off">
+      <label class="field"><span>Your name</span><input id="j-name" required maxlength="30" placeholder="e.g. Meena"></label>
+      <fieldset class="field"><legend>Who are you in the family?</legend><div id="j-rel" class="chips"></div></fieldset>
+      <label class="field"><span>The language you read and hear in</span><select id="j-lang"></select></label>
+      <details class="more"><summary>Pet name (optional)</summary>
+        <label class="field"><span>What the family calls you</span><input id="j-pet" maxlength="20" placeholder="e.g. Annu"></label>
+      </details>
+      <button class="big-go" id="j-go" type="submit">Join</button>
+      <p class="form-error" id="j-err" role="alert"></p>
+    </form>
+    <div id="pick-old" class="pick-old" hidden>
+      <p class="muted">Already in this chat on another phone?</p>
+      <ul id="pick-list" class="pick-list"></ul>
+    </div>
+  </section>
+
+  <!-- First tap: lets the page play sound and use the microphone -->
+  <section id="gate" class="gate" hidden>
+    <p class="brand">Rishta Vaani</p>
+    <h1 id="gate-title"></h1>
+    <p id="gate-sub" class="muted"></p>
+    <button id="gate-go" class="big-go" type="button"></button>
+  </section>
+
+  <div id="app" class="app" hidden>
+    <header class="bar">
+      <div>
+        <p id="fam-name" class="fam-name"></p>
+        <p id="who" class="who"></p>
+      </div>
+      <p id="presence" class="presence" aria-live="polite"></p>
+      <button id="invite-open" class="invite-open" type="button" hidden>+ Invite</button>
+      <button data-theme-toggle></button>
+    </header>
+
+    <aside id="invite" class="invite" hidden>
+      <p><b>Invite your family.</b> Send this one link to the family group. Each person taps it, says who they are and picks their language.</p>
+      <div class="invite-row">
+        <a id="invite-wa" class="invite-btn wa" target="_blank" rel="noopener">Share on WhatsApp</a>
+        <button id="invite-copy" class="invite-btn" type="button">Copy link</button>
+        <button id="invite-close" class="invite-x" type="button" aria-label="Hide">×</button>
+      </div>
+    </aside>
+    <main id="thread" class="thread" aria-live="polite"></main>
+    <p id="composing" class="composing" aria-live="polite"></p>
+    <p id="notice" class="notice" role="status"></p>
+
+    <!-- Everyone except elders -->
+    <form id="composer" class="composer" autocomplete="off">
+      <input id="text" class="text" placeholder="Type in any language…" maxlength="500" aria-label="Message">
+      <button id="send" class="send" type="submit" aria-label="Send" hidden>➤</button>
+      <button id="mic" class="mic" type="button" aria-label="Record a voice message">
+        <span class="mic-dot" aria-hidden="true"></span>
+      </button>
+    </form>
+
+    <!-- Elders: one huge button, no typing -->
+    <section id="elder-bar" class="elder-bar" hidden>
+      <button id="elder-mic" class="elder-mic" type="button">
+        <span class="ring" aria-hidden="true"></span>
+        <span id="elder-mic-label"></span>
+      </button>
+      <button id="elder-replay" class="elder-replay" type="button"></button>
+    </section>
+  </div>
+
+  <template id="msg-tpl">
+    <article class="msg">
+      <p class="from"></p>
+      <p class="say"></p>
+      <p class="orig"></p>
+      <div class="plays">
+        <button type="button" class="play play-real"></button>
+        <button type="button" class="play play-voice"></button>
+      </div>
+      <ul class="notes"></ul>
+      <p class="meta"></p>
+    </article>
+  </template>
+
+  <script src="/static/relations.js"></script>
+  <script src="/static/wav.js"></script>
+  <script src="/static/words.js"></script>
+  <script src="/static/chat.js"></script>
+</body>
+</html>

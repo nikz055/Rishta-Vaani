@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rishta Vaani · One family chat, every language</title>
+  <meta name="description" content="A family voice chat where everyone talks or types in their own language and hears everyone else in theirs, with respect, family words and meaning kept.">
+  <meta name="theme-color" content="#fbf5ec">
+  <link rel="stylesheet" href="/static/theme.css">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/home.css">
+</head>
+<body class="home">
+  <header class="top">
+    <a class="mark" href="/" aria-label="Rishta Vaani home">
+      <span class="mark-glyph" aria-hidden="true">र</span>
+      <span>Rishta Vaani <span class="mark-hi" lang="hi">रिश्ता वाणी</span></span>
+    </a>
+    <nav class="top-nav">
+      <a href="#how">How it works</a>
+      <a href="#keeps">What it keeps</a>
+      <a class="top-cta" href="#start">Start a chat</a>
+      <button data-theme-toggle></button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero: the promise on the left, a real message reaching three people on the right -->
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">For India's families around the world</p>
+        <h1>Oceans apart.<br>Languages apart.<br><em>One family chat.</em></h1>
+        <p class="lede">
+          The grandchildren grew up in English, in New Jersey, London or Dubai.
+          Nani and Nana still speak Hindi, Tamil or Malayalam at home.
+          Rishta Vaani lets each of them talk in their own language and hear the
+          others in theirs, as text and voice, with the respect and the family words kept.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#start">Start your family chat</a>
+          <a class="btn btn-quiet" href="#keeps">See what it keeps →</a>
+        </div>
+        <p class="fine">No app. No account. Works in any phone browser.</p>
+      </div>
+
+      <div class="stage" aria-label="Example: one message reaching three people in their languages">
+        <div class="scene" id="scene">
+          <article class="card card-src" id="src">
+            <header><span class="avatar a-elder" id="src-av">न</span><span id="src-who">Nani · Hindi</span><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></header>
+            <p class="say" id="src-say" lang="hi"></p>
+          </article>
+          <svg class="threads" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M150 0 C150 40, 60 40, 60 80"/>
+            <path d="M150 0 C150 40, 240 40, 240 80"/>
+          </svg>
+          <div class="outs">
+            <article class="card card-out" id="out-a">
+              <header><span class="avatar" id="a-av"></span><span id="a-who"></span></header>
+              <p class="say" id="a-say"></p>
+              <p class="chip-note" id="a-note"></p>
+            </article>
+            <article class="card card-out" id="out-b">
+              <header><span class="avatar" id="b-av"></span><span id="b-who"></span></header>
+              <p class="say" id="b-say"></p>
+              <p class="chip-note" id="b-note"></p>
+            </article>
+          </div>
+        </div>
+        <p class="stage-cap">Real outputs from the app. <button type="button" id="next-scene" class="link-btn">Next example →</button></p>
+      </div>
+    </section>
+
+    <!-- Languages -->
+    <section class="langs" aria-label="Languages">
+      <div class="langs-track">
+        <span lang="hi">हिन्दी</span><span lang="bn">বাংলা</span><span lang="ta">தமிழ்</span><span lang="te">తెలుగు</span><span lang="kn">ಕನ್ನಡ</span><span lang="ml">മലയാളം</span><span lang="mr">मराठी</span><span lang="gu">ગુજરાતી</span><span lang="pa">ਪੰਜਾਬੀ</span><span lang="or">ଓଡ଼ିଆ</span><span>English</span>
+        <span lang="hi" aria-hidden="true">हिन्दी</span><span lang="bn" aria-hidden="true">বাংলা</span><span lang="ta" aria-hidden="true">தமிழ்</span><span lang="te" aria-hidden="true">తెలుగు</span><span lang="kn" aria-hidden="true">ಕನ್ನಡ</span><span lang="ml" aria-hidden="true">മലയാളം</span><span lang="mr" aria-hidden="true">मराठी</span><span lang="gu" aria-hidden="true">ગુજરાતી</span><span lang="pa" aria-hidden="true">ਪੰਜਾਬੀ</span><span lang="or" aria-hidden="true">ଓଡ଼ିଆ</span><span aria-hidden="true">English</span>
+      </div>
+    </section>
+
+    <!-- Why this matters -->
+    <section class="why-sec">
+      <div class="stat">
+        <p class="stat-num">18 million</p>
+        <p class="stat-cap">people born in India live in another country, more than from any other country on earth.<span class="src">UN DESA, International Migrant Stock 2020</span></p>
+      </div>
+      <div class="why-copy">
+        <p class="eyebrow">The quiet cost of moving abroad</p>
+        <h2>The calls get shorter<br>with every generation.</h2>
+        <p>Parents move for work and raise their children in English. The children understand a little of Nani's language, speak less, and soon the weekly call is a parent translating in the middle. Grandparents miss the small daily things, and the grandchildren miss the stories.</p>
+        <p>Rishta Vaani gives every person in the family their own language, in one shared chat, so nobody has to sit in the middle.</p>
+      </div>
+    </section>
+
+    <!-- What plain translation loses, and what this keeps -->
+    <section class="keeps" id="keeps">
+      <p class="eyebrow">Not just translated. Related.</p>
+      <h2>Plain translation gets the words.<br>It loses the family.</h2>
+      <div class="keep-grid">
+        <article class="keep">
+          <h3>Family words</h3>
+          <p class="said" lang="hi">“नानी, आपने खाना खा लिया?”</p>
+          <p class="bad"><span>Plain</span>“<s>Grandma</s>, have you eaten?”</p>
+          <p class="good"><span>Rishta Vaani</span>“Nani, have you eaten?”</p>
+          <p class="why">She is Nani to you, not a generic grandma. Pet names stay too: <em>बेटा</em> to a granddaughter becomes <em>Annu</em>, not “Son”.</p>
+        </article>
+        <article class="keep">
+          <h3>Respect</h3>
+          <p class="said">“Did you eat? Come visit us soon.”</p>
+          <p class="good"><span>Rishta Vaani</span><span lang="hi">“नानी, क्या आपने खाना खाया? जल्दी ही हमारे यहाँ आइएगा।”</span></p>
+          <p class="why">To a grandparent it uses <em>aap</em> and adds "Nani" where a grandchild would, warm, not stiff. To a child it stays affectionate.</p>
+        </article>
+        <article class="keep">
+          <h3>Meaning</h3>
+          <p class="said" lang="hi">“पढ़ाई कैसी चल रही है? दवाई मत भूलना।”</p>
+          <p class="bad"><span>Plain</span>“Don't forget your <s>studies</s>.”</p>
+          <p class="good"><span>Rishta Vaani</span>“Don't forget the medicine.”</p>
+          <p class="why">Every translation is checked against what was said. A lost medicine, “don't” or number is translated again, or flagged, never silently dropped.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Made for Nani -->
+    <section class="nani">
+      <div class="nani-phone" aria-hidden="true">
+        <div class="np-msg"><b>Ananya</b><span lang="hi">नानी, क्या आपने खाना खाया?</span><i>▶ सुनिए</i></div>
+        <div class="np-msg"><b>Karthik</b><span lang="hi">नानी, आज मेरा मैच है!</span><i>▶ सुनिए</i></div>
+        <div class="np-btn" lang="hi">बोलने के लिए दबाएँ</div>
+      </div>
+      <div class="nani-copy">
+        <p class="eyebrow">Made for Nani</p>
+        <h2>One big button.<br>Nothing to learn.</h2>
+        <ul class="ticks">
+          <li><b>New messages play aloud by themselves</b>, the sender's real voice first, then in her language.</li>
+          <li><b>Tap once and talk.</b> It sends on its own when she stops speaking. No typing.</li>
+          <li><b>Large text in her script</b>, no settings, no menus.</li>
+          <li><b>Opens from one link</b> on WhatsApp. No app to install, no password.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="how" id="how">
+      <p class="eyebrow">How it works</p>
+      <h2>Ten seconds to start.</h2>
+      <ol class="steps">
+        <li><span>1</span><h3>Start the chat</h3><p>Your name, who you are in the family, your language. That's it.</p></li>
+        <li><span>2</span><h3>Share one link</h3><p>Send it to the family group on WhatsApp.</p></li>
+        <li><span>3</span><h3>Everyone taps in</h3><p>Each person says who they are and picks their language. Then just talk.</p></li>
+      </ol>
+    </section>
+
+    <!-- Start -->
+    <section class="start" id="start">
+      <form id="start-form" class="start-card" autocomplete="off">
+        <h2>Start your family chat</h2>
+        <label class="field">
+          <span>Your name</span>
+          <input id="s-name" required maxlength="30" placeholder="e.g. Ananya">
+        </label>
+        <fieldset class="field">
+          <legend>Who are you in the family?</legend>
+          <div id="s-rel" class="chips"></div>
+        </fieldset>
+        <label class="field">
+          <span>The language you read and hear in</span>
+          <select id="s-lang"></select>
+        </label>
+        <details class="more">
+          <summary>More (optional)</summary>
+          <label class="field"><span>Family name</span><input id="s-fam" maxlength="40" placeholder="e.g. Sharma family"></label>
+          <label class="field"><span>Your pet name in the family</span><input id="s-pet" maxlength="20" placeholder="e.g. Annu"></label>
+        </details>
+        <button class="btn btn-primary btn-block" id="s-go" type="submit">Start and get the family link</button>
+        <p class="form-error" id="s-err" role="alert"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Speech, translation and voices by Sarvam AI: Saaras, Sarvam Translate, Mayura, Bulbul, language identification and Sarvam 105B.</p>
+    <p>Chats are kept in the server's memory only and disappear when it restarts. Nothing is sold, nothing is used for ads.</p>
+    <p class="foot-links"><a href="/call">Live call (beta)</a> · <a href="/one-screen">One-screen mode</a></p>
+  </footer>
+
+  <script src="/static/relations.js"></script>
+  <script src="/static/home.js"></script>
+</body>
+</html>

@@ -174,7 +174,8 @@
     }
 
     new ResizeObserver(resize).observe(canvas);
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); run(); });
+    // Re-read the colours when the sun/moon toggle switches the theme.
+    new MutationObserver(() => { readColors(); run(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     reduced.addEventListener("change", run);
     document.addEventListener("visibilitychange", run);
 
