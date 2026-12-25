@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 
 from rishta.languages import LANGUAGES
-from rishta.sarvam import SarvamClient
+from rishta.sarvam import wav_duration, SarvamClient
 from rishta.turn import MAX_TRANSLATE_CHARS, TurnError, translation_settings
 
 from rishta import meaning
@@ -33,6 +33,8 @@ except ImportError:  # pragma: no cover - depends on which modules are installed
     relate = None
 
 MAX_TEXT_CHARS = 500
+SHORT_CLIP_SECONDS = 29     # longer recordings go through Dictate
+MAX_STORY_CHARS = 6000     # about three minutes of speech
 GENERATIONS = (0, 1, 2)  # grandparent, parent / aunt / uncle, grandchild
 
 
@@ -147,7 +149,15 @@ def process_message(
     inr = 0.0
     mock = False
 
-    if audio is not None:
+    if audio is not None and (wav_duration(audio) or 0) > SHORT_CLIP_SECONDS:
+        # A long story: Dictate takes recordings far past the 30 s speech-to-text limit.
+        r = client.dictate_long(audio)
+        source_text = (r.data.get("text") or r.data.get("transcript") or "").strip()
+        detected = r.data.get("language_code")
+        stages["dictate"] = r.latency_ms
+        if not source_text:
+            raise TurnError("Couldn't hear any words. Please try again, a little closer to the phone.")
+    elif audio is not None:
         r = client.stt(audio, filename="message.wav", mode="transcribe",
                        language_code="unknown", keyterms=keyterms_for(members))
         source_text = (r.data.get("transcript") or "").strip()
@@ -166,8 +176,9 @@ def process_message(
         stages["detect_language"] = r.latency_ms
     inr += r.inr
     mock |= r.mock
-    if len(source_text) > MAX_TRANSLATE_CHARS:
+    if len(source_text) > MAX_STORY_CHARS:
         raise TurnError("That was too long to translate in one go. Please send it in shorter parts.")
+    long_text = len(source_text) > MAX_TRANSLATE_CHARS   # translated sentence by sentence
 
     # Detection can miss on very short messages; the sender's own language is the fallback.
     source_lang = detected if detected in LANGUAGES else sender.lang
@@ -200,7 +211,7 @@ def process_message(
         least is kept (the first one on a tie) and each listener is warned below."""
         settings = translation_settings(target, source_lang)
         ok_words = [p for m in listeners if m.lang == target for p in m.pet_names]
-        out, cost, was_mock = attempt(target, settings, split=False)
+        out, cost, was_mock = attempt(target, settings, split=long_text)
         if not out:
             return target, out, [], cost, was_mock
         first = best = check(out, target, ok_words)
@@ -209,7 +220,7 @@ def process_message(
             retries.append(("sentence by sentence", settings, True))
         alt = other_model(settings, target)
         if alt:
-            retries.append(("with a second model", alt, False))
+            retries.append(("with a second model", alt, long_text))
         notes: list[dict] = []
         used = ""
         for how, s, split in retries if not first.ok else ():

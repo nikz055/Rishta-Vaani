@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const famId = location.pathname.split("/").filter(Boolean).pop();
 const params = new URLSearchParams(location.search);
 
-const MAX_SECONDS = 28;          // the speech service takes up to 30 s per message
+const MAX_SECONDS = 180;         // up to 3 minutes: long stories go through Dictate
 const SILENCE_MS = 1400;         // stop by itself after this much quiet, once speech was heard
 const MIN_SPEECH_MS = 400;
 const SPEECH_LEVEL = 0.035;      // RMS above this counts as speech

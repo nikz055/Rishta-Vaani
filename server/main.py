@@ -21,6 +21,8 @@ from server.family import FamilyHub
 from server.limits import RateLimiter, visitor_id
 from server.rooms import MAX_AUDIO_BYTES, RoomHub
 
+STORY_AUDIO_BYTES = 6 * 1024 * 1024   # about 3 minutes of 16 kHz mono WAV: long stories go through Dictate
+
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
 
@@ -116,9 +118,9 @@ def create_app(
             return _error(429, "Lots of messages in a short time. Please wait a few minutes.")
         data = None
         if audio is not None:
-            data = await audio.read(MAX_AUDIO_BYTES + 1)
-            if len(data) > MAX_AUDIO_BYTES:
-                return _error(413, "That recording is too long. Please keep it under 30 seconds.")
+            data = await audio.read(STORY_AUDIO_BYTES + 1)
+            if len(data) > STORY_AUDIO_BYTES:
+                return _error(413, "That recording is too long. Please keep it under 3 minutes.")
             if not data:
                 return _error(400, "The recording was empty.")
         try:

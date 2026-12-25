@@ -13,6 +13,7 @@ from pathlib import Path
 IST = timezone(timedelta(hours=5, minutes=30))
 
 STT_PER_MIN = 0.49                      # billed per second
+DICTATE_PER_MIN = 0.50                  # Dictate, pay as you go
 TTS_PER_1K_CHARS = {"bulbul:v4-flash": 2.00, "bulbul:v3": 3.00}
 TRANSLATE_PER_1K_CHARS = 2.00
 LID_PER_1K_CHARS = 0.35
@@ -31,6 +32,10 @@ class BudgetExceeded(RuntimeError):
 def stt_cost(seconds: float | None) -> float:
     billed = STT_MAX_REST_SECONDS if seconds is None else math.ceil(seconds)
     return billed * STT_PER_MIN / 60
+
+
+def dictate_cost(seconds: float | None) -> float:
+    return round(((seconds or 180) / 60) * DICTATE_PER_MIN, 4)
 
 
 def tts_cost(text: str, model: str) -> float:

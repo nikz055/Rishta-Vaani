@@ -151,6 +151,52 @@ class SarvamClient:
             mock_data={"request_id": "mock", "transcript": mock_text, "language_code": language_code},
         )
 
+    # ---- Dictate: long recordings (over 30 s) as a job ----------------------
+
+    def dictate_long(self, audio: bytes, language_code: str = "auto", filename: str = "story.wav",
+                     timeout_s: float = 150, poll_s: float = 4) -> Result:
+        """Finished text of a recording up to an hour long: create a job, wait, read, delete.
+        Returns the job's result: {"text", "transcript", "language_code", ...}."""
+        form = {"language_code": language_code, "mode": "transcribe"}
+        seconds = wav_duration(audio)
+
+        def run() -> httpx.Response:
+            h = self._headers()
+            made = self.http.post("/v2/dictate/jobs", headers=h, data=form,
+                                  files={"file": (filename, audio)}, timeout=120)
+            if made.status_code >= 400:
+                return made
+            job_id = made.json()["job_id"]
+            end = time.monotonic() + timeout_s
+            job = {}
+            while time.monotonic() < end:
+                time.sleep(poll_s)
+                got = self.http.get(f"/v2/dictate/jobs/{job_id}", headers=h)
+                if got.status_code >= 400:
+                    return got
+                job = got.json()
+                if job.get("job_state") in ("Completed", "Failed"):
+                    break
+            state = job.get("job_state")
+            if state in ("Completed", "Failed"):
+                self.http.delete(f"/v2/dictate/jobs/{job_id}", headers=h)
+            if state == "Completed":
+                return httpx.Response(200, json=job.get("result") or {})
+            if state == "Failed":
+                return httpx.Response(502, text=json.dumps(job.get("error") or {}))
+            return httpx.Response(504, text="dictate job did not finish in time")
+
+        return self._call(
+            "dictate",
+            form,
+            audio,
+            estimate=cost.dictate_cost(seconds),
+            send=run,
+            actual_cost=lambda _d: cost.dictate_cost(seconds),
+            mock_data={"text": "बेटा, आज मैं तुम्हें अपनी शादी की कहानी सुनाती हूँ। हम गाँव में रहते थे।",
+                       "transcript": "", "language_code": "hi-IN"},
+        )
+
     # ---- Mayura: translation ---------------------------------------------
 
     def translate(

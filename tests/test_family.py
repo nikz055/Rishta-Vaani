@@ -172,3 +172,17 @@ def test_one_person_starts_and_others_join_by_one_link(web):
     assert [m["name"] for m in info["members"]] == ["Ananya", "Meena"]
     assert web.post(f"/api/families/{fam['id']}/members", json={"name": "", "gender": "x"}).status_code == 400
     assert web.post("/api/families/nope/members", json=nani).status_code == 404
+
+
+def test_a_long_story_goes_through_dictate(client):
+    fam = members()
+    p = process_message(client, fam[0], fam, audio=silent_wav(45))
+    assert "dictate" in p.stages_ms and "speech_to_text" not in p.stages_ms
+    assert p.source_text.startswith("बेटा")
+    assert p.deliveries["1"].translated and p.deliveries["2"].translated
+
+
+def test_a_short_clip_still_uses_speech_to_text(client):
+    fam = members()
+    p = process_message(client, fam[0], fam, audio=silent_wav(5))
+    assert "speech_to_text" in p.stages_ms and "dictate" not in p.stages_ms

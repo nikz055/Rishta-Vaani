@@ -29,6 +29,9 @@ and as voice. The sender's real voice can always be played too.
   line to open the call with in hers, written in English letters underneath with audio at
   normal and slow speed, so a grandchild can say the first sentence to her themselves.
   Sarvam 105B writes it; Sarvam Transliterate gives the English letters; Bulbul speaks it.
+- **Long stories.** Voice messages can run to 3 minutes. Anything over 30 seconds goes
+  through Sarvam Dictate, so Nani can tell the whole story of her wedding and everyone
+  hears it in their own language (a 44 s Hindi story: ready in about 8 s).
 - **Elders get a simple screen:** new messages play aloud by themselves, words are large,
   and one big button records a reply that sends itself when they stop talking. No typing,
   no app, no account.
@@ -62,11 +65,11 @@ talk or type ─► Saaras v4 / text language ID   what was said, and in which l
 - **Private by default.** The turn log keeps timings and costs only, never what was said.
   Audio is not stored.
 
-Sarvam products used: Saaras (speech to text, and spoken-language detection), text language
-identification (typed messages, including Hindi typed in English letters), Mayura
-(translation into Indian languages), Sarvam Translate (into English and between Indian
-languages), Sarvam 105B (rewrites that keep family words and respect), Bulbul (text to
-speech), and Sarvam Prism in the API tests under `spikes/`.
+Sarvam products used: Saaras (speech to text, and spoken-language detection), Dictate
+(voice messages over 30 seconds), Mayura / Sarvam Translate (translation, transliteration for
+the English-letters line, and language identification of typed messages), Sarvam 105B
+(rewrites that keep family words and respect, and the Before-you-call summary), Bulbul
+(text to speech), and Sarvam Prism in the API tests under `spikes/`.
 
 ## Run it
 
