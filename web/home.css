@@ -15,7 +15,7 @@
 .home a { color: inherit; }
 .home h1, .home h2, .home h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.015em; margin: 0; }
 .home h2 { font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.1rem); line-height: 1.08; }
-.home section { padding: clamp(3.5rem, 2rem + 6vw, 7rem) clamp(1.25rem, 5vw, 4.5rem); max-width: 1240px; margin: 0 auto; }
+.home section { padding: clamp(2.25rem, 1.25rem + 2.5vw, 4rem) clamp(1.25rem, 5vw, 4.5rem); max-width: 1240px; margin: 0 auto; }
 
 .eyebrow {
   font-size: var(--step--1); font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase;
@@ -114,7 +114,7 @@
 
 /* ---- languages marquee ---- */
 .langs { padding-top: 0 !important; padding-bottom: 0 !important; max-width: none !important; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-.langs-track { display: flex; gap: 2.75rem; width: max-content; animation: slide 38s linear infinite; font-family: var(--font-display); font-size: clamp(1.4rem, 1rem + 1.6vw, 2.2rem); color: var(--muted); padding: 1.25rem 0; }
+.langs-track { display: flex; gap: 2rem; width: max-content; animation: slide 38s linear infinite; font-family: var(--font-display); font-size: clamp(1.4rem, 1rem + 1.6vw, 2.2rem); color: var(--muted); padding: 0.9rem 0; border-block: 1px solid var(--line); }
 @keyframes slide { to { transform: translateX(-50%); } }
 
 /* ---- keeps ---- */
