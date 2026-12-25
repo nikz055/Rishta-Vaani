@@ -143,3 +143,10 @@ def test_turn_endpoint_rejects_bad_input_with_a_readable_message(tmp_path):
     r = web.post("/api/turn", files={"audio": ("e.wav", b"", "audio/wav")},
                  data={"source": "hi-IN", "target": "en-IN"})
     assert r.status_code == 400 and "empty" in r.json()["error"]
+
+
+def test_indian_to_indian_uses_sarvam_translate():
+    from rishta.turn import translation_settings
+    assert translation_settings("ta-IN", "hi-IN")["model"] == "sarvam-translate:v1"
+    assert translation_settings("hi-IN", "en-IN")["model"] == "mayura:v1"
+    assert translation_settings("en-IN", "hi-IN")["model"] == "sarvam-translate:v1"

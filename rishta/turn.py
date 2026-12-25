@@ -13,7 +13,7 @@ from rishta.sarvam import SarvamClient
 MAX_TRANSLATE_CHARS = 1000  # the translation API's limit per request
 
 
-def translation_settings(target: str) -> dict:
+def translation_settings(target: str, source: str | None = None) -> dict:
     """Which translation model to use for a target language.
 
     Into English, Mayura's everyday style often answers in Hindi written in Latin
@@ -25,7 +25,11 @@ def translation_settings(target: str) -> dict:
     classic style uses the elder's own words ("क्या आपने आज अपनी दवा ठीक से ली?") and
     still keeps the respectful form and the speaker's gender.
     """
-    if target == "en-IN":
+    Between two Indian languages Mayura kept English words and even lost the
+    meaning (Hindi "दवाई समय पर लेना" came out in Tamil as something about medicine
+    fading), so those pairs also go through Sarvam Translate.
+    """
+    if target == "en-IN" or (source is not None and source != "en-IN"):
         return {"model": "sarvam-translate:v1", "mode": "formal"}
     return {"model": "mayura:v1", "mode": "classic-colloquial"}
 
@@ -75,7 +79,7 @@ def translate_turn(
     if len(heard) > MAX_TRANSLATE_CHARS:
         raise TurnError("That was too long to translate in one go. Please say it in shorter parts.")
 
-    settings = translation_settings(target)
+    settings = translation_settings(target, source)
     gender = speaker_gender if settings["model"].startswith("mayura") else None
     tr = client.translate(heard, source, target, speaker_gender=gender, **settings)
     translated = (tr.data.get("translated_text") or "").strip()

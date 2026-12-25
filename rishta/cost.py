@@ -15,6 +15,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 STT_PER_MIN = 0.49                      # billed per second
 TTS_PER_1K_CHARS = {"bulbul:v4-flash": 2.00, "bulbul:v3": 3.00}
 TRANSLATE_PER_1K_CHARS = 2.00
+LID_PER_1K_CHARS = 0.35
 TOKENS_PER_1M = {                       # (input, output)
     "sarvam-105b": (10.0, 25.0),
     "sarvam-105b-conversations": (10.0, 25.0),
@@ -38,6 +39,10 @@ def tts_cost(text: str, model: str) -> float:
 
 def translate_cost(text: str) -> float:
     return len(text) * TRANSLATE_PER_1K_CHARS / 1000
+
+
+def lid_cost(text: str) -> float:
+    return len(text) * LID_PER_1K_CHARS / 1000
 
 
 def token_cost(model: str, input_tokens: int, output_tokens: int) -> float:
