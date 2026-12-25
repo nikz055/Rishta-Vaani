@@ -2,7 +2,7 @@
 
 [![Rishta Vaani landing page](docs/landing.png)](https://rishta-vaani.onrender.com)
 
-**Oceans apart. Languages apart. Still talking like family.**
+**Stop translating for your family. Let them talk.**
 
 Translation that knows who you are talking to.
 
