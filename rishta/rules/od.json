@@ -62,5 +62,15 @@
     {"forms": ["ନଅ"], "value": 9, "confidence": "high"},
     {"forms": ["ଦଶ"], "value": 10, "confidence": "high"}
   ],
-  "number_suffixes": []
+  "number_suffixes": [],
+  "health": [
+    {"concept": "medicine", "forms": ["ଔଷଧ", "ଓଷୁଧ", "ବଟିକା"], "confidence": "low"},
+    {"concept": "doctor", "forms": ["ଡାକ୍ତର"], "confidence": "low"},
+    {"concept": "hospital", "forms": ["ଡାକ୍ତରଖାନା", "ହସ୍ପିଟାଲ"], "confidence": "low"},
+    {"concept": "pain", "forms": ["ଯନ୍ତ୍ରଣା", "ବିନ୍ଧା"], "confidence": "low"},
+    {"concept": "fever", "forms": ["ଜ୍ୱର"], "confidence": "low"}
+  ],
+  "vocative_gender": [
+    {"female": "ଝିଅ", "male": "ପୁଅ", "confidence": "low"}
+  ]
 }

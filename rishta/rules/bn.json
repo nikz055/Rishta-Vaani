@@ -76,5 +76,15 @@
   ],
   "number_suffixes": [
     {"forms": ["টা", "টি", "টো", "টে", "জন"], "confidence": "medium", "note": "Counters after a number: একটা, দুটো, তিনজন."}
+  ],
+  "health": [
+    {"concept": "medicine", "forms": ["ওষুধ", "ঔষধ", "ট্যাবলেট", "বড়ি"], "confidence": "low"},
+    {"concept": "doctor", "forms": ["ডাক্তার", "চিকিৎসক"], "confidence": "low"},
+    {"concept": "hospital", "forms": ["হাসপাতাল"], "confidence": "low"},
+    {"concept": "pain", "forms": ["ব্যথা", "যন্ত্রণা"], "confidence": "low"},
+    {"concept": "fever", "forms": ["জ্বর"], "confidence": "low"}
+  ],
+  "vocative_gender": [
+    {"female": "মেয়ে", "male": "ছেলে", "confidence": "low"}
   ]
 }

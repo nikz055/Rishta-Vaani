@@ -67,5 +67,15 @@
     {"forms": ["નવ"], "value": 9, "confidence": "high"},
     {"forms": ["દસ"], "value": 10, "confidence": "high"}
   ],
-  "number_suffixes": []
+  "number_suffixes": [],
+  "health": [
+    {"concept": "medicine", "forms": ["દવા", "ગોળી"], "confidence": "low"},
+    {"concept": "doctor", "forms": ["ડૉક્ટર", "ડોક્ટર", "વૈદ્ય"], "confidence": "low"},
+    {"concept": "hospital", "forms": ["હોસ્પિટલ", "દવાખાન"], "confidence": "low"},
+    {"concept": "pain", "forms": ["દુખ", "પીડા"], "confidence": "low"},
+    {"concept": "fever", "forms": ["તાવ"], "confidence": "low"}
+  ],
+  "vocative_gender": [
+    {"female": "દીકરી", "male": "દીકરા", "confidence": "low"}
+  ]
 }

@@ -45,5 +45,17 @@
     {"forms": ["half"], "value": 0.5, "confidence": "medium"},
     {"forms": ["twice"], "value": 2, "confidence": "medium"}
   ],
-  "number_suffixes": []
+  "number_suffixes": [],
+  "health": [
+    {"concept": "medicine", "forms": ["medicine", "medicines", "medication", "medications", "tablet", "tablets", "pill", "pills", "dose", "doses", "insulin", "syrup"], "confidence": "medium"},
+    {"concept": "doctor", "forms": ["doctor", "doctors", "doc", "physician"], "confidence": "medium"},
+    {"concept": "hospital", "forms": ["hospital", "hospitals", "clinic"], "confidence": "medium"},
+    {"concept": "pain", "forms": ["pain", "pains", "ache", "aches", "aching", "hurt", "hurts", "hurting", "sore"], "confidence": "medium"},
+    {"concept": "fever", "forms": ["fever", "temperature"], "confidence": "medium"}
+  ],
+  "vocative_gender": [
+    {"female": "daughter", "male": "son", "confidence": "medium"},
+    {"female": "granddaughter", "male": "grandson", "confidence": "medium"},
+    {"female": "girl", "male": "boy", "confidence": "medium"}
+  ]
 }

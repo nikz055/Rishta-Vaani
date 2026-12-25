@@ -60,6 +60,7 @@ class Message:
             "original_lang": self.result.source_lang,
             "original_lang_name": LANGUAGES[self.result.source_lang],
             "notes": d.notes,
+            "may_have_lost": d.lost,
             "original_url": f"{base}/original" if self.original_audio else None,
             "voice_url": f"{base}/voice?m={member_id}",
             "stages_ms": self.result.stages_ms,

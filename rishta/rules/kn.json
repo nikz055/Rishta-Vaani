@@ -64,5 +64,16 @@
     {"forms": ["ಒಂಬತ್ತು"], "value": 9, "confidence": "high"}
   ],
   "number_suffixes": [],
-  "omitted": "ಏಳು (7, also 'get up') and ಹತ್ತು (10, also 'climb') are left out of number_words: a politeness rewrite of the verb would look like a changed number."
+  "omitted": "ಏಳು (7, also 'get up') and ಹತ್ತು (10, also 'climb') are left out of number_words: a politeness rewrite of the verb would look like a changed number.",
+  "health": [
+    {"concept": "medicine", "forms": ["ಔಷಧ", "ಮಾತ್ರೆ", "ಮದ್ದು"], "confidence": "low"},
+    {"concept": "doctor", "forms": ["ಡಾಕ್ಟರ್", "ವೈದ್ಯ"], "confidence": "low"},
+    {"concept": "hospital", "forms": ["ಆಸ್ಪತ್ರೆ"], "confidence": "low"},
+    {"concept": "pain", "forms": ["ನೋವು", "ನೋವ"], "confidence": "low"},
+    {"concept": "fever", "forms": ["ಜ್ವರ"], "confidence": "low"}
+  ],
+  "vocative_gender": [
+    {"female": "ಮಗಳೇ", "male": "ಮಗನೇ", "confidence": "low"},
+    {"female": "ಮಗಳು", "male": "ಮಗ", "confidence": "low"}
+  ]
 }

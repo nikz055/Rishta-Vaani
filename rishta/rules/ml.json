@@ -66,5 +66,17 @@
     {"forms": ["ഒമ്പത്", "ഒൻപത്"], "value": 9, "confidence": "high"},
     {"forms": ["പത്ത്"], "value": 10, "confidence": "high"}
   ],
-  "number_suffixes": []
+  "number_suffixes": [],
+  "health": [
+    {"concept": "medicine", "forms": ["മരുന്ന", "ഗുളിക", "ഇൻസുലിൻ"], "confidence": "low"},
+    {"concept": "doctor", "forms": ["ഡോക്ടർ", "വൈദ്യ"], "confidence": "low"},
+    {"concept": "hospital", "forms": ["ആശുപത്രി", "ഹോസ്പിറ്റൽ"], "confidence": "low"},
+    {"concept": "pain", "forms": ["വേദന"], "confidence": "low"},
+    {"concept": "fever", "forms": ["പനി"], "confidence": "low"}
+  ],
+  "vocative_gender": [
+    {"female": "മോളേ", "male": "മോനേ", "confidence": "low"},
+    {"female": "മോളെ", "male": "മോനെ", "confidence": "low"},
+    {"female": "മകളേ", "male": "മകനേ", "confidence": "low"}
+  ]
 }

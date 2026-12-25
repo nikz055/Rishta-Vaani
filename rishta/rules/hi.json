@@ -84,5 +84,15 @@
     {"forms": ["ढाई"], "value": 2.5, "confidence": "high"},
     {"forms": ["आधा", "आधी"], "value": 0.5, "confidence": "medium"}
   ],
-  "number_suffixes": []
+  "number_suffixes": [],
+  "health": [
+    {"concept": "medicine", "forms": ["दवा", "दवाई", "दवाइ", "दवाओं", "गोली", "गोलियां", "गोलियाँ", "इंसुलिन", "मेडिसिन", "सिरप"], "confidence": "medium"},
+    {"concept": "doctor", "forms": ["डॉक्टर", "डाक्टर", "वैद्य"], "confidence": "medium"},
+    {"concept": "hospital", "forms": ["अस्पताल", "हॉस्पिटल", "दवाखान"], "confidence": "medium"},
+    {"concept": "pain", "forms": ["दर्द", "पीड़ा"], "confidence": "medium"},
+    {"concept": "fever", "forms": ["बुखार", "ज्वर"], "confidence": "medium"}
+  ],
+  "vocative_gender": [
+    {"female": "बेटी", "male": "बेटा", "confidence": "medium", "fix_for": ["male"], "note": "बेटा is said lovingly to girls too, so only बेटी to a boy is changed."}
+  ]
 }

@@ -16,6 +16,17 @@ network: `check.py` reads the JSON files in this folder.
   reports changed numbers, negation and names, so a politeness rewrite can be
   checked against the version it replaced.
 
+Two more lists in each file are used by `rishta/meaning.py`, which compares
+every translation with what the sender actually said:
+
+- `health`: words for medicine, doctor, hospital, pain and fever, by `concept`.
+  Indian-language forms match as word beginnings (மருந்தை counts as மருந்);
+  English forms match whole words, also inside Indian-language text.
+- `vocative_gender`: a kin word used to call a child, as a `female` / `male`
+  pair (Tamil மகளே / மகனே). When the listener's gender contradicts the word,
+  it is swapped. `fix_for: ["male"]` limits the swap to one direction (Hindi
+  बेटा is said lovingly to girls too, so only बेटी to a boy is changed).
+
 Each finding has `kind`, `found`, `why`, `suggestion`, `severity` and
 `confidence`. `error` and `warning` mean the turn should be rewritten; `info`
 is a style note only.
