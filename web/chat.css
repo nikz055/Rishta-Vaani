@@ -381,3 +381,47 @@ body:not(.elder) .composer { padding-top: 0.5rem; padding-bottom: max(env(safe-a
 body:not(.elder) .how summary, body:not(.elder) .meta { font-family: var(--font-mono); }
 body:not(.elder) .how summary { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; }
 body:not(.elder) .meta { font-size: 0.66rem; letter-spacing: 0.04em; }
+
+/* ================= chat motion ================= */
+.msg.fresh { animation: msgin 0.55s var(--ease-out) both; }
+.msg.fresh.mine { animation-name: msgin-mine; }
+@keyframes msgin { from { opacity: 0; transform: translateX(-22px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes msgin-mine { from { opacity: 0; transform: translateX(22px) scale(0.97); } to { opacity: 1; transform: none; } }
+.msg.fresh::before { animation: tone-grow 0.6s var(--ease-out) both; transform-origin: top; }
+@keyframes tone-grow { from { transform: scaleY(0); } to { transform: none; } }
+.say .wd { display: inline-block; opacity: 0; transform: translateY(0.35em); filter: blur(3px);
+  animation: wd-in 0.45s var(--ease-out) forwards; animation-delay: calc(0.18s + var(--i) * 45ms); }
+body.elder .say .wd { animation-delay: calc(0.2s + var(--i) * 70ms); }
+@keyframes wd-in { to { opacity: 1; transform: none; filter: none; } }
+.msg.fresh .orig, .msg.fresh .plays, .msg.fresh .how, .msg.fresh .meta, .msg.fresh .notes { animation: fade 0.5s ease 0.55s both; }
+
+/* someone is typing or speaking: three bouncing dots */
+.composing:not(:empty)::before {
+  width: 0.4em; height: 0.4em; margin: 0 1.35em 0 0.1em; vertical-align: middle; animation: dots3 1.2s ease-in-out infinite;
+  box-shadow: 0.6em 0 0 var(--marigold), 1.2em 0 0 var(--marigold);
+}
+@keyframes dots3 {
+  0%, 100% { transform: none; box-shadow: 0.6em 0 0 var(--marigold), 1.2em 0 0 var(--marigold); }
+  20% { transform: translateY(-0.28em); box-shadow: 0.6em 0.28em 0 var(--marigold), 1.2em 0.28em 0 var(--marigold); }
+  45% { transform: none; box-shadow: 0.6em -0.28em 0 var(--marigold), 1.2em 0 0 var(--marigold); }
+  70% { transform: none; box-shadow: 0.6em 0 0 var(--marigold), 1.2em -0.28em 0 var(--marigold); }
+}
+
+/* the mic breathes gently so it reads as the main action */
+.mic:not([data-state="recording"]):not([data-state="sending"]) { animation: mic-halo 3.4s ease-in-out infinite; }
+@keyframes mic-halo { 0%, 100% { box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--child) 45%, transparent); }
+  50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--child) 12%, transparent), 0 8px 20px -6px color-mix(in srgb, var(--child) 45%, transparent); } }
+.mic:active { transform: scale(0.94); }
+
+/* request cards pop in, and flash green when someone says yes */
+.ask:not([hidden]) { animation: pop 0.5s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes pop { from { opacity: 0; transform: scale(0.92) translateY(6px); } to { opacity: 1; transform: none; } }
+.ask.done { animation: yes 0.9s ease both; }
+@keyframes yes { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+
+.how[open] .how-steps, .how[open] .cmp { animation: fade 0.35s ease both; }
+.presence { animation: fade 0.4s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .msg.fresh, .msg.fresh::before, .say .wd, .msg.fresh * , .mic, .ask, .composing::before { animation: none !important; opacity: 1; transform: none; filter: none; }
+}

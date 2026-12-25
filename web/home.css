@@ -360,3 +360,64 @@
   .threads path.flow { display: none; }
   .flow.run li, .flow.run li::after { animation: none; }
 }
+
+/* ================= panels: each section sits in its own framed box ================= */
+.home main > section.why-sec, .home main > section.keeps, .home main > section.pipe, .home main > section.proof,
+.home main > section.more, .home main > section.nani, .home main > section.how {
+  width: min(1180px, calc(100% - 2 * clamp(0.75rem, 3vw, 2.5rem)));
+  margin: 0 auto clamp(1rem, 2vw, 1.5rem);
+  padding: clamp(1.6rem, 1rem + 2.6vw, 3.25rem);
+  background: var(--card); border: 1px solid var(--line); border-radius: clamp(20px, 2vw, 28px);
+  box-shadow: var(--shadow-1); position: relative; overflow: hidden;
+}
+/* cards inside a panel sit on paper, so they still read as cards */
+.home main > section.why-sec > *, .home main > section.keeps > *, .home main > section.pipe > *, .home main > section.proof > *,
+.home main > section.more > *, .home main > section.nani > *, .home main > section.how > * { --card: var(--bg); }
+/* a thin saffron rule along the top edge of each panel */
+.home main > section.why-sec::before, .home main > section.keeps::before, .home main > section.pipe::before, .home main > section.proof::before,
+.home main > section.more::before, .home main > section.nani::before, .home main > section.how::before {
+  content: ""; position: absolute; left: clamp(1.6rem, 1rem + 2.6vw, 3.25rem); top: 0; width: 56px; height: 3px; border-radius: 0 0 3px 3px;
+  background: linear-gradient(90deg, var(--elder), var(--marigold));
+}
+.home main > section.langs { padding-block: clamp(1.25rem, 2.5vw, 2rem); }
+.home main > section.start { padding-top: clamp(1rem, 2vw, 2rem); }
+.motion .home main > section.rv-panel { opacity: 0; transform: translateY(26px); transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out); }
+.motion .home main > section.rv-panel.in { opacity: 1; transform: none; }
+
+/* ---- the loom ---- */
+.loom { margin: 1.6rem 0 0.4rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 0.6rem 1.2rem 1.1rem; box-shadow: var(--shadow-1); }
+.loom canvas { display: block; width: 100%; height: 190px; }
+.loom-cap { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; align-items: start; transition: opacity 0.3s ease; }
+.loom.swap .loom-cap { opacity: 0; }
+.loom-cap p { margin: 0; display: grid; gap: 0.25rem; }
+.loom-cap .mid { text-align: center; }
+.loom-cap .end { text-align: right; }
+.loom-cap span { font: 500 0.68rem/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.loom-cap b { font-weight: 650; font-size: 1.02rem; line-height: 1.4; }
+.loom-in { color: var(--elder-ink); }
+.loom-out { color: var(--child-ink); }
+@media (max-width: 760px) {
+  .loom canvas { height: 150px; }
+  .loom-cap { grid-template-columns: 1fr; text-align: left; }
+  .loom-cap .mid, .loom-cap .end { text-align: left; }
+}
+
+/* ---- scroll line, back to top, our own cursor ---- */
+.fx-line { position: fixed; z-index: 80; left: 0; top: 0; width: 100%; height: 3px; transform-origin: 0 50%; transform: scaleX(0);
+  background: linear-gradient(90deg, var(--elder), var(--marigold)); pointer-events: none; }
+.fx-up { position: fixed; z-index: 70; right: 1.25rem; bottom: 1.25rem; width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); font-size: 1.15rem; box-shadow: var(--shadow-2);
+  opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity 0.3s, transform 0.3s var(--ease-out); }
+.fx-up.on { opacity: 1; transform: none; pointer-events: auto; }
+@media (pointer: fine) {
+  html.own-cursor, html.own-cursor * { cursor: none !important; }
+  html.own-cursor input, html.own-cursor textarea, html.own-cursor select, html.own-cursor [contenteditable] { cursor: text !important; }
+}
+.fx-dot, .fx-ring { position: fixed; z-index: 9999; left: 0; top: 0; pointer-events: none; border-radius: 50%; will-change: transform; }
+.fx-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--elder); }
+.fx-ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1.5px solid color-mix(in srgb, var(--elder) 55%, transparent);
+  transition: width 0.25s var(--ease-out), height 0.25s var(--ease-out), margin 0.25s var(--ease-out), background 0.25s, scale 0.15s; }
+.fx-ring.hot { width: 58px; height: 58px; margin: -29px 0 0 -29px; background: color-mix(in srgb, var(--elder) 9%, transparent); border-color: color-mix(in srgb, var(--elder) 35%, transparent); }
+.fx-ring.down { scale: 0.82; }
+.fx-dot.off, .fx-ring.off { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .loom canvas { display: none; } }

@@ -252,12 +252,31 @@ function connect() {
 function onMessage(m) {
   const isNew = !seen.has(m.id);
   render(m);
+  if (isNew) arrive(seen.get(m.id), m);
   if (m.mine || !isNew) return;
   composing("");
   lastIncoming = m;
   if (me.is_elder) {
     $("#elder-replay").disabled = false;
     playMessage(m);
+  }
+}
+
+// A message that arrives live slides in, and its words appear one after another.
+function arrive(el, m) {
+  if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  el.classList.remove("fresh"); void el.offsetWidth; el.classList.add("fresh");
+  const say = $(".say", el);
+  const parts = (m.text || "").split(/(\s+)/);
+  if (parts.length > 120) return;
+  say.textContent = "";
+  let n = 0;
+  for (const p of parts) {
+    if (!p) continue;
+    if (/^\s+$/.test(p)) { say.append(p); continue; }
+    const s = document.createElement("span");
+    s.className = "wd"; s.style.setProperty("--i", n++); s.textContent = p;
+    say.append(s);
   }
 }
 
