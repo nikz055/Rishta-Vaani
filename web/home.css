@@ -245,3 +245,15 @@
 .feat-ex span { color: var(--ink); font-size: 1.1rem; font-weight: 600; }
 .feat-ex em { font-size: 0.95rem; }
 @media (max-width: 960px) { .more-grid { grid-template-columns: 1fr; } .feat, .feat-lead, .feat:nth-child(2) { grid-column: auto; } }
+
+/* Inside every message */
+.flow { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.9rem; }
+.flow li { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 1.1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.flow li b { font-size: 1.08rem; }
+.flow li span { color: var(--muted); font-size: 0.92rem; }
+.flow li:not(:last-child)::after { content: "→"; position: absolute; right: -0.85rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 700; z-index: 1; }
+.flow-more { margin: 1.2rem 0 0; color: var(--muted); max-width: 46rem; }
+@media (max-width: 860px) {
+  .flow { grid-template-columns: 1fr; gap: 1.1rem; }
+  .flow li:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -1.05rem; transform: translateX(-50%); }
+}

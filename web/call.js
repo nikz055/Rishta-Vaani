@@ -514,7 +514,7 @@ function renderChild() {
   mic.setAttribute("aria-label", call.recording ? "Tap to send" : "Tap to speak");
 
   const n = call.history.length;
-  $("c-total").textContent = n ? `This call: ₹${call.callInr.toFixed(3)} · ${n} turn${n === 1 ? "" : "s"}` : "";
+  $("c-total").textContent = n ? `${n} turn${n === 1 ? "" : "s"} this call` : "";
   $("c-empty").hidden = n > 0;
   renderVisuals();
 }

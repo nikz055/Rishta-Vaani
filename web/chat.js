@@ -319,7 +319,7 @@ function render(m) {
 
   const secs = (m.total_ms / 1000).toFixed(1);
   $(".meta", el).textContent = me.is_elder ? "" :
-    `${new Date(m.ts * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ready in ${secs} s · ₹${m.inr.toFixed(2)}`;
+    `${new Date(m.ts * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ready in ${secs} s`;
   el.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
@@ -340,7 +340,8 @@ function renderHow(el, m) {
   const p = typeof m.same_meaning === "number" ? ` · Sarvam Prism: ${Math.round(m.same_meaning * 100)}% same meaning` : "";
   steps.push(`meaning checked word by word${p}`);
   steps.push("voiced by Sarvam Bulbul");
-  $(".how-steps", box).textContent = steps.join(" → ") + ".";
+  const cost = typeof m.inr === "number" ? ` Cost ₹${m.inr.toFixed(2)}.` : "";
+  $(".how-steps", box).textContent = steps.join(" → ") + "." + cost;
   const btn = $(".cmp", box), out = $(".cmp-out", box);
   btn.onclick = async () => {
     btn.disabled = true;
