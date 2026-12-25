@@ -238,7 +238,7 @@ function connect() {
     else if (ev.type === "composing_done") composing("");
     else if (ev.type === "request") onRequest(ev.message_id, ev.request);
     else if (ev.type === "presence") presence(ev.online);
-    else if (ev.type === "members") { fam.members = ev.members; updatePrep(); notice(`${ev.members[ev.members.length - 1].name} joined the chat`); }
+    else if (ev.type === "members") { fam.members = ev.members; updatePrep(); notice(`${ev.members[ev.members.length - 1].name} joined the chat`, true); }
     else if (ev.type === "error") fatal(ev.message);
   };
   ws.onclose = () => {
@@ -267,7 +267,13 @@ function presence(online) {
 }
 
 function composing(text) { $("#composing").textContent = text; }
-function notice(text) { $("#notice").textContent = text; }
+function notice(text, info = false) {
+  const n = $("#notice");
+  n.textContent = text;
+  n.classList.toggle("info", info);
+  clearTimeout(notice.timer);
+  if (info) notice.timer = setTimeout(() => { if (n.textContent === text) n.textContent = ""; }, 4000);
+}
 
 // ---- messages ------------------------------------------------------------
 
