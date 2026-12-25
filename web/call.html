@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffdf8">
+  <title>Rishta Vaani · Call</title>
+  <link rel="stylesheet" href="/static/call.css">
+</head>
+<body>
+  <!-- First tap: unlocks sound and asks for the microphone, then joins the call. -->
+  <div id="gate" class="gate">
+    <button id="gate-btn" class="gate-btn" type="button"></button>
+    <p id="gate-note" class="gate-note" role="status"></p>
+  </div>
+
+  <!-- The elder's screen: one button, big words, nothing to set. -->
+  <main id="elder" class="elder-screen" hidden>
+    <div class="e-top">
+      <span id="e-conn" class="e-conn" role="status" aria-live="polite"></span>
+      <button id="e-reconnect" class="e-reconnect" type="button"></button>
+    </div>
+    <section class="e-words" aria-live="polite">
+      <p id="e-message" class="e-message"></p>
+      <p id="e-mine" class="e-mine"></p>
+    </section>
+    <div class="e-bottom">
+      <button id="e-mic" class="e-mic" type="button">
+        <span class="mic-icon" aria-hidden="true"></span>
+      </button>
+      <p id="e-status" class="e-status" role="status" aria-live="assertive"></p>
+      <p id="e-sub" class="e-sub"></p>
+    </div>
+  </main>
+
+  <!-- The grandchild's screen: captions both ways, timing and cost per turn. -->
+  <main id="grandchild" class="child-screen" hidden>
+    <header class="c-top">
+      <div>
+        <h1>Rishta Vaani</h1>
+        <p id="c-langs" class="c-langs"></p>
+      </div>
+      <div class="c-status">
+        <span id="c-mock" class="badge" hidden>Mock mode: no real calls</span>
+        <span id="c-conn" class="c-conn" role="status" aria-live="polite"></span>
+        <span id="c-peer" class="c-peer"></span>
+        <button id="c-reconnect" class="c-btn" type="button">Reconnect</button>
+        <button id="c-copy" class="c-btn" type="button">Copy elder's link</button>
+      </div>
+    </header>
+
+    <section class="c-talk">
+      <button id="c-mic" class="c-mic" type="button" aria-label="Tap to speak">
+        <span class="mic-icon" aria-hidden="true"></span>
+      </button>
+      <p id="c-status" class="c-status-line" role="status" aria-live="polite"></p>
+      <p id="c-notice" class="c-notice" role="alert"></p>
+    </section>
+
+    <section class="c-feed-wrap">
+      <div class="c-feed-head">
+        <h2>Conversation</h2>
+        <span id="c-total" class="c-total"></span>
+      </div>
+      <ol id="c-feed" class="c-feed"></ol>
+      <p id="c-empty" class="c-empty">Nothing yet. When the elder joins, tap the button, speak, and tap again to send.</p>
+    </section>
+    <footer class="c-foot"><a href="/one-screen">One-screen mode</a> · <a href="/">New call</a></footer>
+  </main>
+
+  <template id="c-turn-tpl">
+    <li class="turn">
+      <div class="who"></div>
+      <p class="heard"></p>
+      <p class="translated"></p>
+      <div class="meta"></div>
+      <button class="replay" type="button" hidden>Play again</button>
+    </li>
+  </template>
+
+  <script src="/static/wav.js"></script>
+  <script src="/static/words.js"></script>
+  <script src="/static/call.js"></script>
+</body>
+</html>

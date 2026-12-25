@@ -97,3 +97,6 @@ select {
 @media (max-width: 600px) {
   .turn { max-width: 100%; }
 }
+
+.mode-link { margin: 0.35rem 0 0; font-size: 0.9rem; color: var(--muted); }
+.mode-link a { color: var(--child); }

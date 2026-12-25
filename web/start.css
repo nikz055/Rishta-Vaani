@@ -1,0 +1,34 @@
+.new-call, .links {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1.5rem; max-width: 760px; margin: 0 auto;
+}
+.new-call h2, .links h2 { margin: 0; font-size: 1.35rem; }
+.lead { color: var(--muted); margin: 0.4rem 0 1.2rem; }
+.new-call .people { margin-bottom: 1.2rem; }
+fieldset.person { margin: 0; align-items: stretch; }
+fieldset.person legend { font-weight: 700; font-size: 1.1rem; padding: 0 0.3rem; }
+fieldset.elder legend { color: var(--elder); }
+fieldset.child legend { color: var(--child); }
+fieldset.person label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; color: var(--muted); }
+
+.create, .secondary {
+  font: inherit; font-size: 1.05rem; font-weight: 600; padding: 0.7rem 1.4rem; border-radius: 999px;
+  border: none; background: var(--child); color: #fff; cursor: pointer;
+}
+.secondary { background: #fff; color: var(--ink); border: 1px solid var(--line); margin-top: 0.5rem; }
+
+.link-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+  padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 0.75rem;
+}
+.link-row.elder { border-left: 6px solid var(--elder); }
+.link-row.child { border-left: 6px solid var(--child); }
+.link-row strong { display: block; margin-bottom: 0.25rem; }
+.link-row code { font-size: 0.85rem; word-break: break-all; color: var(--muted); }
+.link-actions { display: flex; gap: 0.5rem; }
+.link-actions button, .link-actions a {
+  font: inherit; font-size: 0.9rem; padding: 0.35rem 0.9rem; border-radius: 999px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; text-decoration: none;
+}
+.small { font-size: 0.85rem; color: var(--muted); }
+main > .mode-link { text-align: center; margin-top: 1.5rem; }
