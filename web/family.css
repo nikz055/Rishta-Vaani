@@ -12,10 +12,10 @@
   --reader: var(--child); /* the colour of whoever is reading: strand b */
 }
 :root.dark {
-  --plum: #f0abfc;  --plum-ink: #f5d0fe;  --plum-soft: #35163a;
-  --indigo: #5eead4; --indigo-ink: #99f6e4; --indigo-soft: #0f2e2b;
-  --amber: #f2c14e; --amber-ink: #f6d27c; --amber-soft: #3a2c10;
-  --kept-ink: #f2c14e;
+  --plum: #d6a4df;  --plum-ink: #e6c6ec;  --plum-soft: #2d1f30;
+  --indigo: #7cc7b8; --indigo-ink: #a9dccf; --indigo-soft: #172a26;
+  --amber: #e9b45a; --amber-ink: #f0ca86; --amber-soft: #33291a;
+  --kept-ink: #e9b45a;
 }
 .m-1 { --tone: var(--elder);  --tone-ink: var(--elder-ink);  --tone-soft: var(--elder-soft); }
 .m-2 { --tone: var(--child);  --tone-ink: var(--child-ink);  --tone-soft: var(--child-soft); }

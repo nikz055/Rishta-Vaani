@@ -548,3 +548,19 @@ html:not(.motion) .ad-btn { opacity: 0; } html:not(.motion) .ad-done { opacity: 
 @media (prefers-reduced-motion: reduce) {
   .g-direct { opacity: 1; } .c-a { opacity: 0; } .c-b { opacity: 1; }
 }
+
+/* dark: cards inside a panel sit one step lighter, not darker */
+:root.dark .home main > section.why-sec > *, :root.dark .home main > section.keeps > *, :root.dark .home main > section.pipe > *, :root.dark .home main > section.proof > *,
+:root.dark .home main > section.more > *, :root.dark .home main > section.nani > *, :root.dark .home main > section.how > * { --card: var(--card-2); }
+:root.dark .home main > section.why-sec, :root.dark .home main > section.keeps, :root.dark .home main > section.pipe, :root.dark .home main > section.proof,
+:root.dark .home main > section.more, :root.dark .home main > section.nani, :root.dark .home main > section.how { background: linear-gradient(180deg, #1e1a17, #1a1714); }
+:root.dark .g-face { box-shadow: 0 8px 22px -8px rgb(0 0 0 / 0.7); }
+:root.dark .n-mid .g-face { background: #5d554d; }
+:root.dark .stat.hi { background: color-mix(in srgb, var(--marigold) 10%, var(--card-2)); }
+:root.dark .np { background: #0b0a09; box-shadow: 0 0 0 1px rgb(255 240 225 / 0.08), 0 34px 70px -28px rgb(0 0 0 / 0.8); }
+:root.dark .chips li { background: var(--card-2); }
+/* dark: light tones carry dark text, so the white-on-pastel combinations stay readable */
+:root.dark .np-news { color: var(--on-tone); }
+:root.dark .np-mic svg { stroke: var(--on-tone); }
+:root.dark .n-nani .g-face, :root.dark .n-kid .g-face { color: var(--on-tone); }
+:root.dark .ad-btn { background: var(--ink); color: var(--bg); }

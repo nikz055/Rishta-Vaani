@@ -566,3 +566,40 @@ select:hover { border-color: var(--tone); }
   --radius-lg: 18px;
 }
 .mono { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* ---- lamp-lit (dark): warm charcoal instead of cold blue-black, softer saffron and indigo ---- */
+:root.dark {
+  --bg: #13110f;
+  --card: #1c1916;
+  --card-2: #252119;
+  --glass: rgb(28 25 22 / 0.62);
+  --glass-strong: rgb(28 25 22 / 0.88);
+  --ink: #f2ebe3;
+  --muted: #a89e93;
+  --line: rgb(242 235 227 / 0.09);
+  --line-strong: rgb(242 235 227 / 0.17);
+
+  --elder: #ec8a50;
+  --elder-ink: #f3b083;
+  --elder-soft: #2e2018;
+  --elder-glow: #3d2416;
+  --elder-glow-2: #241810;
+  --child: #a3a9ef;
+  --child-ink: #c6c9f6;
+  --child-soft: #22213a;
+  --child-glow: #221f30;
+  --child-glow-2: #19171f;
+  --on-tone: #15120f;
+
+  --marigold: #e9b45a;
+  --marigold-glow: #3a2e17;
+  --focus: #c6c9f6;
+  --ok: #8fd4a6;
+  --wait: #e9b45a;
+  --danger: #ec9a8e;
+  --danger-soft: #341d19;
+  --rec: #e8796a;
+
+  --shadow-1: inset 0 1px 0 rgb(255 240 225 / 0.035), 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 24px -14px rgb(0 0 0 / 0.6);
+  --shadow-2: inset 0 1px 0 rgb(255 240 225 / 0.04), 0 2px 4px rgb(0 0 0 / 0.45), 0 20px 44px -20px rgb(0 0 0 / 0.7);
+}

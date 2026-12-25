@@ -140,7 +140,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
    chat-look.js adds it above the play buttons and lights a strand while it plays.
    (Same look as family.css, which this page does not load.) */
 :root { --kept-ink: #7a4f00; }
-:root.dark { --kept-ink: #fbbf24; }
+:root.dark { --kept-ink: #e9b45a; }
 .braid { position: relative; --braid-w: 2.75px; }
 .braid svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .braid path { fill: none; stroke-width: var(--braid-w); stroke-linecap: round; stroke-linejoin: round; }
