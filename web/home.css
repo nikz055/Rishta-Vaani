@@ -589,3 +589,7 @@ html.motion .feat-q .fq-card { opacity: 0; transform: translateY(10px); transiti
 html.motion .feat-q.in .fq-card, html.motion .in .feat-q .fq-card { opacity: 1; transform: none; }
 html.motion .feat-q .fq-en { transition-delay: 0.5s; }
 @media (max-width: 960px) { .feat-q { grid-column: auto; flex-direction: column; align-items: stretch; } .fq-copy { flex: none; } .fq-demo { grid-template-columns: 1fr; } }
+
+.sample-cta { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px dashed var(--line-strong); text-align: center; }
+.sample-cta > p:first-child { margin: 0 0 0.6rem; font-weight: 600; }
+.sample-cta .fine { margin: 0.6rem 0 0; }

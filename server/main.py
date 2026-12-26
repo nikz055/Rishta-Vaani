@@ -77,6 +77,15 @@ def create_app(
         return {**fam.public(),
                 "links": {mid: f"/f/{fam.id}?m={mid}" for mid in fam.members}}
 
+    @app.post("/api/families/sample")
+    def create_sample_family():
+        try:
+            fam = families.create_sample()
+        except OverflowError as e:
+            return _error(503, str(e))
+        return {**fam.public(),
+                "links": {mid: f"/f/{fam.id}?m={mid}" for mid in fam.members}}
+
     @app.post("/api/families/{family_id}/members")
     async def family_join(family_id: str, member: dict = Body(...)):
         fam = families.get(family_id)

@@ -483,3 +483,11 @@ body.elder .say .wd { animation-delay: calc(0.2s + var(--i) * 70ms); }
   .invite-open { padding: 0 0.75rem; }
   .fam-name { font-size: 1.05rem; }
 }
+
+/* Sample family: open another person's screen in a new tab */
+.sample-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.45rem 0.9rem;
+  font-size: 0.8rem; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--card); }
+.sample-bar a { padding: 0.2rem 0.65rem; border-radius: 999px; border: 1px solid var(--line-strong);
+  color: var(--ink); text-decoration: none; white-space: nowrap; }
+.sample-bar a:hover { border-color: var(--elder); }
+body.elder .sample-bar { font-size: 0.85rem; }

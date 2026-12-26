@@ -111,6 +111,7 @@ class Family:
     preps: dict = field(default_factory=dict)
     bulletins: dict = field(default_factory=dict)  # member id -> {"key", "data", "voice"}
     questions: dict = field(default_factory=dict)  # question id -> the day's question
+    sample: bool = False  # made by "Open a sample family", for people trying the app
 
     def question_text(self, qid: str, member_id: str) -> str:
         q = self.questions.get(qid) if qid else None
@@ -119,7 +120,7 @@ class Family:
         return q["text"].get(member_id) or q["en"]
 
     def public(self) -> dict:
-        return {"id": self.id, "name": self.name,
+        return {"id": self.id, "name": self.name, "sample": self.sample,
                 "members": [m.public() for m in self.members.values()]}
 
 
@@ -133,6 +134,14 @@ def _member(m: dict) -> Member:
         address_as=str(m.get("address_as", "")).strip()[:20],
         pet_names=tuple(str(x).strip()[:20] for x in (m.get("pet_names") or ()) if str(x).strip())[:3],
     )
+
+
+SAMPLE_MEMBERS = [
+    {"name": "Ananya", "gender": "female", "generation": 2, "lang": "en-IN", "pet_names": ["Annu"]},
+    {"name": "Meena", "gender": "female", "generation": 0, "lang": "hi-IN", "address_as": "Nani"},
+    {"name": "Karthik", "gender": "male", "generation": 2, "lang": "ta-IN"},
+    {"name": "Rahul", "gender": "male", "generation": 1, "lang": "en-IN", "address_as": "Mama"},
+]
 
 
 class FamilyHub:
@@ -155,6 +164,12 @@ class FamilyHub:
             built[member.id] = member
         fam = Family(id=_id(6), name=(name or "Our family").strip()[:40], members=built)
         self.families[fam.id] = fam
+        return fam
+
+    def create_sample(self) -> Family:
+        """A ready-made family, so someone trying the app can start in one tap."""
+        fam = self.create("Sharma family", SAMPLE_MEMBERS)
+        fam.sample = True
         return fam
 
     def add_member(self, fam: Family, data: dict) -> Member:

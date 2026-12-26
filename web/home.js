@@ -89,3 +89,21 @@ play(0);
 timer = setInterval(() => { at += 1; play(at); }, 7000);
 $("#next-scene").addEventListener("click", next);
 start();
+
+// "Try a sample family": a ready-made family, opened as Ananya, for people testing the app.
+document.querySelectorAll("[data-sample]").forEach((b) => b.addEventListener("click", async () => {
+  const label = b.textContent;
+  b.disabled = true;
+  b.textContent = "Opening…";
+  try {
+    const res = await fetch("/api/families/sample", { method: "POST" });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Couldn't open the sample family.");
+    const first = data.members[0].id;
+    rememberMe(data.id, first);
+    location.href = `/f/${data.id}?m=${first}`;
+  } catch (x) {
+    b.textContent = x.message;
+    setTimeout(() => { b.textContent = label; b.disabled = false; }, 3500);
+  }
+}));

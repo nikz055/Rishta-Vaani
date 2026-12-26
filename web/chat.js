@@ -215,9 +215,29 @@ async function enter() {
     $("#invite-open").addEventListener("click", showInvite);
     if (params.get("new") || fam.members.length < 2) showInvite();
   }
+  if (fam.sample) showSampleBar();
   await loadHistory();
   connect();
   loadQuestion();
+}
+
+// In a sample family, anyone can open another person's screen in a new tab and talk to themselves.
+function showSampleBar() {
+  const bar = $("#sample-bar");
+  bar.textContent = "";
+  const lead = document.createElement("span");
+  lead.textContent = "Sample family. Open as";
+  bar.append(lead);
+  for (const m of fam.members) {
+    if (m.id === me.id) continue;
+    const a = document.createElement("a");
+    a.href = `/f/${famId}?m=${m.id}`;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = `${m.address_as || m.name}, ${m.lang_name}`;
+    bar.append(a);
+  }
+  bar.hidden = false;
 }
 
 // ---- a question a day for the elder: her answer reaches everyone in their language ----

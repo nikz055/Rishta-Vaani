@@ -237,3 +237,21 @@ def test_how_it_was_made_and_plain_comparison(web):
     assert r.status_code == 200 and "plain" in r.json()
     # the sender's own copy wasn't translated
     assert web.get(f"{base}/messages/{m['id']}/plain", params={"m": nani["id"]}).status_code == 400
+
+
+def test_sample_family_is_ready_to_use(web):
+    data = web.post("/api/families/sample").json()
+    assert data["sample"] is True
+    names = [m["name"] for m in data["members"]]
+    assert names == ["Ananya", "Meena", "Karthik", "Rahul"]
+    nani = next(m for m in data["members"] if m["name"] == "Meena")
+    assert nani["is_elder"] and nani["address_as"] == "Nani"
+    assert set(data["links"]) == {m["id"] for m in data["members"]}
+    got = web.get(f"/api/families/{data['id']}").json()
+    assert got["sample"] is True
+
+
+def test_ordinary_family_is_not_a_sample(web):
+    data = web.post("/api/families", json={"name": "Ours", "members": [
+        {"name": "Asha", "gender": "female", "generation": 2, "lang": "en-IN"}]}).json()
+    assert data["sample"] is False
