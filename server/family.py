@@ -227,8 +227,9 @@ class FamilyHub:
         client = self.get_client()
         sender = fam.members[msg.sender_id]
         members = list(fam.members.values())
-        english = next((d.text for d in msg.result.deliveries.values() if d.lang == "en-IN"), "")
-        found = find_request(client, sender, members, msg.result.source_text, english)
+        copies = {mid: d.text for mid, d in msg.result.deliveries.items() if d.lang == "en-IN"}
+        english = next(iter(copies.values()), "")
+        found = find_request(client, sender, members, msg.result.source_text, english, copies)
         if found is None:
             return
         to, task_en, reply_en, inr = found

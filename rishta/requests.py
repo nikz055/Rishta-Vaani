@@ -60,8 +60,12 @@ def _prompt(sender: Member, members: list[Member], text: str) -> list[dict]:
         for m in members if m.id != sender.id)
     system = (
         "You read one message from a family chat and decide whether it asks a family member to DO "
-        "something (bring, buy, call, send, visit, tell someone, remember to do). Greetings, news, "
+        "something for someone (bring, buy, call, send, visit, tell someone). Greetings, news, "
         "feelings and simple questions like 'did you eat?' or 'how are you?' are NOT requests. "
+        "Care and advice about the listener's own life are NOT requests either: 'take your medicine', "
+        "'eat on time', 'sleep early', 'study well', 'wear a sweater'. "
+        "If the message only says a general word like beta, बेटा or dear and does not name who should "
+        "do it, use [\"anyone\"]. "
         "Reply with JSON only: "
         '{"request": true|false, "to": ["<id>", ...] or ["anyone"], '
         '"task": "<what to do, in English, as an instruction to that person, under 15 words>", '
@@ -110,13 +114,43 @@ def _mock_find(sender: Member, members: list[Member], text: str):
     return None
 
 
+def named_in(member: Member, text: str, copies: dict[str, str]) -> bool:
+    """Is this person actually named in the message, not only guessed from "beta"?
+
+    The original counts when the name is written there. The copies sent to other people count
+    too (a name written as राहुल shows as "Rahul" in English), but never the copy sent to the
+    person themself: there "बेटा" may already have become their own pet name."""
+    words = [w.lower() for w in (member.name, member.address_as, *member.pet_names) if w]
+    def has(t: str) -> bool:
+        t = (t or "").lower()
+        return any(re.search(rf"(?<!\w){re.escape(w)}(?!\w)", t) for w in words)
+    return has(text) or any(has(t) for mid, t in copies.items() if mid != member.id)
+
+
+def _only_named(found, sender: Member, members: list[Member], text: str, copies: dict[str, str]):
+    """Keep a card only for people the message names. With one other person in the family
+    there is nobody else it could mean."""
+    to, task, promise = found
+    others = [m for m in members if m.id != sender.id]
+    if not to or len(others) <= 1:
+        return found
+    by_id = {m.id: m for m in others}
+    to = [x for x in to if named_in(by_id[x], text, copies)]
+    return (to, task, promise) if to else None
+
+
 def find_request(client: SarvamClient, sender: Member, members: list[Member], text: str,
-                 english: str = "") -> tuple[list[str], str, str, float] | None:
-    """(to_ids, task, reply, cost) if the message asks someone to do something, else None."""
+                 english: str = "", copies: dict[str, str] | None = None
+                 ) -> tuple[list[str], str, str, float] | None:
+    """(to_ids, task, reply, cost) if the message asks someone to do something, else None.
+
+    copies: the English copy of the message sent to each listener, by member id."""
+    copies = copies or {}
     if not looks_like_request(text, english):
         return None
     if getattr(getattr(client, "s", None), "mock", False):
         found = _mock_find(sender, members, english or text)
+        found = found and _only_named(found, sender, members, text, copies)
         return (*found, 0.0) if found else None
     try:
         r = client.chat(_prompt(sender, members, text), model=MODEL, max_tokens=200, temperature=0.1)
@@ -126,6 +160,7 @@ def find_request(client: SarvamClient, sender: Member, members: list[Member], te
         found = _parse(chat_text(r), sender, members)
     except SarvamError:
         found = None
+    found = found and _only_named(found, sender, members, text, copies)
     return (*found, r.inr) if found else None
 
 

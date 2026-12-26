@@ -49,3 +49,28 @@ def test_card_then_promise_reaches_the_asker(web):
     assert web.post(f"{base}/messages/{m['id']}/accept", params={"m": karthik["id"]}).status_code == 409
     # a promise is not itself a new request
     assert next(x for x in hist(karthik) if x["id"] == r.json()["id"])["request"] is None
+
+
+def test_a_card_only_for_someone_the_message_names():
+    from rishta.requests import named_in, _only_named
+    fam = members()                       # Meena (Nani), Ananya (Annu), Karthik
+    nani, ananya, karthik = fam
+    # "बेटा, दवाई मत भूलना" reached Ananya as "Annu, don't forget...": her pet name was put in
+    # for her, so it doesn't count as naming her; Karthik is not named at all.
+    copies = {"1": "Annu, don't forget your medicine."}
+    assert not named_in(ananya, "बेटा, दवाई मत भूलना", copies)
+    assert not named_in(karthik, "बेटा, दवाई मत भूलना", copies)
+    assert _only_named((["2"], "Take one pill", "OK"), nani, fam, "बेटा, दवाई मत भूलना", copies) is None
+    # Named in the copy someone else got (राहुल → "Rahul"), or written in the original.
+    assert named_in(karthik, "कार्तिक से कहना", {"1": "Tell Karthik to call me."})
+    assert named_in(ananya, "Annu, please call me", {})
+    # "anyone" stays, and with only one other person there is nobody else it could mean.
+    assert _only_named(([], "Call Nani", "OK"), nani, fam, "बेटा, फोन करना", {}) == ([], "Call Nani", "OK")
+    assert _only_named((["2"], "Call Nani", "OK"), nani, fam[:3:2], "बेटा, फोन करना", {}) == (["2"], "Call Nani", "OK")
+
+
+def test_reminder_with_only_beta_makes_no_card(client):
+    fam = members()
+    # Offline finder: the pet name only shows up in Ananya's own copy, so no card.
+    assert find_request(client, fam[0], fam, "बेटा, दवाई मत भूलना", "Annu, don't forget your medicine.",
+                        {"1": "Annu, don't forget your medicine."}) is None
