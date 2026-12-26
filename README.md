@@ -57,8 +57,11 @@ talk or type ─► Saaras v4 / language ID     what was said, and in which lang
 | Document AI | Photos of letters and invitations |
 | Token Factory | The elder's daily family news |
 
-Each message records the time and cost of every step (about ₹0.10 for a short message). Paid
-calls are capped per day and cached. Nothing that was said is logged, and audio is not stored.
+Each message records the time and cost of every step (about ₹0.10 for a short message), and
+paid calls are capped per day and cached. Chats, voices and photos are kept in the server's
+memory (the last 300 messages per family) so the family can scroll back and replay the real
+voice; they are not written to disk yet, so a server restart clears them. The cost log keeps
+timings only, never what was said.
 
 ## Does it help?
 
