@@ -215,6 +215,8 @@ async function enter() {
     $("#invite-open").addEventListener("click", showInvite);
     $("#voice-open").hidden = false;
     $("#voice-open").addEventListener("click", showOwnVoice);
+    $("#letter-open").hidden = false;
+    $("#letter-open").addEventListener("click", showLetter);
     if (params.get("new") || fam.members.length < 2) showInvite();
   }
   if (fam.sample) showSampleBar();
@@ -724,4 +726,22 @@ function showOwnVoice() {
     };
     mr.start();
   });
+}
+
+// ---- the weekly family letter --------------------------------------------------
+
+async function showLetter() {
+  const box = $("#letter");
+  box.hidden = false;
+  $("#letter-close").onclick = () => { box.hidden = true; };
+  $("#letter-text").textContent = "Writing this week's letter…";
+  $("#letter-text").lang = me.lang.slice(0, 2);
+  $("#letter-by").textContent = "";
+  try {
+    const r = await fetch(`/api/families/${famId}/letter?m=${me.id}`);
+    const d = await r.json();
+    if (!r.ok) { $("#letter-text").textContent = d.error || "Couldn't write the letter. Please try again."; return; }
+    $("#letter-text").textContent = d.text || "Nothing new from the family this week yet.";
+    $("#letter-by").textContent = d.text ? "Written by a Sarvam agent from this week's messages, in your language. It only retells what was said." : "";
+  } catch { $("#letter-text").textContent = "Couldn't write the letter. Please try again."; }
 }

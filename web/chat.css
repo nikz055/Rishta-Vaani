@@ -495,3 +495,6 @@ body.elder .sample-bar { font-size: 0.85rem; }
 .ov-consent { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.85rem; line-height: 1.4; margin: 0 0 0.75rem; }
 .ov-consent input { margin-top: 0.2rem; }
 .ov-status { font-size: 0.85rem; color: var(--muted); }
+
+/* the weekly letter */
+.letter-text { white-space: pre-line; line-height: 1.6; font-size: 1rem; }

@@ -53,6 +53,7 @@
         <p id="presence" class="presence" aria-live="polite"></p>
       </div>
       <button id="prep-open" class="invite-open prep-open" type="button" hidden></button>
+      <button id="letter-open" class="invite-open" type="button" hidden>This week</button>
       <button id="voice-open" class="invite-open" type="button" hidden>Your voice</button>
       <button id="invite-open" class="invite-open" type="button" hidden>+ Invite</button>
       <button data-theme-toggle></button>
@@ -68,6 +69,11 @@
         <button id="invite-copy" class="invite-btn" type="button">Copy link</button>
         <button id="invite-close" class="invite-x" type="button" aria-label="Hide">×</button>
       </div>
+    </aside>
+    <aside id="letter" class="invite letter" hidden aria-live="polite">
+      <div class="q-head"><span class="q-label">This week in your family</span><button id="letter-close" class="invite-x" type="button" aria-label="Hide">×</button></div>
+      <p id="letter-text" class="letter-text"></p>
+      <p id="letter-by" class="ov-status"></p>
     </aside>
     <aside id="ownvoice" class="invite ownvoice" hidden aria-live="polite">
       <p><b>Your messages, in your own voice.</b> Record yourself reading the line below (about 12 seconds). Your family then hears your messages in your voice, in their own language. Your real recording still plays first.</p>

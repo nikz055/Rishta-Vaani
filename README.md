@@ -32,6 +32,7 @@ there is no picker) and gets every message in theirs, as text and voice.
 | **Keeps the relationship** | "Nani" stays Nani, a pet name replaces "son" when Nani writes बेटा to a granddaughter, elders get आप. Each change has a note saying what was kept and why. |
 | **Checks the meaning** | Medicines, numbers and "don't" are checked in every translation, then Sarvam Prism gives a second opinion. If something is still lost, the message says so. |
 | **Made for Nani** | New messages play aloud, words are large, and one big button records a reply. No typing, no app, no account. |
+| **This week** | A short letter for each person, in their language, about what the rest of the family shared this week. |
 | **Your own voice** | Record 12 seconds once (with a consent tick) and your messages are read to Nani in your voice, in Hindi. Turn it off any time. |
 | **English letters** | Hindi under every message also comes in English letters ("Beta, khana khaya?"), for grandkids who understand Hindi but can't read the script. |
 | **Before you call** | Her week in your language, plus a first line to say to her in hers, in English letters with audio. |
@@ -64,6 +65,7 @@ talk or type ─► Saaras v4 / language ID     what was said, and in which lang
 | Dictate | Voice messages over 30 seconds |
 | Document AI | Photos of letters and invitations |
 | Token Factory | The elder's daily family news |
+| Cowork (Managed Agents) | A Sarvam-hosted agent writes each person a weekly "this week in your family" letter in their language, retelling only what was said |
 | Content Studio (voice cloning) | Your messages read to the family in your own voice, after you tick a consent box |
 
 Each message records the time and cost of every step (about ₹0.10 for a short message), and

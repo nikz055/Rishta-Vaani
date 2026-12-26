@@ -329,3 +329,18 @@ def test_own_voice_needs_consent_and_a_proper_clip(web):
     nani = f["members"][1]["id"]
     assert client.get(f"/api/families/{fid}/messages/{m['id']}/voice", params={"m": nani}).status_code == 200
     assert client.delete(url).json() == {"own_voice": False}
+
+
+def test_weekly_letter_retells_the_week(web):
+    client = web
+    f = client.post("/api/families", json={"name": "T", "members": [
+        {"name": "Ananya", "gender": "female", "generation": 2, "lang": "en-IN"},
+        {"name": "Meena", "gender": "female", "generation": 0, "lang": "hi-IN", "address_as": "Nani"}]}).json()
+    fid, ana, nani = f["id"], f["members"][0]["id"], f["members"][1]["id"]
+    empty = client.get(f"/api/families/{fid}/letter", params={"m": nani}).json()
+    assert empty["text"] == ""                                   # nothing said, no letter
+    client.post(f"/api/families/{fid}/messages", data={"m": ana, "text": "I got an A in maths!"})
+    d = client.get(f"/api/families/{fid}/letter", params={"m": nani}).json()
+    assert "Ananya" in d["text"]
+    mine = client.get(f"/api/families/{fid}/letter", params={"m": ana}).json()
+    assert mine["text"] == ""                                    # her own messages are not news to her

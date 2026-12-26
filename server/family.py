@@ -23,6 +23,7 @@ from rishta.message import Member, Processed, photo_text, process_message, strip
 from rishta.bulletin import make_bulletin, todays_items
 from rishta.daily_question import make_question, today_ist
 from rishta.prep import prepare_call, recent_lines
+from rishta.family_letter import week_lines, write_letter
 from rishta.requests import Request, find_request, translate_task
 
 MAX_FAMILIES = 200
@@ -129,6 +130,7 @@ class Family:
     questions: dict = field(default_factory=dict)  # question id -> the day's question
     sample: bool = False  # made by "Open a sample family", for people trying the app
     own_voices: dict = field(default_factory=dict)  # member id -> {"voice_id", "consented_at"}
+    letters: dict = field(default_factory=dict)     # member id -> {"key", "data"}
 
     def question_text(self, qid: str, member_id: str) -> str:
         q = self.questions.get(qid) if qid else None
@@ -352,6 +354,21 @@ class FamilyHub:
         with self._voice_lock:
             msg.voices[member_id] = wav
         return wav
+
+    # ---- the weekly family letter (a Sarvam agent) -----------------------------
+
+    def letter(self, fam: Family, member_id: str) -> dict:
+        """This week's letter for one member, in their language. Kept until a new
+        message arrives, so opening it twice costs nothing."""
+        reader = fam.members[member_id]
+        lines = week_lines(fam, member_id)
+        key = (len(fam.messages), fam.messages[-1].id if fam.messages else "")
+        cached = fam.letters.get(member_id)
+        if cached and cached["key"] == key:
+            return cached["data"]
+        data = write_letter(self.get_client().s, reader, fam, lines)
+        fam.letters[member_id] = {"key": key, "data": data}
+        return data
 
     # ---- your own voice (Content Studio voice cloning) ------------------------
 

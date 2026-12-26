@@ -195,6 +195,16 @@ def create_app(
             return _error(502, f"The speech service returned an error ({e.status}).")
         return Response(wav, media_type="audio/wav")
 
+    @app.get("/api/families/{family_id}/letter")
+    async def family_letter(family_id: str, m: str):
+        fam = families.get(family_id)
+        if fam is None or m not in fam.members:
+            return _error(404, "No such family.")
+        try:
+            return await asyncio.to_thread(families.letter, fam, m)
+        except Exception as e:   # the agent service: say so plainly, keep the chat working
+            return _error(502, f"The letter couldn't be written right now ({type(e).__name__}). Please try again.")
+
     @app.post("/api/families/{family_id}/members/{member_id}/own-voice")
     async def own_voice(family_id: str, member_id: str, audio: UploadFile = File(...),
                         consent: str = Form("")):
