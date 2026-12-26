@@ -36,6 +36,7 @@ there is no picker) and gets every message in theirs, as text and voice.
 | **Your own voice** | Record 12 seconds once (with a consent tick) and your messages are read to Nani in your voice, in Hindi. Turn it off any time. |
 | **English letters** | Hindi under every message also comes in English letters ("Beta, khana khaya?"), for grandkids who understand Hindi but can't read the script. |
 | **Before you call** | Her week in your language, plus a first line to say to her in hers, in English letters with audio. |
+| **Pandit ji's calendar** | Festivals, fasting days and family birthdays, told to each person in their language ("Nani may be fasting today"), with a wish to say to her in English letters. Ask Pandit ji "दिवाली कब है?" by voice: answers come only from the calendar, and horoscopes are politely declined. Dates from Drik Panchang (New Delhi). |
 | **A question a day** | One warm question about her life. She answers by voice and everyone hears it in their language. |
 | **Requests don't get lost** | "Tell Mama to bring my BP medicine" becomes a card for Mama. He taps *I'll do it* and Nani hears the promise in Hindi. |
 | **Stories, photos, news** | Voice messages up to 3 minutes, photos of letters and invitations read aloud, and the family's day retold to Nani. |
