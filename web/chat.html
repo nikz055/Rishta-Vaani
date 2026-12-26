@@ -68,6 +68,11 @@
         <button id="invite-close" class="invite-x" type="button" aria-label="Hide">×</button>
       </div>
     </aside>
+    <aside id="question" class="question" hidden aria-live="polite">
+      <div class="q-head"><span id="q-label" class="q-label"></span><button id="q-close" class="invite-x" type="button" aria-label="Hide">×</button></div>
+      <p id="q-text" class="q-text"></p>
+      <p id="q-status" class="q-status"></p>
+    </aside>
     <aside id="prep" class="prep" hidden aria-live="polite">
       <div class="prep-head"><b id="prep-title"></b><button id="prep-close" class="invite-x" type="button" aria-label="Hide">×</button></div>
       <p id="prep-status" class="prep-status"></p>
@@ -101,6 +106,10 @@
 
     <!-- Elders: one huge button, no typing -->
     <section id="elder-bar" class="elder-bar" hidden>
+      <button id="elder-q" class="elder-q" type="button" hidden>
+        <span id="elder-q-label" class="elder-q-label"></span>
+        <span id="elder-q-text" class="elder-q-text"></span>
+      </button>
       <button id="elder-mic" class="elder-mic" type="button">
         <span class="ring" aria-hidden="true"></span>
         <span id="elder-mic-label"></span>
@@ -114,6 +123,7 @@
     <article class="msg">
       <p class="from"></p>
       <img class="photo" alt="" hidden>
+      <p class="qref" hidden></p>
       <p class="say"></p>
       <p class="orig"></p>
       <div class="plays">

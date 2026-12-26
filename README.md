@@ -42,6 +42,11 @@ and as voice. The sender's real voice can always be played too.
   my BP medicine on Sunday"), Sarvam 105B spots it and that person gets a card in their own
   language with *I'll do it*. Tapping it sends the promise back, so Nani hears "I'll bring your
   BP medicine on Sunday" in Hindi. Ordinary chat never reaches the model.
+- **A question a day for Nani.** Each day the family gets one warm question about her life
+  ("Nani, what made you laugh the most when you were young?"), in each person's language. It
+  goes through the same relationship layer as any message, so she hears it with आप and her own
+  family word. She taps it to hear it, answers by voice, and the answer reaches everyone in
+  their own language, marked as the answer to today's question.
 - **A second opinion on meaning.** After the word rules, Sarvam Prism answers one question about
   each translation: does it say the same thing? If it isn't sure, the message says so. On
   the test lines it caught "throat" turned into "stomach", which the word rules missed.
@@ -147,7 +152,7 @@ answers, so the screens can be tried without an API key or any spending.
 ## Tests
 
 ```bash
-python -m pytest                  # 179 tests, offline: no key, no network, no cost
+python -m pytest                  # 189 tests, offline: no key, no network, no cost
 ```
 
 ## Try the APIs one by one
@@ -171,6 +176,7 @@ python -m rishta.cost                      # what has been spent today
 | `rishta/second_check.py` | The Sarvam Prism second opinion on meaning |
 | `rishta/prep.py` | Before you call: the week's summary and a line to open the call with |
 | `rishta/bulletin.py` | Today's family news for the elder, with a fallback that never drops a number |
+| `rishta/daily_question.py` | A question a day for the elder: picked per family and day, then translated like any message |
 | `rishta/requests.py` | Request cards: who is asked to do what, and the promise sent back |
 | `rishta/rules/` | Rule files and checks for respect, kinship words, and numbers or negation that must not change |
 | `server/` | FastAPI app: family chats and joining, call rooms over WebSockets, the one-screen endpoint, per-visitor limits |

@@ -23,6 +23,7 @@ const EN = {
   reconnecting: "Reconnecting…", retry: "Couldn't hear that clearly. Please try again.",
   failed: "Something went wrong. Please try again.", mic: "Please allow the microphone.",
   ended: "This family chat link no longer works.", you_said: "You said", news: "Today's family news",
+  question: "Today's question",
 };
 const w = (k) => (words && words[k]) || EN[k];
 
@@ -209,7 +210,55 @@ async function enter() {
   }
   await loadHistory();
   connect();
+  loadQuestion();
 }
+
+// ---- a question a day for the elder: her answer reaches everyone in their language ----
+
+let todayQ = null, answering = "";
+
+async function loadQuestion() {
+  try {
+    const res = await fetch(`/api/families/${famId}/question?m=${me.id}`);
+    const q = await res.json();
+    if (!res.ok || !q.id) return;
+    todayQ = q;
+    showQuestion();
+  } catch { /* the chat works without it */ }
+}
+
+function showQuestion() {
+  const q = todayQ;
+  if (!q) return;
+  if (me.is_elder) {
+    const b = $("#elder-q");
+    b.hidden = false;
+    b.classList.toggle("done", q.answered);
+    $("#elder-q-label").textContent = `${q.answered ? "✓ " : ""}${w("question")}`;
+    $("#elder-q-text").textContent = q.text;
+    return;
+  }
+  if (localStorage.getItem(`rv:q-hide:${q.id}`)) return;
+  $("#question").hidden = false;
+  $("#question").classList.toggle("done", q.answered);
+  $("#q-label").textContent = `Today's question for ${q.about}`;
+  $("#q-text").textContent = q.text;
+  $("#q-status").textContent = q.answered
+    ? `${q.about} answered. The answer is in the chat below.`
+    : `Not answered yet. When ${q.about} answers, everyone hears it in their own language.`;
+}
+
+$("#q-close").addEventListener("click", () => {
+  $("#question").hidden = true;
+  if (todayQ) localStorage.setItem(`rv:q-hide:${todayQ.id}`, "1");
+});
+
+$("#elder-q").addEventListener("click", () => {
+  if (!todayQ) return;
+  answering = todayQ.id;           // her next recording is the answer
+  $("#elder-q").classList.add("answering");
+  queue(() => play(todayQ.voice_url, $("#elder-q")));
+});
 
 async function loadHistory() {
   const res = await fetch(`/api/families/${famId}/messages?m=${me.id}`);
@@ -254,6 +303,7 @@ function onMessage(m) {
   const isNew = !seen.has(m.id);
   render(m);
   if (isNew) arrive(seen.get(m.id), m);
+  if (m.answers && todayQ && !todayQ.answered) { todayQ.answered = true; showQuestion(); }
   if (m.mine || !isNew) return;
   composing("");
   lastIncoming = m;
@@ -311,6 +361,12 @@ function render(m) {
   const pic = $(".photo", el);
   pic.hidden = !m.photo_url;
   if (m.photo_url && !pic.src) { pic.src = m.photo_url; pic.alt = "Photo read aloud"; }
+  const qref = $(".qref", el);
+  qref.hidden = !m.answers;
+  if (m.answers) {
+    qref.textContent = m.answers;
+    qref.dataset.label = me.is_elder ? w("question") : "Answering today's question";
+  }
   $(".say", el).textContent = m.text;
   $(".say", el).lang = m.lang.slice(0, 2);
 
@@ -531,7 +587,11 @@ async function startRecording(onState) {
       const { wav } = await toWav(new Blob(chunks, { type: mr.mimeType }));
       const f = new FormData();
       f.append("audio", new Blob([wav], { type: "audio/wav" }), "message.wav");
-      await send(f);
+      if (answering) f.append("q", answering);
+      if (await send(f) && answering) {
+        answering = "";
+        $("#elder-q").classList.remove("answering");
+      }
     } catch { notice(w("failed")); }
     onState("idle");
   };

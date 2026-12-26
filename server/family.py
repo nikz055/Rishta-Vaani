@@ -19,6 +19,7 @@ from fastapi import WebSocket
 from rishta.languages import LANGUAGES
 from rishta.message import Member, Processed, photo_text, process_message, strip_chatter
 from rishta.bulletin import make_bulletin, todays_items
+from rishta.daily_question import make_question, today_ist
 from rishta.prep import prepare_call, recent_lines
 from rishta.requests import Request, find_request, translate_task
 
@@ -43,6 +44,7 @@ class Message:
     original_audio: bytes | None = None
     photo: bytes | None = None
     request: Request | None = None
+    answers: str = ""                           # id of the daily question this answers
     plain: dict = field(default_factory=dict)   # language -> what plain translation gave
     voices: dict = field(default_factory=dict)   # member id -> wav bytes
 
@@ -91,6 +93,7 @@ class Message:
             "original_url": f"{base}/original" if self.original_audio else None,
             "photo_url": f"{base}/photo" if self.photo else None,
             "request": self.request_view(fam, member_id),
+            "answers": fam.question_text(self.answers, member_id),
             "voice_url": f"{base}/voice?m={member_id}",
             "stages_ms": self.result.stages_ms,
             "total_ms": self.result.total_ms,
@@ -106,7 +109,14 @@ class Family:
     messages: list[Message] = field(default_factory=list)
     sockets: dict[str, set] = field(default_factory=dict)
     preps: dict = field(default_factory=dict)
-    bulletins: dict = field(default_factory=dict)  # member id -> {"key", "data", "voice"}    # (viewer, about) -> {"prep", "voices"}
+    bulletins: dict = field(default_factory=dict)  # member id -> {"key", "data", "voice"}
+    questions: dict = field(default_factory=dict)  # question id -> the day's question
+
+    def question_text(self, qid: str, member_id: str) -> str:
+        q = self.questions.get(qid) if qid else None
+        if not q:
+            return ""
+        return q["text"].get(member_id) or q["en"]
 
     def public(self) -> dict:
         return {"id": self.id, "name": self.name,
@@ -162,7 +172,7 @@ class FamilyHub:
 
     async def send(self, fam: Family, sender_id: str, *, audio: bytes | None = None,
                    text: str | None = None, photo: bytes | None = None,
-                   accepting: str | None = None) -> Message:
+                   accepting: str | None = None, answering: str = "") -> Message:
         sender = fam.members[sender_id]
         kind = "photo" if photo else "voice" if audio else "text"
         await self.broadcast(fam, {"type": "composing", "from": sender.name, "kind": kind},
@@ -173,7 +183,8 @@ class FamilyHub:
             await self.broadcast(fam, {"type": "composing_done", "from": sender.name})
             raise
         msg = Message(id=_id(5), sender_id=sender_id, ts=time.time(),
-                      kind=kind, result=result, original_audio=audio, photo=photo)
+                      kind=kind, result=result, original_audio=audio, photo=photo,
+                      answers=answering if answering in fam.questions else "")
         fam.messages.append(msg)
         del fam.messages[:-MAX_MESSAGES]
         for mid in fam.members:
@@ -301,6 +312,56 @@ class FamilyHub:
         wav = base64.b64decode(r.data["audios"][0])
         entry["voices"][slow] = wav
         return wav
+
+    # ---- a question a day for the elder ------------------------------------------
+
+    def question(self, fam: Family, member_id: str) -> dict | None:
+        """Today's question for the family's elder, in this member's language. Made once a day
+        per family, the first time anyone opens the chat."""
+        day = today_ist()
+        q = next((v for v in fam.questions.values() if v["day"] == day), None)
+        if q is None:
+            members = list(fam.members.values())
+            made = make_question(self.get_client(), fam.id, members, day)
+            if made is None:
+                return None
+            # members who joined later get it in their language too, on their first look
+            q = {**made, "id": _id(4), "voices": {}}
+            fam.questions[q["id"]] = q
+            for old in sorted(fam.questions.values(), key=lambda v: v["day"])[:-7]:
+                fam.questions.pop(old["id"], None)
+        if member_id not in q["text"]:
+            refreshed = make_question(self.get_client(), fam.id, list(fam.members.values()), day)
+            if refreshed:
+                q["text"].update(refreshed["text"])
+                q["lang"].update(refreshed["lang"])
+        answers = [m for m in fam.messages if m.answers == q["id"]]
+        elder = fam.members.get(q["elder_id"])
+        return {
+            "id": q["id"],
+            "day": q["day"],
+            "text": q["text"].get(member_id) or q["en"],
+            "for_me": member_id == q["elder_id"],
+            "about": q["about"],
+            "elder_name": elder.name if elder else "",
+            "answered": bool(answers),
+            "answer_ids": [m.id for m in answers],
+            "voice_url": f"/api/families/{fam.id}/question/voice?m={member_id}",
+        }
+
+    def question_voice(self, fam: Family, member_id: str) -> bytes | None:
+        """Today's question read aloud to the elder in her language, gently."""
+        day = today_ist()
+        q = next((v for v in fam.questions.values() if v["day"] == day), None)
+        if q is None or member_id not in q["text"]:
+            return None
+        cache = q.setdefault("voices", {})
+        if member_id not in cache:
+            me = fam.members[member_id]
+            r = self.get_client().tts(q["text"][member_id], me.lang, model=VOICE_MODEL,
+                                      speaker="priya", pace=0.9 if me.is_elder else 1.0)
+            cache[member_id] = base64.b64decode(r.data["audios"][0])
+        return cache[member_id]
 
     # ---- the daily bulletin ---------------------------------------------------
 

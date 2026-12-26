@@ -574,3 +574,18 @@ html:not(.motion) .ad-btn { opacity: 0; } html:not(.motion) .ad-done { opacity: 
 /* tighter gap between the hero and the language strip */
 .home main > section.hero { padding-bottom: clamp(0.75rem, 0.25rem + 1.2vw, 1.25rem) !important; }
 .home main > section.langs { padding-top: 0.25rem !important; }
+
+/* A question a day: a full-width card under the five features */
+.feat-q { grid-column: span 6; flex-direction: row; align-items: center; gap: clamp(1rem, 3vw, 2.5rem); }
+.fq-copy { display: flex; flex-direction: column; gap: 0.55rem; flex: 0 1 22rem; }
+.fq-demo { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.fq-card { margin: 0 !important; display: grid; gap: 0.25rem; padding: 0.85rem 1rem; border-radius: 14px;
+  background: var(--card-2, var(--card)); border: 1px solid var(--line); border-left: 4px solid var(--elder); }
+.fq-card b { font: 600 0.68rem var(--font-mono, monospace); letter-spacing: 0.08em; text-transform: uppercase; color: var(--elder-ink, var(--elder)); }
+.fq-card span { color: var(--ink); font-weight: 600; font-size: 1.05rem; line-height: 1.4; }
+.fq-en { border-left-color: var(--child); }
+.fq-en b { color: var(--child-ink, var(--child)); }
+html.motion .feat-q .fq-card { opacity: 0; transform: translateY(10px); transition: opacity 0.6s var(--ease-out, ease-out), transform 0.6s var(--ease-out, ease-out); }
+html.motion .feat-q.in .fq-card, html.motion .in .feat-q .fq-card { opacity: 1; transform: none; }
+html.motion .feat-q .fq-en { transition-delay: 0.5s; }
+@media (max-width: 960px) { .feat-q { grid-column: auto; flex-direction: column; align-items: stretch; } .fq-copy { flex: none; } .fq-demo { grid-template-columns: 1fr; } }

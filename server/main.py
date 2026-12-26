@@ -113,6 +113,7 @@ def create_app(
         text: str | None = Form(None),
         audio: UploadFile | None = File(None),
         photo: UploadFile | None = File(None),
+        q: str = Form(""),
     ):
         fam = families.get(family_id)
         if fam is None or m not in fam.members:
@@ -137,7 +138,8 @@ def create_app(
             if picture is not None:
                 msg = await families.send(fam, m, photo=picture)
             else:
-                msg = await families.send(fam, m, audio=data, text=None if data else (text or ""))
+                msg = await families.send(fam, m, audio=data, text=None if data else (text or ""),
+                                          answering=q)
         except (TurnError, ValueError) as e:
             return _error(400, str(e))
         except cost.BudgetExceeded as e:
@@ -246,6 +248,34 @@ def create_app(
         except SarvamError as e:
             return _error(502, f"The language service returned an error ({e.status}). Please try again.")
         return msg.view_for(fam, m)
+
+    @app.get("/api/families/{family_id}/question")
+    def family_question(family_id: str, m: str):
+        fam = families.get(family_id)
+        if fam is None or m not in fam.members:
+            return _error(404, "This family chat link no longer works.")
+        try:
+            q = families.question(fam, m)
+        except cost.BudgetExceeded as e:
+            return _error(429, f"Spending cap reached: {e}")
+        except SarvamError as e:
+            return _error(502, f"The translation service returned an error ({e.status}).")
+        return q or {"id": ""}
+
+    @app.get("/api/families/{family_id}/question/voice")
+    def family_question_voice(family_id: str, m: str):
+        fam = families.get(family_id)
+        if fam is None or m not in fam.members:
+            return _error(404, "No such family.")
+        try:
+            wav = families.question_voice(fam, m)
+        except cost.BudgetExceeded as e:
+            return _error(429, f"Spending cap reached: {e}")
+        except SarvamError as e:
+            return _error(502, f"The speech service returned an error ({e.status}).")
+        if wav is None:
+            return _error(404, "No question today yet.")
+        return Response(wav, media_type="audio/wav")
 
     @app.get("/api/families/{family_id}/bulletin")
     async def family_bulletin(request: Request, family_id: str, m: str):
