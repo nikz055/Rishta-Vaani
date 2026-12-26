@@ -22,7 +22,7 @@ const EN = {
   sending: "Sending…", incoming: "A message is coming…", listen: "Play again",
   reconnecting: "Reconnecting…", retry: "Couldn't hear that clearly. Please try again.",
   failed: "Something went wrong. Please try again.", mic: "Please allow the microphone.",
-  ended: "This family chat link no longer works.", you_said: "You said", news: "Today's family news",
+  ended: "This family chat link no longer works.", you_said: "You said", news: "Today's family news", helper: "Talk to your helper", helper_end: "End the talk",
   question: "Today's question",
 };
 const w = (k) => (words && words[k]) || EN[k];
@@ -184,6 +184,68 @@ async function playBulletin() {
   }
 }
 
+// ---- the voice helper: a Sarvam voice agent reads the elder today's news and sends her reply ----
+let helper = null;          // the live conversation, while she is talking to it
+let helperInfo = null;
+const SDK_URL = "https://cdn.jsdelivr.net/npm/@sarvam/voice-agents-sdk@0.0.42/dist/browser.js/+esm";
+
+async function setupHelper() {
+  try {
+    const res = await fetch(`/api/families/${famId}/helper?m=${me.id}`);
+    helperInfo = res.ok ? await res.json() : null;
+  } catch { helperInfo = null; }
+  const btn = $("#elder-helper");
+  if (!helperInfo || !helperInfo.talk) return;
+  btn.hidden = false;
+  btn.textContent = `🎧 ${w("helper")}`;
+  btn.addEventListener("click", () => (helper ? stopHelper() : startHelper()));
+}
+
+async function startHelper() {
+  const btn = $("#elder-helper");
+  btn.disabled = true;
+  btn.classList.add("busy");
+  try {
+    const sdk = await import(SDK_URL);
+    const h = helperInfo;
+    const config = {
+      user_identifier_type: "custom", user_identifier: `${h.family}-${h.member}`,
+      org_id: h.org_id, workspace_id: h.workspace_id, app_id: h.app_id,
+      interaction_type: sdk.InteractionType.CALL, input_sample_rate: 16000, output_sample_rate: 22050,
+      agent_variables: { family: h.family, member: h.member, key: h.key, name: h.name },
+    };
+    // The key stays on our server: the SDK asks our server for the signed address.
+    helper = await sdk.createConversation(config, "kept-on-server", {
+      platform: "browser",
+      baseUrl: `${location.origin}/api/families/${famId}/rt/${me.id}/`,
+      audioInterface: new sdk.BrowserAudioInterface(16000),
+    });
+    const ok = await helper.waitForConnect(8.0);
+    if (!ok) throw new Error(w("failed"));
+    btn.textContent = `■ ${w("helper_end")}`;
+    btn.classList.add("live");
+    helper.waitForDisconnect().then(endHelper);
+  } catch (e) {
+    endHelper();
+    notice(e.message || w("failed"));
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove("busy");
+  }
+}
+
+async function stopHelper() {
+  try { await helper?.stop(); } catch { /* already gone */ }
+  endHelper();
+}
+
+function endHelper() {
+  helper = null;
+  const btn = $("#elder-helper");
+  btn.classList.remove("live");
+  btn.textContent = `🎧 ${w("helper")}`;
+}
+
 function fatal(text) {
   document.body.innerHTML = "";
   const p = document.createElement("p");
@@ -206,6 +268,7 @@ async function enter() {
     $("#elder-replay").disabled = true;
     $("#elder-news").textContent = `📻 ${w("news")}`;
     $("#elder-news").addEventListener("click", playBulletin);
+    setupHelper();
   }
   if (!me.is_elder) {
     updatePrep();
@@ -340,7 +403,7 @@ function onMessage(m) {
   lastIncoming = m;
   if (me.is_elder) {
     $("#elder-replay").disabled = false;
-    playMessage(m);
+    if (!helper) playMessage(m);   // not over the helper's voice; ↻ plays it afterwards
   }
 }
 

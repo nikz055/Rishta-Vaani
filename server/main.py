@@ -6,9 +6,12 @@ or /one-screen for both people on one page.
 """
 
 import asyncio
+import os
 import secrets
+import time
 from pathlib import Path
 
+import httpx
 from fastapi import Body, FastAPI, File, Form, Request, UploadFile, WebSocket
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -28,6 +31,16 @@ MAX_PDF_PAGES = 5
 STORY_AUDIO_BYTES = 6 * 1024 * 1024   # about 3 minutes of 16 kHz mono WAV: long stories go through Dictate
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+
+
+# The voice helper: an agent built in Sarvam's Voice Agents. These ids are not secret (they
+# sit in any page that embeds an agent); the key is, and lives only in the environment.
+AGENT_KEY = os.getenv("VOICE_AGENT_API_KEY", "").strip()
+AGENT_ORG = os.getenv("VOICE_AGENT_ORG", "01a05682-e2d4-7635-81e9-ab75fb116c83")
+AGENT_WORKSPACE = os.getenv("VOICE_AGENT_WORKSPACE", "01a05682-e2da-722a-9541-a10eaaeb77cf")
+AGENT_APP = os.getenv("VOICE_AGENT_APP", "Rishta-Vaan-4e7c0a60-9fde")
+HELPER_CALLS_PER_FAMILY = int(os.getenv("HELPER_CALLS_PER_FAMILY", "6"))
+HELPER_CALLS_PER_DAY = int(os.getenv("HELPER_CALLS_PER_DAY", "30"))
 
 
 def _error(status: int, message: str) -> JSONResponse:
@@ -235,8 +248,43 @@ def create_app(
         fam = families.get(family_id)
         if fam is None or m not in fam.members:
             return _error(404, "No such family.")
+        talk = bool(AGENT_KEY) and fam.members[m].is_elder
         return {"family": fam.id, "member": m, "key": fam.agent_key,
-                "name": fam.members[m].address_as or fam.members[m].name}
+                "name": fam.members[m].address_as or fam.members[m].name,
+                "talk": talk, "org_id": AGENT_ORG, "workspace_id": AGENT_WORKSPACE, "app_id": AGENT_APP}
+
+    # The browser talks to the helper through Sarvam's Voice Agents SDK. The SDK first asks
+    # for a short-lived signed address; it asks us, and we add the key, so the key never
+    # reaches the page. Only our own agent, only for an elder of a real family, and a few
+    # calls a day per family.
+    helper_calls: dict[tuple[str, str], int] = {}
+
+    @app.get("/api/families/{family_id}/rt/{member}/orgs/{org}/workspaces/{ws}/apps/{app_id}/url")
+    async def helper_session(family_id: str, member: str, org: str, ws: str, app_id: str, request: Request):
+        fam = families.get(family_id)
+        if fam is None or member not in fam.members or not fam.members[member].is_elder:
+            return _error(404, "No such family.")
+        if not AGENT_KEY:
+            return _error(503, "The voice helper isn't set up on this server.")
+        if (org, ws, app_id) != (AGENT_ORG, AGENT_WORKSPACE, AGENT_APP):
+            return _error(403, "Unknown helper.")
+        day = time.strftime("%Y-%m-%d")
+        used = helper_calls.get((day, fam.id), 0)
+        total = sum(v for (d, _), v in helper_calls.items() if d == day)
+        if used >= HELPER_CALLS_PER_FAMILY or total >= HELPER_CALLS_PER_DAY:
+            return _error(429, "The helper has had enough calls for today. Please try tomorrow.")
+        helper_calls[(day, fam.id)] = used + 1
+        keep = {k: v for k, v in request.query_params.items()
+                if k in {"interaction_type", "version", "user_identifier", "user_identifier_type"}}
+        url = f"https://apps.sarvam.ai/api/app-runtime/orgs/{org}/workspaces/{ws}/apps/{app_id}/url"
+        try:
+            async with httpx.AsyncClient(timeout=20) as http:
+                r = await http.get(url, params=keep, headers={"X-API-Key": AGENT_KEY})
+        except httpx.HTTPError as e:
+            return _error(502, f"Couldn't reach the helper ({type(e).__name__}).")
+        if r.status_code != 200:
+            return _error(502, f"The helper service said no ({r.status_code}).")
+        return Response(r.content, media_type="application/json")
 
     @app.get("/api/families/{family_id}/letter")
     async def family_letter(family_id: str, m: str):
