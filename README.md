@@ -4,6 +4,10 @@
 
 **Stop translating for your family. Let them talk.**
 
+**Watch the 2-minute demo:**
+
+[![Watch the Rishta Vaani demo](docs/demo-poster.jpg)](docs/demo.mp4)
+
 **Try it:** https://rishta-vaani.onrender.com and press **Try a sample family**: Ananya, Nani,
 Karthik and Mama are ready, so you can open two of them side by side and talk. (Free server:
 the first visit after a quiet spell takes about a minute to wake up.)
