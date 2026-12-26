@@ -6,6 +6,7 @@ or /one-screen for both people on one page.
 """
 
 import asyncio
+import logging
 import os
 import secrets
 import time
@@ -44,6 +45,9 @@ HELPER_CALLS_PER_FAMILY = int(os.getenv("HELPER_CALLS_PER_FAMILY", "6"))
 HELPER_CALLS_PER_DAY = int(os.getenv("HELPER_CALLS_PER_DAY", "30"))
 
 
+log = logging.getLogger("rishta.server")
+
+
 def _error(status: int, message: str) -> JSONResponse:
     return JSONResponse({"error": message}, status_code=status)
 
@@ -65,7 +69,16 @@ def create_app(
     hub = RoomHub(get_client, play_grace_s=play_grace_s, limiter=limiter)
     app.state.hub = hub
 
-    families = FamilyHub(get_client, limiter=limiter, store=Store.from_env())
+    try:
+        store = Store.from_env()
+    except Exception as e:      # the database is away at start: run on memory rather than not at all
+        log.warning("Saved chats unavailable at start (%s); running without them.", type(e).__name__)
+        store = None
+    try:
+        families = FamilyHub(get_client, limiter=limiter, store=store)
+    except Exception as e:
+        log.warning("Couldn't load saved chats (%s); running without them.", type(e).__name__)
+        families = FamilyHub(get_client, limiter=limiter)
     app.state.families = families
 
     @app.on_event("startup")
@@ -81,6 +94,10 @@ def create_app(
                 await asyncio.to_thread(families.flush, True)
             except Exception:
                 pass
+
+    @app.get("/api/health")
+    def health():
+        return {"ok": True, "saved_chats": families.store is not None, "families": len(families.families)}
 
     @app.get("/favicon.ico", include_in_schema=False)
     def favicon():

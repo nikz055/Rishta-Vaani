@@ -70,3 +70,11 @@ def test_without_a_database_nothing_changes(client, monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
     app = create_app(client)
     assert app.state.families.store is None and app.state.families.flush() == 0
+
+
+def test_unreachable_database_does_not_stop_the_site(client, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://nobody:x@127.0.0.1:1/none?connect_timeout=1")
+    with TestClient(create_app(client)) as web:
+        h = web.get("/api/health").json()
+        assert h["ok"] and h["saved_chats"] is False
+        assert web.post("/api/families/sample").status_code == 200
