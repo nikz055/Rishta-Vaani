@@ -482,6 +482,7 @@ html:not(.motion) .slot s { opacity: 0; } html:not(.motion) .slot b { opacity: 1
 /* --- features: one line each, two live mini demos --- */
 .more.v2 .feat-ask { grid-column: span 3; }
 .more.v2 .feat:nth-child(2) { grid-column: span 3; }
+.more.v2 .feat-half { grid-column: span 3; }
 .say-wave { display: flex; gap: 3px; align-items: center; height: 22px; margin-top: 0.4rem; }
 .say-wave i { width: 4px; border-radius: 2px; background: var(--elder); height: 30%; }
 .motion .say-wave i { animation: wave 1.1s ease-in-out infinite; }
@@ -536,7 +537,7 @@ html:not(.motion) .ad-btn { opacity: 0; } html:not(.motion) .ad-done { opacity: 
 @media (max-width: 900px) {
   .swaps { grid-template-columns: 1fr 1fr; }
   .nani.v2 { grid-template-columns: 1fr; }
-  .more.v2 .feat-ask, .more.v2 .feat:nth-child(2) { grid-column: auto; }
+  .more.v2 .feat-ask, .more.v2 .feat:nth-child(2), .more.v2 .feat-half { grid-column: auto; }
 }
 @media (max-width: 560px) {
   .swaps, .chips { grid-template-columns: 1fr; }
