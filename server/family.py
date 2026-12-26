@@ -1,4 +1,5 @@
-"""Family chats: members, messages, voices and live updates. Everything lives in memory.
+"""Family chats: members, messages, voices and live updates. They live in memory and,
+when a database is set (server/store.py), are saved there so a restart keeps them.
 
 Each message is processed once (rishta.message), then every member sees it in their
 own language. A member's spoken version is made the first time someone plays it,
@@ -9,6 +10,8 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hashlib
+import logging
 import re
 import secrets
 import threading
@@ -26,7 +29,9 @@ from rishta.prep import prepare_call, recent_lines
 from rishta.family_letter import week_lines, write_letter
 from rishta.requests import Request, find_request, translate_task
 
-MAX_FAMILIES = 200
+MAX_FAMILIES = 300
+SAVE_EVERY_S = 5        # how often changed families are written to the database
+RECENT_S = 300          # families used this recently are checked for changes
 MAX_MEMBERS = 8
 MAX_MESSAGES = 300
 VOICE = {"female": "priya", "male": "shubh"}  # Bulbul v3 voices
@@ -165,16 +170,78 @@ SAMPLE_MEMBERS = [
 ]
 
 
+log = logging.getLogger("rishta.family")
+
+
 class FamilyHub:
-    def __init__(self, get_client, limiter=None):
+    def __init__(self, get_client, limiter=None, store=None):
         self.get_client = get_client
         self.limiter = limiter
         self.families: dict[str, Family] = {}
         self._voice_lock = threading.Lock()
+        self.store = store
+        self._used: dict[str, float] = {}       # family id -> when it was last used
+        self._saved: dict[str, str] = {}        # family id -> hash of what the database holds
+        if store is not None:
+            for fam in store.load_all():
+                self.families[fam.id] = fam
+                self._used[fam.id] = 0.0
+                self._saved[fam.id] = ""
+            log.info("Loaded %d family chats from the database", len(self.families))
+
+    # ---- keeping chats across restarts -------------------------------------------
+
+    def _touch(self, fam: Family) -> None:
+        self._used[fam.id] = time.time()
+
+    def flush(self, everything: bool = False) -> int:
+        """Write families that changed since they were last saved. Returns how many."""
+        if self.store is None:
+            return 0
+        from server.store import snapshot
+        since = time.time() - RECENT_S
+        rows = []
+        for fid, fam in list(self.families.items()):
+            if not everything and self._used.get(fid, 0) < since:
+                continue
+            data = snapshot(fam)
+            digest = hashlib.sha256(data).hexdigest()
+            if self._saved.get(fid) != digest:
+                rows.append((fid, fam.sample, data, digest))
+        if rows:
+            self.store.save_many([(fid, sample, data) for fid, sample, data, _ in rows])
+            for fid, _, _, digest in rows:
+                self._saved[fid] = digest
+        return len(rows)
+
+    async def keep_saving(self) -> None:
+        """Runs for the life of the server: save what changed every few seconds."""
+        while True:
+            await asyncio.sleep(SAVE_EVERY_S)
+            try:
+                await asyncio.to_thread(self.flush)
+            except Exception as e:      # the database is away: keep the chat working, try again
+                log.warning("Couldn't save family chats: %s", type(e).__name__)
+
+    def _make_room(self) -> None:
+        """At the limit, the sample family nobody has used for longest makes way."""
+        samples = [f for f in self.families.values() if f.sample]
+        if len(self.families) < MAX_FAMILIES or not samples:
+            return
+        oldest = min(samples, key=lambda f: self._used.get(f.id, 0))
+        self.families.pop(oldest.id, None)
+        self._used.pop(oldest.id, None)
+        self._saved.pop(oldest.id, None)
+        if self.store is not None:
+            try:
+                self.store.delete(oldest.id)
+            except Exception:
+                pass
 
     # ---- setup -------------------------------------------------------------
 
     def create(self, name: str, members: list[dict]) -> Family:
+        self._make_room()
         if len(self.families) >= MAX_FAMILIES:
             raise OverflowError("Too many family chats on this server right now. Please try later.")
         if not 1 <= len(members) <= MAX_MEMBERS:
@@ -185,6 +252,7 @@ class FamilyHub:
             built[member.id] = member
         fam = Family(id=_id(6), name=(name or "Our family").strip()[:40], members=built)
         self.families[fam.id] = fam
+        self._touch(fam)
         return fam
 
     def create_sample(self) -> Family:
@@ -202,7 +270,10 @@ class FamilyHub:
         return member
 
     def get(self, family_id: str) -> Family | None:
-        return self.families.get(family_id)
+        fam = self.families.get(family_id)
+        if fam is not None:
+            self._touch(fam)
+        return fam
 
     # ---- messages ----------------------------------------------------------
 

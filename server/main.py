@@ -22,6 +22,7 @@ from rishta.sarvam import SarvamClient, SarvamError, pdf_pages
 from rishta.turn import translate_turn
 from rishta.turn import TurnError
 from server.family import FamilyHub
+from server.store import Store
 from server.qr import qr_svg
 from server.limits import RateLimiter, visitor_id
 from server.rooms import MAX_AUDIO_BYTES, RoomHub
@@ -64,8 +65,22 @@ def create_app(
     hub = RoomHub(get_client, play_grace_s=play_grace_s, limiter=limiter)
     app.state.hub = hub
 
-    families = FamilyHub(get_client, limiter=limiter)
+    families = FamilyHub(get_client, limiter=limiter, store=Store.from_env())
     app.state.families = families
+
+    @app.on_event("startup")
+    async def start_saving():
+        if families.store is not None:
+            app.state.saver = asyncio.create_task(families.keep_saving())
+
+    @app.on_event("shutdown")
+    async def save_before_stopping():
+        # a deploy or restart: write everything that changed, so nothing said is lost
+        if families.store is not None:
+            try:
+                await asyncio.to_thread(families.flush, True)
+            except Exception:
+                pass
 
     @app.get("/favicon.ico", include_in_schema=False)
     def favicon():

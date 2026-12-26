@@ -12,6 +12,8 @@ services:
         sync: false
       - key: VOICE_AGENT_API_KEY
         sync: false
+      - key: DATABASE_URL
+        sync: false
       - key: DAILY_CAP_INR
         value: "100"
       - key: RUN_CAP_INR
