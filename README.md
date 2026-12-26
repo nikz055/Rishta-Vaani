@@ -83,20 +83,23 @@ system doesn't grade itself). **Plain** is one Mayura call; **Rishta Vaani** is 
 
 | Came through | Plain | Rishta Vaani |
 |---|---|---|
-| Family words (Nani, Dadaji, pet names) | 14 / 38 | **33 / 38** |
+| Family words (Nani, Dadaji, pet names) | 14 / 38 | **35 / 38** |
 | Respect to elders | 26 / 32 | **32 / 32** |
-| Meaning (numbers, "don't", medicine) | 29 / 38 | **35 / 38** |
-| **Every check on the line** | 27 / 60 | **52 / 60** |
+| Meaning (numbers, "don't", medicine) | 29 / 38 | **36 / 38** |
+| **Every check on the line** | 27 / 60 | **55 / 60** |
 
 > "बेटा, दवाई मत भूलना, रोज़ सुबह 8 बजे एक गोली लेनी है।"
 > Plain: *"Beta, apni khud ko rokne ja rahe hain, isliye dawai ka sehla nahi lena chahiye."*
 > Rishta Vaani: *"Annu, don't forget your medicine. Take one tablet every morning at 8 AM."*
 
-**Limits.** The lines were written for the test, not recorded from real grandparents; scored
-twice, the second time live with nothing cached (52 of 60 both times); no human ratings; Hindi and English only. It is not blind: earlier runs (33, then
-47 of 60) exposed bugs that were fixed before this one, among them "Mausi" spelt माउसी, a
-तुम-style command to Dadaji, and "tell him" when the last messages were about Mummy. 8 lines
-still fail, for example "गला" (throat) became "stomach", and लड्डू still became "sweets".
+**Limits.** The lines were written for the test, not recorded from real grandparents; one
+live run with nothing cached; no human ratings; Hindi and English only. It is not blind: earlier
+runs (33, 47, then 52 of 60) exposed bugs that were fixed before this one, among them "Mausi"
+spelt माउसी, a तुम-style command to Dadaji, "tell him" when the last messages were about Mummy,
+"don't take the tablet on an empty stomach" coming out as "don't eat your lunch break", and
+लड्डू becoming "sweets". 5 lines still fail: "गला" (throat) became "stomach", "the power didn't
+come back until four" lost its "didn't", and three English words stayed English in Hindi
+(aloo paratha, physiotherapy, India as हिंदुस्तान).
 
 Run it: `python -m eval.before_after --lines <lines.jsonl> --max-inr 20`
 

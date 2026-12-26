@@ -45,7 +45,7 @@ _SENTENCE_END = re.compile(r"(?<=[.?!।॥])\s+")
 
 @dataclass(frozen=True)
 class Loss:
-    kind: str      # "health" | "negation" | "number" | "name" | "kin"
+    kind: str      # "health" | "negation" | "number" | "name" | "kin" | "food"
     what: str      # "medicine", "don't", "5", "Annu", "Nani"
 
     def label(self) -> str:
@@ -217,6 +217,54 @@ def _kin_losses(source: str, translated: str, sl: str, tl: str, ok_words, names)
     return losses
 
 
+# Words that can stand before a kin word without being a name (मेरी मौसी, बड़ी बुआ).
+_NOT_NAMES = {
+    "hi": frozenset("""मेरी मेरा मेरे तेरी तेरा तेरे तुम्हारी तुम्हारा तुम्हारे आपकी आपका आपके उसकी उसका
+        उसके इसकी इसका इसके अपनी अपना अपने हमारी हमारा हमारे उनकी उनका उनके सबकी बड़ी बड़ा बड़े छोटी
+        छोटा छोटे प्यारी प्यारा प्यारे सगी सगा सगे वाली वाला वाले की का के और या से को ने तो भी जी
+        अरे हाय""".split()),
+}
+
+
+def names_before_kin(source: str, source_lang: str) -> list[str]:
+    """A name said just before a kin word: "कविता मौसी" is Kavita, an aunt. Those
+    names belong to relatives who are not in the chat, so they are not in the family
+    list, and a translator can read them as ordinary words ("poetry")."""
+    stop = {normalize(unicodedata.normalize("NFC", w)) for w in _NOT_NAMES.get(lang_code(source_lang), ())}
+    if not stop:
+        return []
+    toks = tokenize(unicodedata.normalize("NFC", source))
+    hits = _kin_hits(source, lang_code(source_lang))
+    inside = [(h.start, h.end) for h in hits]
+    out = []
+    for h in hits:
+        before = [t for t in toks if t.end <= h.start]
+        if not before:
+            continue
+        t = before[-1]
+        between = unicodedata.normalize("NFC", source)[t.end:h.start]
+        if (t.norm in stop or len(t.text) < 2 or any(s <= t.start < e for s, e in inside)
+                or between.strip() or t.text.isascii()):
+            continue
+        out.append(t.text)
+    return list(dict.fromkeys(out))
+
+
+def lost_foods(source: str, translated: str, source_lang: str, target_lang: str) -> list[str]:
+    """Family foods (लड्डू) that went missing on the way into English ("sweets")."""
+    if lang_code(target_lang) != "en":
+        return []
+    from rishta.context import DISHES   # here, to keep this module free of the translation code
+    src = unicodedata.normalize("NFC", source)
+    low = translated.casefold()
+    out = []
+    for word, roman in DISHES.get(lang_code(source_lang), {}).items():
+        if re.search(rf"(?<![\u0900-\u097F]){re.escape(word)}(?![\u0900-\u0963\u0966-\u097F])", src) \
+                and roman.rstrip("s").casefold()[:5] not in low:
+            out.append(roman)
+    return list(dict.fromkeys(out))
+
+
 def compare(source: str, translated: str, source_lang: str, target_lang: str,
             names=(), ok_words=()) -> Check:
     """What was said that the translation no longer says.
@@ -243,6 +291,11 @@ def compare(source: str, translated: str, source_lang: str, target_lang: str,
     for name in dict.fromkeys(n for n in names if n):
         if spelled_in(name, source) and not spelled_in(name, translated):
             losses.append(Loss("name", name))
+    for name in names_before_kin(source, source_lang):
+        if not spelled_in(name, translated):
+            losses.append(Loss("name", re.sub(r"aa\b", "a", romanize(name)).title()))
+    for food in lost_foods(source, translated, source_lang, target_lang):
+        losses.append(Loss("food", food))
     losses += _kin_losses(source, translated, sl, tl, ok_words, names)
     return Check(list(dict.fromkeys(losses)))
 

@@ -21,7 +21,7 @@ from dataclasses import asdict, dataclass, field
 
 from rishta.context import fix_references, keep_dishes, kin_spelling, needs_reference
 from rishta.languages import LANGUAGES
-from rishta.sarvam import wav_duration, SarvamClient
+from rishta.sarvam import chat_text, wav_duration, SarvamClient
 from rishta.turn import MAX_TRANSLATE_CHARS, TurnError, translation_settings
 
 from rishta import meaning
@@ -127,14 +127,36 @@ def _dedupe(notes: list[dict], limit: int = 4) -> list[dict]:
     return flags + [n for n in out if n["kind"] != "flag"][:max(0, limit - len(flags))]
 
 
+LLM_TRANSLATOR = "sarvam-105b-conversations"
+
+
 def other_model(settings: dict, target: str) -> dict | None:
     """The second translation model to try when the first one lost something.
-    Into English only Sarvam Translate gives plain English, so there is none."""
+    Into English that is Sarvam 105B: Mayura into English sometimes answers in Hindi
+    written in English letters, and 105B kept "empty stomach", "Kavita Mausi" and
+    "laddoo" where Sarvam Translate lost them (checked 27 Dec)."""
     if settings["model"].startswith("mayura"):
         return {"model": "sarvam-translate:v1", "mode": "formal"}
     if target == "en-IN":
-        return None
+        return {"model": LLM_TRANSLATOR}
     return {"model": "mayura:v1", "mode": "classic-colloquial"}
+
+
+def llm_translate(client, text: str, source_lang: str, target_lang: str, speaker) -> tuple[str, float, bool]:
+    """One message into plain English with Sarvam 105B, keeping what families say."""
+    role = {0: "a grandparent", 1: "a parent", 2: "a grandchild"}.get(speaker.generation, "a family member")
+    system = (
+        f"Translate this family-chat message from {LANGUAGES.get(source_lang, source_lang).split('(')[-1].rstrip(')')} into natural, "
+        f"faithful English. It was written by {speaker.name}, {role}. Keep every name, every number, "
+        "every 'don't' or 'not', and every medicine or health word. Keep words for relatives as the "
+        "family says them (Nani, Dadi, Mausi, Bua, Chacha, Mama) and foods by their own names "
+        "(laddoo, paratha, kheer). Do not add or explain anything. Reply with the translation only."
+    )
+    r = client.chat([{"role": "system", "content": system}, {"role": "user", "content": text}],
+                    model=LLM_TRANSLATOR, max_tokens=300, temperature=0.1)
+    if r.mock:
+        return "", r.inr, True
+    return strip_chatter(chat_text(r).strip().strip('"')), r.inr, False
 
 
 def repeats(source_text: str, out: str) -> bool:
@@ -220,6 +242,12 @@ def process_message(
         parts = meaning.sentences(source_text) if split else [source_text]
         pieces, cost, was_mock = [], 0.0, False
         for part in parts:
+            if settings["model"] == LLM_TRANSLATOR:
+                text, c, m = llm_translate(client, part, source_lang, target, sender)
+                cost += c
+                was_mock |= m
+                pieces.append(text)
+                continue
             r = client.translate(keep_dishes(part, source_lang, target), source_lang, target,
                                  speaker_gender=gender, **settings)
             cost += r.inr

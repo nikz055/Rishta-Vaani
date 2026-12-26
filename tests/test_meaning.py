@@ -241,3 +241,29 @@ def test_shabash_is_sent_as_well_done(client, monkeypatch):  # noqa: F811
     assert canned.calls[0][0] == "अनन्या को कहना well done।"
     from rishta.context import keep_dishes
     assert keep_dishes("शाबाश!", "hi-IN", "ta-IN") == "शाबाश!"  # only on the way into English
+
+
+# ---- relatives' names and family foods (27 Dec) ------------------------------
+
+def test_a_name_before_a_kin_word_must_survive():
+    from rishta.meaning import compare, names_before_kin
+    src = "अपनी कविता मौसी से बात हुई? वो पूछ रही थी तेरे बारे में।"
+    assert names_before_kin(src, "hi-IN") == ["कविता"]
+    assert names_before_kin("तेरी बुआ आई थी कल", "hi-IN") == []
+    assert names_before_kin("बड़ी मौसी और छोटे मामा आए", "hi-IN") == []
+    assert "Kavita" in compare(src, "Did you talk to your aunt about poetry? She was asking about you.",
+                               "hi-IN", "en-IN").labels()
+    assert compare(src, "Did you talk to your Mausi Kavita? She was asking about you.", "hi-IN", "en-IN").ok
+
+
+def test_a_family_food_must_survive_into_english():
+    from rishta.meaning import compare
+    src = "तेरी बुआ आई थी कल, तेरे लिए लड्डू छोड़ गई है।"
+    assert compare(src, "Your aunt came yesterday and left me some sweets.", "hi-IN", "en-IN").labels() == ["laddoo"]
+    assert compare(src, "Your Bua came yesterday, she left laddoos for you.", "hi-IN", "en-IN").ok
+
+
+def test_into_english_the_second_model_is_105b():
+    from rishta.message import LLM_TRANSLATOR, other_model
+    assert other_model({"model": "sarvam-translate:v1", "mode": "formal"}, "en-IN") == {"model": LLM_TRANSLATOR}
+    assert other_model({"model": "mayura:v1"}, "hi-IN")["model"] == "sarvam-translate:v1"
