@@ -69,9 +69,10 @@ talk or type ─► Saaras v4 / language ID     what was said, and in which lang
 | Content Studio (voice cloning) | Your messages read to the family in your own voice, after you tick a consent box |
 
 Each message records the time and cost of every step (about ₹0.10 for a short message), and
-paid calls are capped per day and cached. Chats, voices and photos are kept in the server's
-memory (the last 300 messages per family) so the family can scroll back and replay the real
-voice; they are not written to disk yet, so a server restart clears them. The cost log keeps
+paid calls are capped per day and cached. Chats, real voices and photos are saved in a small
+Postgres database (the last 300 messages per family), so the family can scroll back and replay
+the real voice, and a restart or deploy loses nothing. Spoken translations are not stored; they
+are made again when played. Sample families are removed after 3 days unused. The cost log keeps
 timings only, never what was said.
 
 ## Does it help?
