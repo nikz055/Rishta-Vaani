@@ -183,3 +183,7 @@
 }
 
 .c-foot { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; }
+
+.c-qr { margin: 0.6rem 0 0; display: grid; justify-items: start; gap: 0.35rem; }
+.c-qr img { width: 160px; height: 160px; padding: 8px; border-radius: 14px; background: #fff; border: 1px solid var(--line); }
+.c-qr figcaption { font-size: 0.85rem; color: var(--muted); }

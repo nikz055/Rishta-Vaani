@@ -5,3 +5,4 @@ fastapi>=0.110
 uvicorn>=0.29
 websockets>=12     # lets uvicorn serve the call sockets
 python-multipart>=0.0.9
+qrcode>=7.4       # QR codes for the join links (SVG, no image library needed)

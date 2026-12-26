@@ -18,6 +18,7 @@ from rishta.sarvam import SarvamClient, SarvamError
 from rishta.turn import translate_turn
 from rishta.turn import TurnError
 from server.family import FamilyHub
+from server.qr import qr_svg
 from server.limits import RateLimiter, visitor_id
 from server.rooms import MAX_AUDIO_BYTES, RoomHub
 
@@ -276,6 +277,15 @@ def create_app(
         if wav is None:
             return _error(404, "Nothing new today.")
         return Response(wav, media_type="audio/wav")
+
+    @app.get("/api/qr")
+    async def qr_code(request: Request, link: str):
+        """A QR code (SVG) for one of this site's own family or call links, so a relative can join
+        by pointing a phone camera at the screen. Any other address is refused."""
+        svg = qr_svg(link, request.headers.get("host", ""))
+        if svg is None:
+            return _error(400, "Only this site's family and call links can be turned into a QR code.")
+        return Response(svg, media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"})
 
     @app.get("/f/{family_id}")
     def family_page(family_id: str):

@@ -425,3 +425,11 @@ body.elder .say .wd { animation-delay: calc(0.2s + var(--i) * 70ms); }
 @media (prefers-reduced-motion: reduce) {
   .msg.fresh, .msg.fresh::before, .say .wd, .msg.fresh * , .mic, .ask, .composing::before { animation: none !important; opacity: 1; transform: none; filter: none; }
 }
+
+/* invite: a QR code beside the text, so a relative in the room can scan it */
+.invite-body { display: flex; gap: 1rem; align-items: center; margin-bottom: 0.75rem; }
+.invite-body p { margin: 0; }
+.invite-qr { margin: 0; flex: none; display: grid; justify-items: center; gap: 0.3rem; }
+.invite-qr img { width: 132px; height: 132px; padding: 6px; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
+.invite-qr figcaption { font: 500 0.68rem var(--font-mono, monospace); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+@media (max-width: 480px) { .invite-body { flex-direction: column; align-items: flex-start; } }

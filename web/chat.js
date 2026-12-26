@@ -101,6 +101,7 @@ function showInvite() {
   const link = `${location.origin}/f/${famId}`;
   const text = `Join our family chat on Rishta Vaani. Talk in your own language, everyone hears you in theirs: ${link}`;
   $("#invite-wa").href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  $("#invite-qr").src = `/api/qr?link=${encodeURIComponent(link)}`;
   $("#invite-copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(link); $("#invite-copy").textContent = "Copied ✓"; }
     catch { prompt("Copy this link:", link); }

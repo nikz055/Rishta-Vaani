@@ -409,6 +409,7 @@ function setupView() {
     $("c-mic").addEventListener("click", onMic);
     $("c-reconnect").addEventListener("click", reconnectNow);
     $("c-copy").addEventListener("click", copyElderLink);
+    $("c-qr-btn").addEventListener("click", toggleElderQr);
     $("c-cancel").addEventListener("click", cancelRecording);
   }
   mountVisuals();
@@ -605,6 +606,15 @@ async function replayTurn(id) {
   call.playing = false;
   render();
   drainHeld();
+}
+
+function toggleElderQr() {
+  const fig = $("c-qr"), btn = $("c-qr-btn");
+  const url = `${location.origin}/r/${encodeURIComponent(ROOM)}?as=elder`;
+  const img = fig.querySelector("img");
+  if (!img.src) img.src = `/api/qr?link=${encodeURIComponent(url)}`;
+  fig.hidden = !fig.hidden;
+  btn.setAttribute("aria-expanded", String(!fig.hidden));
 }
 
 async function copyElderLink() {
