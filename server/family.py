@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import re
 import secrets
 import threading
 import time
@@ -28,6 +29,7 @@ MAX_MEMBERS = 8
 MAX_MESSAGES = 300
 VOICE = {"female": "priya", "male": "shubh"}  # Bulbul v3 voices
 VOICE_MODEL = "bulbul:v3"
+ROMAN_LANGS = {"hi-IN"}     # languages shown in English letters too
 
 
 def _id(n: int = 6) -> str:
@@ -58,6 +60,7 @@ class Message:
     answers: str = ""                           # id of the daily question this answers
     plain: dict = field(default_factory=dict)   # language -> what plain translation gave
     voices: dict = field(default_factory=dict)   # member id -> wav bytes
+    roman: dict = field(default_factory=dict)    # (language, text) -> the text in English letters
 
     def request_view(self, fam: "Family", member_id: str) -> dict | None:
         q = self.request
@@ -298,6 +301,26 @@ class FamilyHub:
             msg.plain[d.lang] = strip_chatter(r.data.get("translated_text") or "")
         text = msg.plain[d.lang]
         return {"plain": text, "same": text.strip().rstrip(".।") == d.text.strip().rstrip(".।")}
+
+    def english_letters(self, fam: Family, msg: Message, member_id: str) -> dict:
+        """The Indian-language text this member sees on a message, written in English
+        letters, for family who understand the language but can't read the script:
+        what they got ("say") and the original under a translation ("orig")."""
+        d = msg.result.deliveries.get(member_id) or msg.result.deliveries[msg.sender_id]
+        out = {"say": None, "orig": None}
+        wanted = [("say", d.lang, d.text)]
+        if d.translated:
+            wanted.append(("orig", msg.result.source_lang, msg.result.source_text))
+        for slot, lang, text in wanted:
+            # Hindi only for now: other languages came back with words dropped or mangled.
+            if lang not in ROMAN_LANGS or not text or not re.search(r"[^\x00-\x7f]", text):
+                continue
+            key = (lang, text)
+            if key not in msg.roman:
+                r = self.get_client().transliterate(text, lang, "en-IN")
+                msg.roman[key] = (r.data.get("transliterated_text") or "").strip()
+            out[slot] = msg.roman[key] or None
+        return out
 
     def find(self, fam: Family, message_id: str) -> Message | None:
         return next((m for m in fam.messages if m.id == message_id), None)

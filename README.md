@@ -32,6 +32,7 @@ there is no picker) and gets every message in theirs, as text and voice.
 | **Keeps the relationship** | "Nani" stays Nani, a pet name replaces "son" when Nani writes बेटा to a granddaughter, elders get आप. Each change has a note saying what was kept and why. |
 | **Checks the meaning** | Medicines, numbers and "don't" are checked in every translation, then Sarvam Prism gives a second opinion. If something is still lost, the message says so. |
 | **Made for Nani** | New messages play aloud, words are large, and one big button records a reply. No typing, no app, no account. |
+| **English letters** | Hindi under every message also comes in English letters ("Beta, khana khaya?"), for grandkids who understand Hindi but can't read the script. |
 | **Before you call** | Her week in your language, plus a first line to say to her in hers, in English letters with audio. |
 | **A question a day** | One warm question about her life. She answers by voice and everyone hears it in their language. |
 | **Requests don't get lost** | "Tell Mama to bring my BP medicine" becomes a card for Mama. He taps *I'll do it* and Nani hears the promise in Hindi. |

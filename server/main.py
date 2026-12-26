@@ -195,6 +195,19 @@ def create_app(
             return _error(502, f"The speech service returned an error ({e.status}).")
         return Response(wav, media_type="audio/wav")
 
+    @app.get("/api/families/{family_id}/messages/{message_id}/roman")
+    def family_roman(family_id: str, message_id: str, m: str):
+        fam = families.get(family_id)
+        msg = families.find(fam, message_id) if fam else None
+        if msg is None or m not in fam.members:
+            return _error(404, "No such message.")
+        try:
+            return families.english_letters(fam, msg, m)
+        except cost.BudgetExceeded as e:
+            return _error(429, f"Spending cap reached: {e}")
+        except SarvamError as e:
+            return _error(502, f"The transliteration service returned an error ({e.status}).")
+
     @app.get("/api/families/{family_id}/prep")
     async def family_prep(request: Request, family_id: str, m: str, about: str):
         fam = families.get(family_id)

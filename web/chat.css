@@ -485,3 +485,7 @@ body.elder .sample-bar { font-size: 0.85rem; }
 .cam svg { display: block; }
 .msg .doc { display: inline-block; margin: 0.3rem 0 0.4rem; padding: 0.4rem 0.8rem; border-radius: 10px; border: 1px solid var(--line-strong); color: var(--ink); text-decoration: none; font-weight: 600; }
 .msg .doc[hidden] { display: none; }
+
+/* the same words in English letters, for family who can't read the script */
+.roman { margin: 0.1rem 0 0; font-size: 0.8rem; line-height: 1.4; color: var(--muted); font-style: italic; overflow-wrap: anywhere; }
+.roman-say { margin-top: 0.2rem; }

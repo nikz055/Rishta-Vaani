@@ -285,3 +285,17 @@ def test_pdf_page_count():
     from rishta.sarvam import pdf_pages
     assert pdf_pages(b"\xff\xd8\xff") == 0
     assert pdf_pages(b"%PDF-1.7 << /Type /Pages >> << /Type /Page >> << /Type/Page >>") == 2
+
+
+def test_english_letters_for_indian_scripts(web):
+    client = web
+    f = client.post("/api/families", json={"name": "T", "members": [
+        {"name": "Ananya", "gender": "female", "generation": 2, "lang": "en-IN"},
+        {"name": "Meena", "gender": "female", "generation": 0, "lang": "hi-IN", "address_as": "Nani"}]}).json()
+    ana, nani = f["members"][0]["id"], f["members"][1]["id"]
+    m = client.post(f"/api/families/{f['id']}/messages", data={"m": nani, "text": "बेटा, खाना खाया?"}).json()
+    r = client.get(f"/api/families/{f['id']}/messages/{m['id']}/roman", params={"m": ana}).json()
+    assert r["say"] is None and r["orig"]           # English copy; the Hindi original in English letters
+    r2 = client.get(f"/api/families/{f['id']}/messages/{m['id']}/roman", params={"m": nani}).json()
+    assert r2["say"] and r2["orig"] is None         # her own Hindi, not translated
+    assert client.get(f"/api/families/{f['id']}/messages/{m['id']}/roman", params={"m": "nobody"}).status_code == 404

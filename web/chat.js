@@ -406,6 +406,8 @@ function render(m) {
     orig.lang = m.original_lang.slice(0, 2);
   }
 
+  romanize(el, m);
+
   const real = $(".play-real", el), voice = $(".play-voice", el);
   real.hidden = !m.original_url;
   real.textContent = m.mine ? "▶ My voice" : `▶ ${m.from.name}'s voice`;
@@ -635,3 +637,24 @@ $("#elder-mic").addEventListener("click", () => (rec ? rec.stop() : startRecordi
 $("#elder-replay").addEventListener("click", () => lastIncoming && playMessage(lastIncoming));
 
 boot();
+
+// Hindi, Tamil and the rest in English letters, under the text, for family who
+// understand the language but can't read the script. Not on an elder's screen.
+const NON_LATIN = /[^\x00-\x7f]/, ROMAN_LANGS = ["hi-IN"];
+function romanize(el, m) {
+  if (me.is_elder || el.dataset.roman) return;
+  const sayNeeds = ROMAN_LANGS.includes(m.lang) && NON_LATIN.test(m.text);
+  const origNeeds = m.translated && ROMAN_LANGS.includes(m.original_lang) && NON_LATIN.test(m.original_text);
+  if (!sayNeeds && !origNeeds) return;
+  el.dataset.roman = "1";
+  fetch(`/api/families/${famId}/messages/${m.id}/roman?m=${me.id}`)
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => {
+      if (!d) return;
+      for (const [slot, sel] of [["say", ".roman-say"], ["orig", ".roman-orig"]]) {
+        const p = $(sel, el);
+        if (d[slot]) { p.textContent = d[slot]; p.hidden = false; }
+      }
+    })
+    .catch(() => {});
+}
