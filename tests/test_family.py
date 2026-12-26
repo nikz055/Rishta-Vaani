@@ -255,3 +255,33 @@ def test_ordinary_family_is_not_a_sample(web):
     data = web.post("/api/families", json={"name": "Ours", "members": [
         {"name": "Asha", "gender": "female", "generation": 2, "lang": "en-IN"}]}).json()
     assert data["sample"] is False
+
+
+def test_a_short_pdf_is_read_like_a_photo(web):
+    fam = web.post("/api/families", json={"name": "Sharma family", "members": FAMILY}).json()
+    nani = fam["members"][0]
+    pdf = b"%PDF-1.4\n1 0 obj << /Type /Pages /Count 1 >>\n2 0 obj << /Type /Page >>\n%%EOF"
+    r = web.post(f"/api/families/{fam['id']}/messages", data={"m": nani["id"]},
+                 files={"photo": ("document.pdf", pdf, "application/pdf")})
+    assert r.status_code == 200
+    m = r.json()
+    assert m["photo_kind"] == "pdf"
+    assert web.get(m["photo_url"]).headers["content-type"] == "application/pdf"
+
+
+def test_long_pdfs_and_other_files_are_refused(web):
+    fam = web.post("/api/families", json={"name": "Sharma family", "members": FAMILY}).json()
+    nani = fam["members"][0]
+    long_pdf = b"%PDF-1.4\n" + b"<< /Type /Page >>\n" * 6
+    r = web.post(f"/api/families/{fam['id']}/messages", data={"m": nani["id"]},
+                 files={"photo": ("document.pdf", long_pdf, "application/pdf")})
+    assert r.status_code == 400 and "5 pages" in r.json()["error"]
+    r = web.post(f"/api/families/{fam['id']}/messages", data={"m": nani["id"]},
+                 files={"photo": ("notes.txt", b"hello there", "text/plain")})
+    assert r.status_code == 400
+
+
+def test_pdf_page_count():
+    from rishta.sarvam import pdf_pages
+    assert pdf_pages(b"\xff\xd8\xff") == 0
+    assert pdf_pages(b"%PDF-1.7 << /Type /Pages >> << /Type /Page >> << /Type/Page >>") == 2

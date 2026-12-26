@@ -13,6 +13,7 @@ import io
 import json
 import time
 import wave
+import re
 import zipfile
 from dataclasses import dataclass
 from typing import Callable
@@ -70,6 +71,14 @@ def silent_wav(seconds: float = 0.3, rate: int = 16000) -> bytes:
         w.setframerate(rate)
         w.writeframes(b"\x00\x00" * int(seconds * rate))
     return buf.getvalue()
+
+
+def pdf_pages(data: bytes) -> int:
+    """Pages in a PDF (0 if it isn't one). A rough count from the page objects, enough to
+    keep a long document from being read and translated by mistake."""
+    if not data.startswith(b"%PDF"):
+        return 0
+    return max(1, len(re.findall(rb"/Type\s*/Page(?![s\w])", data)))
 
 
 class SarvamClient:
@@ -198,17 +207,22 @@ class SarvamClient:
                        "transcript": "", "language_code": "hi-IN"},
         )
 
-    # ---- Document AI: read a photo (letter, invitation, note) -------------
+    # ---- Document AI: read a photo or a short PDF (letter, invitation, note) ----
 
     def read_photo(self, image: bytes, language: str = "hi-IN", filename: str = "photo.jpg",
                    content_type: str = "mixed", timeout_s: float = 120, poll_s: float = 3) -> Result:
         """Text of a photographed page, as Markdown: submit a parse job, wait, download, read."""
         form = {"language": language, "output_format": "md", "content_type": content_type}
+        pages = pdf_pages(image)
+        if pages:
+            filename, mime = "document.pdf", "application/pdf"
+        else:
+            mime, pages = "image/jpeg", 1
 
         def run() -> httpx.Response:
             h = self._headers()
             made = self.http.post("/doc-ai/v1/job/parse", headers=h, data=form,
-                                  files={"file": (filename, image, "image/jpeg")}, timeout=90)
+                                  files={"file": (filename, image, mime)}, timeout=90)
             if made.status_code >= 400:
                 return made
             job_id = made.json()["job_id"]
@@ -239,9 +253,9 @@ class SarvamClient:
             "document",
             form,
             image,
-            estimate=cost.doc_cost(1),
+            estimate=cost.doc_cost(pages),
             send=run,
-            actual_cost=lambda _d: cost.doc_cost(1),
+            actual_cost=lambda _d: cost.doc_cost(pages),
             mock_data={"markdown": "# शुभ विवाह\n\nप्रिय अन्नू,\nरविवार 3 जनवरी को शाम 7 बजे मीना की शादी है। ज़रूर आना।",
                        "status": "completed"},
         )

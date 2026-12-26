@@ -478,3 +478,10 @@ body.elder .say .wd { animation-delay: calc(0.2s + var(--i) * 70ms); }
   color: var(--ink); text-decoration: none; white-space: nowrap; }
 .sample-bar a:hover { border-color: var(--elder); }
 body.elder .sample-bar { font-size: 0.85rem; }
+
+/* attach (+), like a chat app */
+.cam { display: grid; place-items: center; color: var(--muted); }
+.cam:hover { color: var(--ink); }
+.cam svg { display: block; }
+.msg .doc { display: inline-block; margin: 0.3rem 0 0.4rem; padding: 0.4rem 0.8rem; border-radius: 10px; border: 1px solid var(--line-strong); color: var(--ink); text-decoration: none; font-weight: 600; }
+.msg .doc[hidden] { display: none; }

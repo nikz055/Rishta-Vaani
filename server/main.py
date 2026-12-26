@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 
 from rishta import cost
 from rishta.languages import GENDERS, LANGUAGES
-from rishta.sarvam import SarvamClient, SarvamError
+from rishta.sarvam import SarvamClient, SarvamError, pdf_pages
 from rishta.turn import translate_turn
 from rishta.turn import TurnError
 from server.family import FamilyHub
@@ -22,7 +22,8 @@ from server.qr import qr_svg
 from server.limits import RateLimiter, visitor_id
 from server.rooms import MAX_AUDIO_BYTES, RoomHub
 
-PHOTO_BYTES = 8 * 1024 * 1024         # a phone photo of a letter or invitation
+PHOTO_BYTES = 8 * 1024 * 1024         # a phone photo of a letter or invitation, or a short PDF
+MAX_PDF_PAGES = 5
 STORY_AUDIO_BYTES = 6 * 1024 * 1024   # about 3 minutes of 16 kHz mono WAV: long stories go through Dictate
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
@@ -140,9 +141,13 @@ def create_app(
         if photo is not None:
             picture = await photo.read(PHOTO_BYTES + 1)
             if len(picture) > PHOTO_BYTES:
-                return _error(413, "That photo is too large. Please send one under 8 MB.")
+                return _error(413, "That file is too large. Please send one under 8 MB.")
             if not picture:
                 return _error(400, "The photo was empty.")
+            if not picture.startswith(b"%PDF") and picture[:3] != b"\xff\xd8\xff" and picture[:8] != b"\x89PNG\r\n\x1a\n" and picture[8:12] != b"WEBP":
+                return _error(400, "Send a photo or a PDF.")
+            if pdf_pages(picture) > MAX_PDF_PAGES:
+                return _error(400, f"That document is long. Please send up to {MAX_PDF_PAGES} pages.")
         try:
             if picture is not None:
                 msg = await families.send(fam, m, photo=picture)
@@ -173,7 +178,8 @@ def create_app(
         msg = families.find(fam, message_id) if fam else None
         if msg is None or not msg.photo:
             return _error(404, "No photo for this message.")
-        return Response(msg.photo, media_type="image/jpeg")
+        pdf = msg.photo.startswith(b"%PDF")
+        return Response(msg.photo, media_type="application/pdf" if pdf else "image/jpeg")
 
     @app.get("/api/families/{family_id}/messages/{message_id}/voice")
     def family_voice(family_id: str, message_id: str, m: str):

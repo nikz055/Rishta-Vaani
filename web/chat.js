@@ -311,7 +311,7 @@ function connect() {
   ws.onmessage = (e) => {
     const ev = JSON.parse(e.data);
     if (ev.type === "message") onMessage(ev.message);
-    else if (ev.type === "composing") composing(`${ev.from} ${ev.kind === "voice" ? "is sending a voice message…" : ev.kind === "photo" ? "is sending a photo to read…" : "is typing…"}`);
+    else if (ev.type === "composing") composing(`${ev.from} ${ev.kind === "voice" ? "is sending a voice message…" : ev.kind === "photo" ? "is sending something to read…" : "is typing…"}`);
     else if (ev.type === "composing_done") composing("");
     else if (ev.type === "request") onRequest(ev.message_id, ev.request);
     else if (ev.type === "presence") presence(ev.online);
@@ -385,9 +385,11 @@ function render(m) {
   el.classList.toggle("from-elder", m.from.generation === 0);
   const who = m.from.address_as ? `${m.from.name} (${m.from.address_as})` : m.from.name;
   $(".from", el).textContent = m.mine ? w("you_said") : who;
-  const pic = $(".photo", el);
-  pic.hidden = !m.photo_url;
-  if (m.photo_url && !pic.src) { pic.src = m.photo_url; pic.alt = "Photo read aloud"; }
+  const pic = $(".photo", el), doc = $(".doc", el), isDoc = m.photo_kind === "pdf";
+  pic.hidden = !m.photo_url || isDoc;
+  doc.hidden = !m.photo_url || !isDoc;
+  if (m.photo_url && isDoc) doc.href = m.photo_url;
+  else if (m.photo_url && !pic.src) { pic.src = m.photo_url; pic.alt = "Photo read aloud"; }
   const qref = $(".qref", el);
   qref.hidden = !m.answers;
   if (m.answers) {
@@ -536,11 +538,13 @@ $("#photo").addEventListener("change", async (e) => {
   const file = e.target.files && e.target.files[0];
   e.target.value = "";
   if (!file) return;
-  notice("Reading the photo…");
-  let blob;
-  try { blob = await shrink(file); } catch { blob = file; }
+  if (file.size > 8 * 1024 * 1024) { notice("That file is too large. Please send one under 8 MB."); return; }
+  const pdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+  notice(pdf ? "Reading the document…" : "Reading the photo…");
+  let blob = file;
+  if (!pdf) { try { blob = await shrink(file); } catch { blob = file; } }
   const f = new FormData();
-  f.append("photo", blob, "photo.jpg");
+  f.append("photo", blob, pdf ? "document.pdf" : "photo.jpg");
   await send(f);
 });
 

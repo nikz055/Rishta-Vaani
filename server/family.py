@@ -92,6 +92,7 @@ class Message:
             "same_meaning": d.same_meaning,
             "original_url": f"{base}/original" if self.original_audio else None,
             "photo_url": f"{base}/photo" if self.photo else None,
+            "photo_kind": ("pdf" if self.photo.startswith(b"%PDF") else "image") if self.photo else None,
             "request": self.request_view(fam, member_id),
             "answers": fam.question_text(self.answers, member_id),
             "voice_url": f"{base}/voice?m={member_id}",
@@ -266,7 +267,7 @@ class FamilyHub:
         r = client.read_photo(photo, language=sender.lang)
         words = photo_text(r.data.get("markdown", ""))
         if not words:
-            raise ValueError("Couldn't read any words in that photo. Try a closer, brighter picture.")
+            raise ValueError("Couldn't read any words in that. Try a closer, brighter picture, or a PDF with text.")
         result = process_message(client, sender, members, text=words, from_photo=True)
         result.stages_ms = {"read_photo": r.latency_ms, **result.stages_ms}
         result.heard_by = "Document AI"
