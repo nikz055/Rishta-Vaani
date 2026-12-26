@@ -67,21 +67,23 @@ talk or type ─► Saaras v4 / text language ID   what was said, and in which l
              ─► for each language in the family, once:
                   Mayura (classic spoken style)  into Indian languages, speaker's gender
                   Sarvam Translate              into English, and between Indian languages
-             ─► meaning check                   medicine, "don't", numbers still there? if not, retry
              ─► relationship layer              family words, respect, pet names; Sarvam 105B rewrite only when a check fails
+             ─► meaning check                   medicine, "don't", numbers still there? if not, retry
+             ─► Sarvam Prism                    a second opinion: does it still say the same thing?
              ─► Bulbul v3                        each person's voice version, made when they press play
              ─► pushed to every phone over WebSockets, with the "kept, and why" notes
 ```
 
-- **Every step is timed and costed.** Each turn shows how long speech-to-text, translation
-  and speech took, and what it cost in rupees.
+- **Every step is timed and costed.** Each message records how long each step took and what
+  it cost (about ₹0.10 for a short message); the cost sits in the folded
+  "How this was made" line, out of the family's way.
 - **Spending is capped.** Every paid call is checked against a daily cap and a per-run cap,
   logged, and cached so a repeated request costs nothing. Each visitor is also limited to a
   number of turns per few minutes.
 - **Private by default.** The turn log keeps timings and costs only, never what was said.
   Audio is not stored.
 
-Sarvam products used: Saaras (speech to text, and spoken-language detection), Dictate
+Sarvam products used (8): Saaras (speech to text, and spoken-language detection), Dictate
 (voice messages over 30 seconds), Document AI (photos of letters and invitations), Token Factory (GLM-5.3 Flash for the
 elder's daily news), Mayura / Sarvam Translate (translation, transliteration for
 the English-letters line, and language identification of typed messages), Sarvam 105B
@@ -145,7 +147,7 @@ answers, so the screens can be tried without an API key or any spending.
 ## Tests
 
 ```bash
-python -m pytest                  # offline: no key, no network, no cost
+python -m pytest                  # 179 tests, offline: no key, no network, no cost
 ```
 
 ## Try the APIs one by one
@@ -166,14 +168,23 @@ python -m rishta.cost                      # what has been spent today
 | `rishta/message.py` | One family message: detect, translate per language, check, keep notes |
 | `rishta/relationship.py` | The relationship layer: family words, respect, pet names, rewrite only when a check fails |
 | `rishta/meaning.py` | Compares each translation with the original: health words, negation, numbers, kin-word gender |
+| `rishta/second_check.py` | The Sarvam Prism second opinion on meaning |
+| `rishta/prep.py` | Before you call: the week's summary and a line to open the call with |
+| `rishta/bulletin.py` | Today's family news for the elder, with a fallback that never drops a number |
+| `rishta/requests.py` | Request cards: who is asked to do what, and the promise sent back |
 | `rishta/rules/` | Rule files and checks for respect, kinship words, and numbers or negation that must not change |
 | `server/` | FastAPI app: family chats and joining, call rooms over WebSockets, the one-screen endpoint, per-visitor limits |
 | `web/` | Landing page, family chat and elder screen, call screens, one-screen mode, shared theme |
+| `eval/` | The before-and-after test (the test lines themselves are kept out of the repo) |
 | `spikes/` | Small scripts that try each API and compare approaches |
 | `tests/` | Offline tests |
 
 ## Status
 
-Work in progress. Live and usable. Not yet done: a native-speaker review of the rule files
-(Hindi, Tamil and English health words have had a first check; the other eight languages
-have not), and a measured before-and-after evaluation.
+Work in progress. Live and usable. Not yet done:
+
+- recordings of real grandparents for the test, and human ratings of the outputs;
+- the test in Tamil and Malayalam (only Hindi ↔ English so far);
+- a native-speaker review of the rule files (Hindi, Tamil and English health words have had
+  a first check; the other eight languages have not);
+- photos and request cards from the elder's own screen.
