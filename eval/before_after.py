@@ -83,13 +83,16 @@ def score(line: dict, out: str) -> dict:
             "missing_meaning": exact, "wrong_register": rude, "wrong_gender": gender, "stiff": stiff}
 
 
-def run(client: SarvamClient, line: dict) -> tuple[dict, float]:
+def run(client: SarvamClient, line: dict, earlier: dict | None = None) -> tuple[dict, float]:
     rel = line["relationship"]
     speaker, listener = member(rel["speaker_name"], 0), member(rel["listener_name"], 1)
     text = line["transcript"]
     p = client.translate(text, speaker.lang, listener.lang)
     plain = strip_chatter(p.data.get("translated_text") or "")
-    r = process_message(client, speaker, [speaker, listener], text=text)
+    earlier = earlier or {}
+    context = [(earlier[i]["relationship"]["speaker_name"], earlier[i]["transcript"])
+               for i in line.get("context_turn_ids", []) if i in earlier]
+    r = process_message(client, speaker, [speaker, listener], text=text, context=context)
     ours = r.deliveries[listener.id].text
     return {"plain": plain, "rishta": ours,
             "rishta_ms": r.total_ms, "notes": [n["text"] for n in r.deliveries[listener.id].notes]}, p.inr + r.inr
@@ -103,13 +106,14 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
 
     lines = [json.loads(l) for f in a.lines for l in Path(f).read_text(encoding="utf-8").splitlines() if l.strip()]
+    by_id = {l["id"]: l for l in lines}
     client = SarvamClient()
     spent, rows = 0.0, []
     for line in lines:
         if spent > a.max_inr:
             print(f"stopped: spend ₹{spent:.2f} passed the cap", file=sys.stderr)
             break
-        got, inr = run(client, line)
+        got, inr = run(client, line, by_id)
         spent += inr
         rows.append({"id": line["id"], "direction": line["direction"], "category": line["category"],
                      "text": line["transcript"], **got,

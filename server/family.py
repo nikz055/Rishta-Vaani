@@ -34,6 +34,17 @@ def _id(n: int = 6) -> str:
     return secrets.token_urlsafe(n)
 
 
+def recent_context(fam: "Family", n: int = 4) -> list[tuple[str, str]]:
+    """The last few messages as (sender name, text), in English where an English copy
+    exists, so "tell him" or "tell her" can be worked out from what was just said."""
+    out = []
+    for m in fam.messages[-n:]:
+        who = fam.members.get(m.sender_id)
+        en = next((d.text for d in m.result.deliveries.values() if d.lang == "en-IN"), None)
+        out.append((who.name if who else "Someone", en or m.result.source_text))
+    return out
+
+
 @dataclass
 class Message:
     id: str
@@ -261,7 +272,8 @@ class FamilyHub:
     def _process(self, sender: Member, fam: Family, audio, text, photo) -> Processed:
         client, members = self.get_client(), list(fam.members.values())
         if photo is None:
-            return process_message(client, sender, members, audio=audio, text=text)
+            return process_message(client, sender, members, audio=audio, text=text,
+                                   context=recent_context(fam))
         # A photo of a letter, invitation or note: Document AI reads it, then it goes
         # to everyone like a message, each in their own language.
         r = client.read_photo(photo, language=sender.lang)

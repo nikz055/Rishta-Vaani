@@ -19,6 +19,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 
+from rishta.context import fix_references, keep_dishes, kin_spelling, needs_reference
 from rishta.languages import LANGUAGES
 from rishta.sarvam import wav_duration, SarvamClient
 from rishta.turn import MAX_TRANSLATE_CHARS, TurnError, translation_settings
@@ -146,7 +147,10 @@ def process_message(
     audio: bytes | None = None,
     text: str | None = None,
     from_photo: bool = False,
+    context: list[tuple[str, str]] | None = None,
 ) -> Processed:
+    """context: the last few messages as (speaker name, text), used only to tell
+    "him" from "her" when the message itself does not say."""
     if (audio is None) == (text is None):
         raise TurnError("Send either a voice message or text.")
     t0 = time.perf_counter()
@@ -202,7 +206,8 @@ def process_message(
         parts = meaning.sentences(source_text) if split else [source_text]
         pieces, cost, was_mock = [], 0.0, False
         for part in parts:
-            r = client.translate(part, source_lang, target, speaker_gender=gender, **settings)
+            r = client.translate(keep_dishes(part, source_lang, target), source_lang, target,
+                                 speaker_gender=gender, **settings)
             cost += r.inr
             was_mock |= r.mock
             pieces.append(strip_chatter(r.data.get("translated_text") or ""))
@@ -242,6 +247,11 @@ def process_message(
         if best is not first:
             kept = ", ".join(l for l in first.labels() if l not in best.labels()) or "more of what was said"
             notes.append({"kind": "fixed", "text": f"Translated again {used} to keep {kept}"})
+        if needs_reference(source_text, source_lang, target, context):
+            out, c, changed = fix_references(client, source_text, source_lang, out, context, names)
+            cost += c
+            if changed:
+                notes.append({"kind": "fixed", "text": "Used the last few messages to tell 'him' from 'her'"})
         # A second opinion on the translation itself, before family words and pet names
         # are adjusted (those changes are checked by rules, and would only confuse it).
         p, c = same_meaning(client, source_text, source_lang, out, target)
@@ -367,12 +377,20 @@ def native_names(client: SarvamClient, text: str, lang: str) -> tuple[str, float
         return text, 0.0
     inr = 0.0
     for phrase in dict.fromkeys(_NAME.findall(text)):
-        try:
-            r = client.transliterate(phrase, "en-IN", lang)
-        except Exception:
-            continue
-        inr += r.inr
-        native = (r.data.get("transliterated_text") or "").strip()
-        if native and not r.mock and not re.search(r"[A-Za-z]", native):
-            text = re.sub(rf"(?<![A-Za-z]){re.escape(phrase)}(?![A-Za-z])", native, text)
+        # Kin words take their dictionary spelling (Mausi -> मौसी); only names are transliterated.
+        native, rest = kin_spelling(phrase, lang)
+        if rest:
+            try:
+                r = client.transliterate(rest, "en-IN", lang)
+            except Exception:
+                r = None
+            spelt = (r.data.get("transliterated_text") or "").strip() if r else ""
+            if r:
+                inr += r.inr
+            if not spelt or r.mock or re.search(r"[A-Za-z]", spelt):
+                if native == phrase:
+                    continue
+            else:
+                native = native.replace(rest, spelt) if rest in native else native
+        text = re.sub(rf"(?<![A-Za-z]){re.escape(phrase)}(?![A-Za-z])", native, text)
     return text, inr

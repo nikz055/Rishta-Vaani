@@ -23,6 +23,8 @@
   ],
   "verb_forms": [
     {"forms": ["करो", "आओ", "जाओ", "खाओ", "पियो", "पीओ", "बैठो", "सुनो", "देखो", "बोलो", "बताओ", "रखो", "सोओ", "रहो"], "register": "familiar", "severity": "warning", "confidence": "high", "note": "तुम imperative; with आप say करिए/कीजिए, आइए, जाइए, खाइए, पीजिए, बैठिए, सुनिए, देखिए, बोलिए, बताइए, रखिए.", "suggest": "the -इए form (आइए, खाइए, कीजिए)"},
+    {"forms": ["कहो", "लिखो", "पढ़ो", "भेजो", "पूछो", "छोड़ो", "उठो", "रुको", "सोचो", "भूलो", "मिलो", "लो", "दिखाओ"], "register": "familiar", "severity": "warning", "confidence": "high", "note": "तुम imperative; with आप say कहिए, लिखिए, भेजिए, पूछिए, छोड़िए, उठिए, रुकिए, लीजिए.", "suggest": "the -इए form (कहिए, भेजिए)"},
+    {"forms": ["ाओ"], "match": "suffix", "register": "familiar", "severity": "warning", "confidence": "high", "note": "तुम imperative ending in -आओ (उठाओ, लाओ, बनाओ); with आप say उठाइए, लाइए, बनाइए.", "suggest": "the -इए form (उठाइए, लाइए)"},
     {"forms": ["ोगे", "ोगी", "ओगे", "ओगी"], "match": "suffix", "register": "familiar", "severity": "warning", "confidence": "high", "note": "तुम future (करोगे, आओगे); with आप say करेंगे, आएँगे.", "suggest": "the -एँगे form (आएँगे, करेंगी)"},
     {"forms": ["िए", "िये", "इए", "इये", "िएगा", "ियेगा", "इएगा", "इयेगा"], "match": "suffix", "register": "respectful", "confidence": "high", "except": ["लिए", "लिये", "किए", "किये", "दिए", "दिये", "पिए", "पिये", "जिए", "जिये", "सिए", "चाहिए", "चाहिये"], "except_endings": ["लिए", "लिये"], "note": "आप imperative (आइए, बैठिए, कीजिए, लीजिए). लिए 'for', चाहिए 'should' and plural perfects like किए are excluded."}
   ],
