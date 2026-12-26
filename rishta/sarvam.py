@@ -325,6 +325,39 @@ class SarvamClient:
 
     # ---- Bulbul: text to speech ------------------------------------------
 
+    # ---- Content Studio: instant voice cloning ----------------------------
+
+    def create_voice(self, audio: bytes, name: str, language: str) -> Result:
+        """Save a cloned voice from a 10 to 15 second clip, recorded with consent."""
+        params = {"name": name[:60], "language": language, "remove_background_noise": "true",
+                  "style": "conversational"}
+        return self._call(
+            "create_voice",
+            params,
+            audio,
+            estimate=0.0,
+            send=lambda: self.http.post("/voices/create", headers=self._headers(), data=params,
+                                        files={"file": ("voice.wav", audio, "audio/wav")}),
+            actual_cost=lambda _d: 0.0,
+            mock_data={"status": "success", "data": {"voice_id": "svc-mock", "status": "saved"}},
+        )
+
+    def speak_as(self, text: str, voice_id: str, language_code: str, pace: float = 1.0) -> Result:
+        """Speak text in a saved cloned voice, in any of the 12 languages."""
+        params = {"text": text[:1000], "voice_id": voice_id, "language_code": language_code,
+                  "pace": str(pace), "output_audio_codec": "wav"}
+        return self._call(
+            "speak_as",
+            params,
+            None,
+            estimate=cost.tts_cost(params["text"], "bulbul:v3"),
+            # multipart form fields with no file (the endpoint takes multipart only)
+            send=lambda: self.http.post("/voices/clone", headers=self._headers(),
+                                        files={k: (None, v) for k, v in params.items()}),
+            actual_cost=lambda _d: cost.tts_cost(params["text"], "bulbul:v3"),
+            mock_data={"request_id": "mock", "audio": base64.b64encode(silent_wav()).decode()},
+        )
+
     def tts(
         self,
         text: str,

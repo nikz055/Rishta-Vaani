@@ -489,3 +489,9 @@ body.elder .sample-bar { font-size: 0.85rem; }
 /* the same words in English letters, for family who can't read the script */
 .roman { margin: 0.1rem 0 0; font-size: 0.8rem; line-height: 1.4; color: var(--muted); font-style: italic; overflow-wrap: anywhere; }
 .roman-say { margin-top: 0.2rem; }
+
+/* your own voice */
+.ov-line { font-style: italic; padding: 0.6rem 0.8rem; border-left: 3px solid var(--accent, #fb8b3c); background: color-mix(in srgb, var(--accent, #fb8b3c) 8%, transparent); border-radius: 6px; }
+.ov-consent { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.85rem; line-height: 1.4; margin: 0 0 0.75rem; }
+.ov-consent input { margin-top: 0.2rem; }
+.ov-status { font-size: 0.85rem; color: var(--muted); }

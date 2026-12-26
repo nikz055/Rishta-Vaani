@@ -213,6 +213,8 @@ async function enter() {
     $("#prep-close").addEventListener("click", () => { $("#prep").hidden = true; });
     $("#invite-open").hidden = false;
     $("#invite-open").addEventListener("click", showInvite);
+    $("#voice-open").hidden = false;
+    $("#voice-open").addEventListener("click", showOwnVoice);
     if (params.get("new") || fam.members.length < 2) showInvite();
   }
   if (fam.sample) showSampleBar();
@@ -657,4 +659,69 @@ function romanize(el, m) {
       }
     })
     .catch(() => {});
+}
+
+// ---- your own voice (consented voice cloning) --------------------------------
+
+let ovReady = false;
+function showOwnVoice() {
+  const box = $("#ownvoice");
+  box.hidden = false;
+  const elder = fam.members.find((x) => x.is_elder);
+  const call = elder ? (elder.address_as || elder.name) : "everyone";
+  $("#ov-line").textContent =
+    `“Hi ${call}! It's ${me.name}. I'm recording my voice so you can hear my messages in your own language. I miss you, and I'll call you very soon.”`;
+  const on = () => fam.members.find((x) => x.id === me.id)?.own_voice;
+  const sync = () => {
+    $("#ov-off").hidden = !on();
+    $("#ov-status").textContent = on() ? "Your voice is on ✓" : "";
+    $("#voice-open").textContent = on() ? "Your voice ✓" : "Your voice";
+  };
+  sync();
+  if (ovReady) return;
+  ovReady = true;
+  $("#ov-consent").addEventListener("change", (e) => { $("#ov-rec").disabled = !e.target.checked; });
+  $("#ov-close").addEventListener("click", () => { box.hidden = true; });
+  $("#ov-off").addEventListener("click", async () => {
+    const r = await fetch(`/api/families/${famId}/members/${me.id}/own-voice`, { method: "DELETE" });
+    if (r.ok) { fam.members.find((x) => x.id === me.id).own_voice = false; sync(); }
+  });
+  let ovRec = null;
+  $("#ov-rec").addEventListener("click", async () => {
+    if (ovRec) { ovRec.stop(); return; }
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch { notice(w("mic")); return; }
+    const chunks = [], mr = new MediaRecorder(stream), t0 = performance.now();
+    ovRec = mr;
+    $("#ov-rec").textContent = "■ Stop";
+    const timer = setInterval(() => {
+      const s = Math.round((performance.now() - t0) / 1000);
+      $("#ov-status").textContent = `Recording… ${s} s`;
+      if (s >= 15) mr.stop();
+    }, 250);
+    mr.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    mr.onstop = async () => {
+      clearInterval(timer);
+      stream.getTracks().forEach((t) => t.stop());
+      ovRec = null;
+      $("#ov-rec").textContent = "● Record again";
+      const secs = (performance.now() - t0) / 1000;
+      if (secs < 8) { $("#ov-status").textContent = "A little longer, please: read the whole line."; return; }
+      $("#ov-status").textContent = "Saving your voice…";
+      try {
+        const { wav } = await toWav(new Blob(chunks, { type: mr.mimeType }));
+        const f = new FormData();
+        f.append("audio", new Blob([wav], { type: "audio/wav" }), "voice.wav");
+        f.append("consent", "yes");
+        const r = await fetch(`/api/families/${famId}/members/${me.id}/own-voice`, { method: "POST", body: f });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { $("#ov-status").textContent = d.detail || d.error || "Couldn't save. Please try again."; return; }
+        fam.members.find((x) => x.id === me.id).own_voice = true;
+        sync();
+        $("#ov-status").textContent = "Saved ✓ Your next messages will be read in your voice.";
+      } catch { $("#ov-status").textContent = "Couldn't save. Please try again."; }
+    };
+    mr.start();
+  });
 }

@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from fastapi import WebSocket
 
 from rishta.languages import LANGUAGES
+from rishta.sarvam import SarvamError, wav_duration
 from rishta.message import Member, Processed, photo_text, process_message, strip_chatter
 from rishta.bulletin import make_bulletin, todays_items
 from rishta.daily_question import make_question, today_ist
@@ -127,6 +128,7 @@ class Family:
     bulletins: dict = field(default_factory=dict)  # member id -> {"key", "data", "voice"}
     questions: dict = field(default_factory=dict)  # question id -> the day's question
     sample: bool = False  # made by "Open a sample family", for people trying the app
+    own_voices: dict = field(default_factory=dict)  # member id -> {"voice_id", "consented_at"}
 
     def question_text(self, qid: str, member_id: str) -> str:
         q = self.questions.get(qid) if qid else None
@@ -136,7 +138,8 @@ class Family:
 
     def public(self) -> dict:
         return {"id": self.id, "name": self.name, "sample": self.sample,
-                "members": [m.public() for m in self.members.values()]}
+                "members": [{**m.public(), "own_voice": m.id in self.own_voices}
+                            for m in self.members.values()]}
 
 
 def _member(m: dict) -> Member:
@@ -334,12 +337,40 @@ class FamilyHub:
         listener = fam.members.get(member_id)
         slow = listener is not None and listener.is_elder
         sender = fam.members[msg.sender_id]
-        r = self.get_client().tts(d.text, d.lang, model=VOICE_MODEL,
-                                  speaker=VOICE[sender.gender], pace=0.9 if slow else 1.0)
-        wav = base64.b64decode(r.data["audios"][0])
+        wav = None
+        own = fam.own_voices.get(sender.id)
+        if own:   # the sender recorded their voice, with consent: speak in it
+            try:
+                r = self.get_client().speak_as(d.text, own["voice_id"], d.lang, pace=0.9 if slow else 1.0)
+                wav = base64.b64decode(r.data.get("audio_b64") or r.data.get("audio") or "")
+            except SarvamError:
+                wav = None
+        if not wav:
+            r = self.get_client().tts(d.text, d.lang, model=VOICE_MODEL,
+                                      speaker=VOICE[sender.gender], pace=0.9 if slow else 1.0)
+            wav = base64.b64decode(r.data["audios"][0])
         with self._voice_lock:
             msg.voices[member_id] = wav
         return wav
+
+    # ---- your own voice (Content Studio voice cloning) ------------------------
+
+    def save_own_voice(self, fam: Family, member_id: str, audio: bytes) -> None:
+        """Clone this member's voice from a short clip they recorded after ticking the
+        consent box, so their messages are read to the family in their own voice, in
+        each listener's language. Messages already spoken keep their old voice."""
+        seconds = wav_duration(audio) or 0
+        if not 6 <= seconds <= 20:
+            raise ValueError("Please record 10 to 15 seconds of your voice.")
+        m = fam.members[member_id]
+        r = self.get_client().create_voice(audio, f"rv-{fam.id}-{m.id}", m.lang)
+        voice_id = (r.data.get("data") or {}).get("voice_id") or r.data.get("voice_id")
+        if not voice_id:
+            raise ValueError("Couldn't save your voice. Please try again.")
+        fam.own_voices[member_id] = {"voice_id": voice_id, "consented_at": time.time()}
+
+    def remove_own_voice(self, fam: Family, member_id: str) -> None:
+        fam.own_voices.pop(member_id, None)
 
     # ---- before you call ------------------------------------------------------
 

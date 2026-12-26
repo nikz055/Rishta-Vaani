@@ -195,6 +195,35 @@ def create_app(
             return _error(502, f"The speech service returned an error ({e.status}).")
         return Response(wav, media_type="audio/wav")
 
+    @app.post("/api/families/{family_id}/members/{member_id}/own-voice")
+    async def own_voice(family_id: str, member_id: str, audio: UploadFile = File(...),
+                        consent: str = Form("")):
+        fam = families.get(family_id)
+        if fam is None or member_id not in fam.members:
+            return _error(404, "No such family.")
+        if consent != "yes":
+            return _error(400, "Please tick the box to agree before saving your voice.")
+        data = await audio.read()
+        if len(data) > 5 * 1024 * 1024:
+            return _error(400, "That recording is too long.")
+        try:
+            await asyncio.to_thread(families.save_own_voice, fam, member_id, data)
+        except ValueError as e:
+            return _error(400, str(e))
+        except cost.BudgetExceeded as e:
+            return _error(429, f"Spending cap reached: {e}")
+        except SarvamError as e:
+            return _error(502, f"The voice service returned an error ({e.status}).")
+        return {"own_voice": True}
+
+    @app.delete("/api/families/{family_id}/members/{member_id}/own-voice")
+    def own_voice_off(family_id: str, member_id: str):
+        fam = families.get(family_id)
+        if fam is None or member_id not in fam.members:
+            return _error(404, "No such family.")
+        families.remove_own_voice(fam, member_id)
+        return {"own_voice": False}
+
     @app.get("/api/families/{family_id}/messages/{message_id}/roman")
     def family_roman(family_id: str, message_id: str, m: str):
         fam = families.get(family_id)

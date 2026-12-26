@@ -299,3 +299,33 @@ def test_english_letters_for_indian_scripts(web):
     r2 = client.get(f"/api/families/{f['id']}/messages/{m['id']}/roman", params={"m": nani}).json()
     assert r2["say"] and r2["orig"] is None         # her own Hindi, not translated
     assert client.get(f"/api/families/{f['id']}/messages/{m['id']}/roman", params={"m": "nobody"}).status_code == 404
+
+
+def _wav(seconds: float) -> bytes:
+    import io, wave
+    b = io.BytesIO()
+    with wave.open(b, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)
+        w.writeframes(b"\x00\x00" * int(16000 * seconds))
+    return b.getvalue()
+
+
+def test_own_voice_needs_consent_and_a_proper_clip(web):
+    client = web
+    f = client.post("/api/families", json={"name": "T", "members": [
+        {"name": "Ananya", "gender": "female", "generation": 2, "lang": "en-IN"},
+        {"name": "Meena", "gender": "female", "generation": 0, "lang": "hi-IN", "address_as": "Nani"}]}).json()
+    fid, ana = f["id"], f["members"][0]["id"]
+    url = f"/api/families/{fid}/members/{ana}/own-voice"
+    clip = {"audio": ("v.wav", _wav(12), "audio/wav")}
+    assert client.post(url, files=clip, data={"consent": ""}).status_code == 400          # no consent
+    assert client.post(url, files={"audio": ("v.wav", _wav(3), "audio/wav")},
+                       data={"consent": "yes"}).status_code == 400                         # too short
+    assert client.post(url, files=clip, data={"consent": "yes"}).json() == {"own_voice": True}
+    fam = client.get(f"/api/families/{fid}").json()
+    assert next(m for m in fam["members"] if m["id"] == ana)["own_voice"] is True
+    # her message is spoken to Nani in her saved voice
+    m = client.post(f"/api/families/{fid}/messages", data={"m": ana, "text": "I miss you, Nani"}).json()
+    nani = f["members"][1]["id"]
+    assert client.get(f"/api/families/{fid}/messages/{m['id']}/voice", params={"m": nani}).status_code == 200
+    assert client.delete(url).json() == {"own_voice": False}

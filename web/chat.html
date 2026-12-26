@@ -53,6 +53,7 @@
         <p id="presence" class="presence" aria-live="polite"></p>
       </div>
       <button id="prep-open" class="invite-open prep-open" type="button" hidden></button>
+      <button id="voice-open" class="invite-open" type="button" hidden>Your voice</button>
       <button id="invite-open" class="invite-open" type="button" hidden>+ Invite</button>
       <button data-theme-toggle></button>
     </header>
@@ -66,6 +67,17 @@
         <a id="invite-wa" class="invite-btn wa" target="_blank" rel="noopener">Share on WhatsApp</a>
         <button id="invite-copy" class="invite-btn" type="button">Copy link</button>
         <button id="invite-close" class="invite-x" type="button" aria-label="Hide">×</button>
+      </div>
+    </aside>
+    <aside id="ownvoice" class="invite ownvoice" hidden aria-live="polite">
+      <p><b>Your messages, in your own voice.</b> Record yourself reading the line below (about 12 seconds). Your family then hears your messages in your voice, in their own language. Your real recording still plays first.</p>
+      <p class="ov-line" id="ov-line"></p>
+      <label class="ov-consent"><input type="checkbox" id="ov-consent"> I agree to my voice being copied by Sarvam to read my messages to this family. I can turn it off any time.</label>
+      <div class="invite-row">
+        <button id="ov-rec" class="invite-btn wa" type="button" disabled>● Record</button>
+        <button id="ov-off" class="invite-btn" type="button" hidden>Turn off my voice</button>
+        <span id="ov-status" class="ov-status"></span>
+        <button id="ov-close" class="invite-x" type="button" aria-label="Hide">×</button>
       </div>
     </aside>
     <aside id="question" class="question" hidden aria-live="polite">
