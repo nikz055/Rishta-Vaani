@@ -213,3 +213,31 @@ def test_ek_as_a_is_not_a_lost_number():
     # a written 1 still has to come through
     assert [l.what for l in meaning.compare("रोज़ 1 गोली लेनी है।", "Take tablets every day.",
                                     "hi-IN", "en-IN").losses] == ["1"]
+
+
+# ---- a sentence said twice, and family expressions ------------------------------
+
+
+def test_repeated_sentence_is_translated_again(client, monkeypatch):  # noqa: F811
+    said = "कैसे है बेटा? ठीक है?"
+    p, _ = run(client, monkeypatch, 0, said, {
+        (said, "en-IN"): "How are you son? How are you?",
+        ("कैसे है बेटा?", "en-IN"): "How are you, son?",
+        ("ठीक है?", "en-IN"): "Are you okay?",
+    })
+    assert p.deliveries["1"].text.endswith("Are you okay?")
+    assert p.deliveries["1"].text.count("How are you") == 1
+
+
+def test_repeats_only_when_the_speaker_did_not():
+    from rishta.message import repeats
+    assert repeats("कैसे है बेटा? ठीक है?", "How are you son? How are you?")
+    assert not repeats("कैसे है बेटा? ठीक है?", "How are you son? Okay?")
+    assert not repeats("हाँ। हाँ।", "Yes. Yes.")
+
+
+def test_shabash_is_sent_as_well_done(client, monkeypatch):  # noqa: F811
+    p, canned = run(client, monkeypatch, 0, "अनन्या को कहना शाबाश।", {})
+    assert canned.calls[0][0] == "अनन्या को कहना well done।"
+    from rishta.context import keep_dishes
+    assert keep_dishes("शाबाश!", "hi-IN", "ta-IN") == "शाबाश!"  # only on the way into English

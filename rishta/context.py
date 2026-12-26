@@ -32,6 +32,10 @@ DISHES = {
            "मठरी": "mathri", "पूरी": "puri", "कचौड़ी": "kachori", "दाल": "dal", "रोटी": "roti"},
 }
 
+# Family expressions the translator gets wrong on its own ("शाबाश" came out as
+# "good" or "Good bye"); written in English first, so the meaning comes through.
+EXPRESSIONS = {"hi": {"शाबाश": "well done", "शाबास": "well done"}}
+
 # Third-person words that do not say he or she.
 THEY = {"hi": ("उस", "उसे", "उससे", "उसको", "उसका", "उसकी", "उसके", "वो", "वह",
                "उन्हें", "उनसे", "उनको", "उनका", "उनकी", "उनके")}
@@ -66,9 +70,11 @@ def keep_dishes(text: str, source_lang: str, target_lang: str) -> str:
     the translator keeps them by name instead of "sweets"."""
     if lang_code(target_lang) != "en":
         return text
-    table = DISHES.get(lang_code(source_lang), {})
+    table = {**DISHES.get(lang_code(source_lang), {}), **EXPRESSIONS.get(lang_code(source_lang), {})}
     for word, roman in table.items():
-        text = re.sub(rf"(?<![\u0900-\u097F]){re.escape(word)}(?![\u0900-\u097F])", roman, text)
+        # Devanagari letters and signs, but not the full stop "।", count as part of a word.
+        text = re.sub(rf"(?<![\u0900-\u0963\u0966-\u097F]){re.escape(word)}(?![\u0900-\u0963\u0966-\u097F])",
+                      roman, text)
     return text
 
 

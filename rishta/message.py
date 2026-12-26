@@ -136,6 +136,19 @@ def other_model(settings: dict, target: str) -> dict | None:
     return {"model": "mayura:v1", "mode": "classic-colloquial"}
 
 
+def repeats(source_text: str, out: str) -> bool:
+    """The translation says the same sentence twice though the speaker did not
+    ("कैसे है बेटा? ठीक है?" came out as "How are you son? How are you?")."""
+    def norm(xs):
+        return [re.sub(r"[^\w]+", " ", x).strip().casefold() for x in xs]
+    said, got = norm(meaning.sentences(source_text)), norm(meaning.sentences(out))
+    if len(said) != len(set(said)):
+        return False
+    words = [set(g.split()) for g in got if g]
+    # a later sentence that only repeats words of an earlier one ("How are you?")
+    return any(len(b) >= 2 and b <= a for i, a in enumerate(words) for b in words[i + 1:])
+
+
 def _lost_note(check: meaning.Check) -> dict:
     return {"kind": "flag", "text": f"May have lost: {', '.join(check.labels())}. Check the original"}
 
@@ -225,6 +238,8 @@ def process_message(
         if not out:
             return target, out, [], cost, was_mock
         first = best = check(out, target, ok_words)
+        score = lambda c, t: len(c.losses) + repeats(source_text, t)
+        best_score = score(first, out)
         retries = []
         if len(meaning.sentences(source_text)) > 1:
             retries.append(("sentence by sentence", settings, True))
@@ -233,18 +248,19 @@ def process_message(
             retries.append(("with a second model", alt, long_text))
         notes: list[dict] = []
         used, model = "", settings["model"]
-        for how, s, split in retries if not first.ok else ():
+        for how, s, split in retries if best_score else ():
             text, c, m = attempt(target, s, split)
             cost += c
             was_mock |= m
             if not text:
                 continue
             again = check(text, target, ok_words)
-            if len(again.losses) < len(best.losses):
+            if score(again, text) < best_score:
                 out, best, used, model = text, again, how, s["model"]
-            if again.ok:
+                best_score = score(again, text)
+            if not best_score:
                 break
-        if best is not first:
+        if used and best is not first and first.labels() != best.labels():
             kept = ", ".join(l for l in first.labels() if l not in best.labels()) or "more of what was said"
             notes.append({"kind": "fixed", "text": f"Translated again {used} to keep {kept}"})
         if needs_reference(source_text, source_lang, target, context):

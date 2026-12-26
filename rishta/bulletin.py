@@ -42,14 +42,43 @@ def _plain(elder: Member, items: list[dict]) -> str:
     return "\n".join(f"{x['who']}: {x['text']}" for x in items)[:MAX_CHARS]
 
 
+# Hindi words for a grandparent. The model tends to pick its own ("दादी माँ") even when the
+# family says Nani, so the bulletin is held to the family's word.
+_GRAND_HI = {"nani": "नानी", "dadi": "दादी", "nana": "नाना", "dada": "दादा"}
+
+
+def _family_word(elder: Member) -> str:
+    """The Hindi grandparent word the family uses for this elder, or ""."""
+    a = re.sub(r"[\s-]*(ji|maa|ma)$", "", (elder.address_as or "").strip().lower())
+    return _GRAND_HI.get(a, "")
+
+
+def keep_family_word(elder: Member, items: list[dict], text: str) -> str:
+    """Replace any other grandparent word with the one the family uses for her. A word the
+    family itself said today (perhaps about someone else) is left alone."""
+    want = _family_word(elder)
+    if elder.lang != "hi-IN" or not want:
+        return text
+    said = " ".join(x["text"] for x in items)
+    same = ("नानी", "दादी") if want in ("नानी", "दादी") else ("नाना", "दादा")
+    for wrong in same:
+        if wrong == want or wrong in said:
+            continue
+        text = re.sub(wrong + r"(\s*(माँ|मां|जी))?", want, text)
+    return text
+
+
 def _prompt(elder: Member, items: list[dict]) -> list[dict]:
     lang = LANGUAGES[elder.lang]
+    address = elder.address_as or elder.name
     said = "\n".join(f"- {x['who']}" + (" (photo)" if x["kind"] == "photo" else "") + f": {x['text']}"
                      for x in items)
     system = (
         f"You read today's family news to an elderly grandmother or grandfather in {lang}. "
         f"Write in {lang} only, in its own script, warm and simple, like a loving grandchild telling them, "
         "addressing them respectfully (aap form where the language has one). "
+        f"The family calls them '{address}': use that word (written in {lang} script) at most once, "
+        "and never call them by any other kinship word. "
         "Retell ONLY what the family members said below, using their names. Never invent anything, "
         "never add advice. Keep every number, date, time and medicine exactly. "
         f"At most 6 short sentences, under {MAX_CHARS} characters. Reply with the bulletin text only."
@@ -82,7 +111,7 @@ def make_bulletin(client: SarvamClient, elder: Member, items: list[dict]) -> dic
                 got = chat_text(r).strip().strip('"')
                 if (got and len(got) <= MAX_CHARS * 1.3 and in_script(got, elder.lang)
                         and keeps_numbers(items, got)):
-                    text, how = got[:int(MAX_CHARS * 1.3)], "retold"
+                    text, how = keep_family_word(elder, items, got[:int(MAX_CHARS * 1.3)]), "retold"
         except SarvamError:
             pass
         if not text:
