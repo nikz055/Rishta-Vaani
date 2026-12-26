@@ -131,6 +131,7 @@ class Family:
     sample: bool = False  # made by "Open a sample family", for people trying the app
     own_voices: dict = field(default_factory=dict)  # member id -> {"voice_id", "consented_at"}
     letters: dict = field(default_factory=dict)     # member id -> {"key", "data"}
+    agent_key: str = field(default_factory=lambda: secrets.token_urlsafe(9))  # for the voice helper's tools
 
     def question_text(self, qid: str, member_id: str) -> str:
         q = self.questions.get(qid) if qid else None

@@ -344,3 +344,20 @@ def test_weekly_letter_retells_the_week(web):
     assert "Ananya" in d["text"]
     mine = client.get(f"/api/families/{fid}/letter", params={"m": ana}).json()
     assert mine["text"] == ""                                    # her own messages are not news to her
+
+
+def test_voice_helper_tools_need_the_family_key(web):
+    client = web
+    f = client.post("/api/families", json={"name": "T", "members": [
+        {"name": "Ananya", "gender": "female", "generation": 2, "lang": "en-IN"},
+        {"name": "Meena", "gender": "female", "generation": 0, "lang": "hi-IN", "address_as": "Nani"}]}).json()
+    fid, ana, nani = f["id"], f["members"][0]["id"], f["members"][1]["id"]
+    h = client.get(f"/api/families/{fid}/helper", params={"m": nani}).json()
+    assert client.get("/api/agent/news", params={"family": fid, "member": nani, "key": "wrong"}).status_code == 403
+    client.post(f"/api/families/{fid}/messages", data={"m": ana, "text": "I got an A in maths!"})
+    news = client.get("/api/agent/news", params={"family": fid, "member": nani, "key": h["key"]}).json()
+    assert news["news"]
+    r = client.post("/api/agent/reply", json={"family": fid, "member": nani, "key": h["key"], "text": "शाबाश बेटा!"}).json()
+    assert r["ok"]
+    msgs = client.get(f"/api/families/{fid}/messages", params={"m": ana}).json()["messages"]
+    assert msgs[-1]["from"]["id"] == nani

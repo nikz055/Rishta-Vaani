@@ -6,6 +6,7 @@ or /one-screen for both people on one page.
 """
 
 import asyncio
+import secrets
 from pathlib import Path
 
 from fastapi import Body, FastAPI, File, Form, Request, UploadFile, WebSocket
@@ -194,6 +195,48 @@ def create_app(
         except SarvamError as e:
             return _error(502, f"The speech service returned an error ({e.status}).")
         return Response(wav, media_type="audio/wav")
+
+    # ---- tools for the voice helper (a Sarvam Voice Agent) --------------------
+    # The agent is set up in Sarvam's Voice Agents builder with two API tools that call
+    # these. It reads an elder today's family news and posts what she says back into
+    # the chat, where everyone gets it in their own language.
+
+    def _helper(family: str, member: str, key: str):
+        fam = families.get(family)
+        if fam is None or member not in fam.members or not secrets.compare_digest(key, fam.agent_key):
+            return None
+        return fam
+
+    @app.get("/api/agent/news")
+    async def agent_news(family: str, member: str, key: str):
+        fam = _helper(family, member, key)
+        if fam is None:
+            return _error(403, "Unknown family or key.")
+        try:
+            d = await asyncio.to_thread(families.bulletin, fam, member)
+        except Exception as e:
+            return _error(502, f"Couldn't get today's news ({type(e).__name__}).")
+        return {"news": d.get("text") or "No new messages from the family today."}
+
+    @app.post("/api/agent/reply")
+    async def agent_reply(body: dict = Body(...)):
+        fam = _helper(str(body.get("family", "")), str(body.get("member", "")), str(body.get("key", "")))
+        text = str(body.get("text", "")).strip()
+        if fam is None:
+            return _error(403, "Unknown family or key.")
+        if not text:
+            return _error(400, "Nothing to send.")
+        msg = await families.send(fam, str(body["member"]), text=text[:500])
+        return {"ok": True, "message_id": msg.id}
+
+    @app.get("/api/families/{family_id}/helper")
+    def helper_setup(family_id: str, m: str):
+        """The values the voice helper needs for one elder (shown to family, not the public)."""
+        fam = families.get(family_id)
+        if fam is None or m not in fam.members:
+            return _error(404, "No such family.")
+        return {"family": fam.id, "member": m, "key": fam.agent_key,
+                "name": fam.members[m].address_as or fam.members[m].name}
 
     @app.get("/api/families/{family_id}/letter")
     async def family_letter(family_id: str, m: str):
