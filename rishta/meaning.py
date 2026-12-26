@@ -232,7 +232,13 @@ def compare(source: str, translated: str, source_lang: str, target_lang: str,
     t_langs = [_load(tl)] + ([_load("en")] if tl != "en" else [])
     if _negations(source, s_langs)[0] and not _negations(translated, t_langs)[0]:
         losses.append(Loss("negation", "don't"))
-    for value in sorted(_numbers(source, s_langs) - _numbers(translated, t_langs)):
+    lost = _numbers(source, s_langs) - _numbers(translated, t_langs)
+    if lost.get("1"):
+        # "एक", "ஒரு", "one" also mean "a": "एक लड्डू" is "a laddoo". Only a 1 written
+        # as a digit has to come through as a number.
+        written = _numbers(source, [])["1"] - _numbers(translated, t_langs)["1"]
+        lost["1"] = min(lost["1"], max(0, written))
+    for value in sorted(v for v, n in lost.items() if n > 0):
         losses.append(Loss("number", value))
     for name in dict.fromkeys(n for n in names if n):
         if spelled_in(name, source) and not spelled_in(name, translated):

@@ -118,7 +118,14 @@ function prepTarget() {
 function updatePrep() {
   const t = prepTarget();
   $("#prep-open").hidden = !t;
-  if (t) $("#prep-open").textContent = `Before you call ${t.address_as || t.name}`;
+  if (t) {
+    // the full label on wide screens, a short one on phones (see .pl/.ps in chat.css)
+    const who = t.address_as || t.name, long = document.createElement("span"), short = document.createElement("span");
+    long.className = "pl"; long.textContent = `Before you call ${who}`;
+    short.className = "ps"; short.textContent = `${who}'s week`;
+    $("#prep-open").replaceChildren(long, short);
+    $("#prep-open").setAttribute("aria-label", `Before you call ${who}`);
+  }
 }
 
 async function openPrep() {

@@ -204,3 +204,12 @@ def test_notes_are_deduplicated_and_warnings_kept():
     out = _dedupe(notes)
     assert out[0]["kind"] == "flag" and len(out) == 4
     assert len(_dedupe(notes[:2])) == 1
+
+
+def test_ek_as_a_is_not_a_lost_number():
+    # "एक लड्डू" is "a laddoo": the word for one is also the indefinite article
+    assert not meaning.compare("मुझे एक लड्डू दिया। 55 साल हो गए।",
+                       "He gave me a laddoo. It's been 55 years.", "hi-IN", "en-IN").losses
+    # a written 1 still has to come through
+    assert [l.what for l in meaning.compare("रोज़ 1 गोली लेनी है।", "Take tablets every day.",
+                                    "hi-IN", "en-IN").losses] == ["1"]

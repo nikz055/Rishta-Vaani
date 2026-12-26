@@ -472,3 +472,14 @@ body.elder .say .wd { animation-delay: calc(0.2s + var(--i) * 70ms); }
 
 .elder-q.done .elder-q-text { display: none; }
 .elder-q.done { padding: 0.45rem 1rem; }
+
+/* header: the online line sits under the name, so it never covers it; short labels on phones */
+.bar .presence { max-width: none; margin: 0.1rem 0 0; font-size: 0.75rem; }
+.prep-open .ps { display: none; }
+@media (max-width: 560px) {
+  .bar { gap: 0.4rem; padding-left: 0.8rem; padding-right: 0.8rem; }
+  .prep-open .pl { display: none; }
+  .prep-open .ps { display: inline; }
+  .invite-open { padding: 0 0.75rem; }
+  .fam-name { font-size: 1.05rem; }
+}
