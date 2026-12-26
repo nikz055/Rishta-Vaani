@@ -501,3 +501,27 @@ body.elder .sample-bar { font-size: 0.85rem; }
 
 /* the weekly letter */
 .letter-text { white-space: pre-line; line-height: 1.6; font-size: 1rem; }
+
+/* ---- the elder's bottom bar, compact: the mic stays in the centre, smaller; the other
+   buttons sit beside it, so more of the conversation stays on screen ---- */
+.elder-bar {
+  grid-template-columns: minmax(0, 12rem) auto minmax(0, 12rem); justify-content: center;
+  grid-template-areas: "q q q" "news mic helper" "replay mic helper";
+  align-items: center; gap: 0.5rem 0.6rem;
+  padding: 0.6rem 0.75rem max(env(safe-area-inset-bottom), 0.7rem);
+}
+.elder-bar .elder-q { grid-area: q; justify-self: center; padding: 0.45rem 0.8rem; border-radius: 14px; }
+.elder-bar .elder-q-label { font-size: 0.85rem; }
+.elder-bar .elder-q-text { font-size: 1.05rem; -webkit-line-clamp: 2; }
+.elder-bar .elder-mic {
+  grid-area: mic; width: min(34vw, 18dvh, 9.5rem); padding: 0.9rem;
+  font-size: 1.15rem; line-height: 1.2;
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--elder) 36%, transparent), inset 0 -8px 18px rgb(0 0 0 / 0.14);
+}
+.elder-bar .elder-replay {
+  width: 100%; min-height: 48px; padding: 0.35rem 0.6rem; border-radius: 16px;
+  font-size: 0.98rem; line-height: 1.2; white-space: normal;
+}
+.elder-bar .elder-news { grid-area: news; }
+.elder-bar .elder-helper { grid-area: helper; align-self: stretch; }
+.elder-bar #elder-replay { grid-area: replay; }
