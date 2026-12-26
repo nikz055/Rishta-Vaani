@@ -81,6 +81,25 @@ def week_lines(fam, reader_id: str, now: float | None = None) -> list[str]:
     return out[-MAX_LINES:]
 
 
+_GEN = {0: "grandparent", 1: "parent generation", 2: "grandchild"}
+
+
+def family_roster(fam, reader) -> str:
+    """Who is who, so a family word is read from the speaker's side: when the elder's son
+    writes "Maa", he means the elder, who the reader may call Nani."""
+    rows = []
+    for m in fam.members.values():
+        role = _GEN.get(m.generation, "family")
+        called = f", called {m.address_as}" if m.address_as else ""
+        you = " (the reader)" if m.id == reader.id else ""
+        rows.append(f"- {m.name}{you}: {m.gender}, {role}{called}")
+    return ("Family (grandparents are the parents of the parent generation and the grandparents "
+            "of the grandchildren):\n" + "\n".join(rows) + "\n"
+            "A family word in a message (Maa, Papa, beta, Nani) means a person as seen by whoever "
+            "said it: work out who it is from the list, and in the letter call that person by "
+            "the name or word the reader would use. Never treat it as someone new.")
+
+
 def write_letter(settings, reader, fam, lines: list[str]) -> dict:
     """Returns {"text", "ms", "by"}. Raises on service errors."""
     t0 = time.perf_counter()
@@ -96,7 +115,8 @@ def write_letter(settings, reader, fam, lines: list[str]) -> dict:
         sid = r.json()["id"]
         who = f"{reader.name}" + (f", called {reader.address_as}" if reader.address_as else "")
         prompt = (f"Reader: {who}. Generation: {'grandparent' if reader.generation == 0 else 'parent' if reader.generation == 1 else 'grandchild'}. "
-                  f"Write in: {LANGUAGES[reader.lang]}.\nThis week's messages:\n" + "\n".join(lines))
+                  f"Write in: {LANGUAGES[reader.lang]}.\n{family_roster(fam, reader)}\n"
+                  "This week's messages:\n" + "\n".join(lines))
         r = http.post(f"{BASE}/v1/responses", headers=_headers(key), json={
             "id": sid, "stream": False,
             "message": {"id": str(uuid.uuid4()), "role": "user", "parts": [{"type": "text", "text": prompt}]}})
