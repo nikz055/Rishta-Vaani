@@ -6,7 +6,9 @@
 
 **Watch the 2-minute demo:**
 
-[![Watch the Rishta Vaani demo](docs/demo-poster.jpg)](docs/demo.mp4)
+[![Watch the Rishta Vaani demo](docs/demo-poster.jpg)](https://youtu.be/j7TcyL2UI4Q)
+
+(Or [download the video](docs/demo.mp4).)
 
 **Try it:** https://rishta-vaani.onrender.com and press **Try a sample family**: Ananya, Nani,
 Karthik and Mama are ready, so you can open two of them side by side and talk. (Free server:
