@@ -45,7 +45,7 @@ function relationChips(container, name, selected) {
   }
 }
 
-function memberFrom(name, relationKey, lang, pet) {
+function memberFrom(name, relationKey, lang, pet, birthday) {
   const r = RELATIONS[relationKey];
   return {
     name: name.trim(),
@@ -54,6 +54,7 @@ function memberFrom(name, relationKey, lang, pet) {
     lang,
     address_as: r.called,
     pet_names: pet && pet.trim() ? [pet.trim()] : [],
+    birthday: birthday || "",
   };
 }
 

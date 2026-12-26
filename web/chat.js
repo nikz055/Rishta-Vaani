@@ -80,7 +80,7 @@ async function showPick() {
     try {
       const res = await fetch(`/api/families/${famId}/members`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(memberFrom($("#j-name").value, rel.value, sel.value, $("#j-pet").value)),
+        body: JSON.stringify(memberFrom($("#j-name").value, rel.value, sel.value, $("#j-pet").value, $("#j-bday").value)),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Couldn't join.");
@@ -286,6 +286,61 @@ async function enter() {
   await loadHistory();
   connect();
   loadQuestion();
+  loadDays();
+}
+
+// ---- family days: festivals, fasting days and birthdays coming up ----------------
+
+async function loadDays() {
+  if (me.is_elder) return;   // she hears these in her daily news; her screen keeps room for messages
+  let d;
+  try {
+    const res = await fetch(`/api/families/${famId}/days?m=${me.id}`);
+    d = await res.json();
+    if (!res.ok || !d.items || !d.items.length) return;
+  } catch { return; }
+  const hideKey = `rv:days-hide:${famId}:${d.items.map((i) => i.date + i.key).join(",")}`;
+  if (localStorage.getItem(hideKey)) return;
+  const list = $("#days-list");
+  list.replaceChildren();
+  for (const it of d.items) {
+    const li = document.createElement("li");
+    li.className = `day ${it.kind}${it.in_days === 0 ? " today" : ""}`;
+    const t = document.createElement("p");
+    t.className = "day-text";
+    t.lang = me.lang.slice(0, 2);
+    t.textContent = it.text;
+    li.append(t);
+    if (it.wish) {
+      const box = document.createElement("div");
+      box.className = "day-wish";
+      const lab = document.createElement("p");
+      lab.className = "prep-label";
+      lab.textContent = `Say it to ${it.wish.to}`;
+      const native = document.createElement("p");
+      native.className = "prep-native";
+      native.lang = it.wish.lang.slice(0, 2);
+      native.textContent = it.wish.text;
+      box.append(lab, native);
+      if (it.wish.roman) {
+        const r = document.createElement("p");
+        r.className = "prep-roman";
+        r.textContent = it.wish.roman;
+        box.append(r);
+      }
+      const hear = document.createElement("button");
+      hear.type = "button";
+      hear.className = "invite-btn";
+      hear.textContent = "▶ Hear it";
+      hear.onclick = () => queue(() => play(`/api/families/${famId}/days/voice?m=${me.id}&k=${encodeURIComponent(it.key)}`, hear));
+      box.append(hear);
+      li.append(box);
+    }
+    list.append(li);
+  }
+  $("#days-label").textContent = d.items.some((i) => i.in_days === 0) ? "Today in the family" : "Coming up in the family";
+  $("#days").hidden = false;
+  $("#days-close").onclick = () => { $("#days").hidden = true; try { localStorage.setItem(hideKey, "1"); } catch {} };
 }
 
 // In a sample family, anyone can open another person's screen in a new tab and talk to themselves.

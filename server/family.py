@@ -16,6 +16,7 @@ import re
 import secrets
 import threading
 import time
+from datetime import timedelta
 from dataclasses import dataclass, field
 
 from fastapi import WebSocket
@@ -24,6 +25,8 @@ from rishta.languages import LANGUAGES
 from rishta.sarvam import SarvamError, wav_duration
 from rishta.message import Member, Processed, photo_text, process_message, strip_chatter
 from rishta.bulletin import make_bulletin, todays_items
+from rishta.family_days import line_en, parse_birthday, upcoming, wish_en
+from rishta.family_days import today_ist as today_date
 from rishta.daily_question import make_question, today_ist
 from rishta.prep import prepare_call, recent_lines
 from rishta.family_letter import week_lines, write_letter
@@ -159,6 +162,7 @@ def _member(m: dict) -> Member:
         lang=m.get("lang", ""),
         address_as=str(m.get("address_as", "")).strip()[:20],
         pet_names=tuple(str(x).strip()[:20] for x in (m.get("pet_names") or ()) if str(x).strip())[:3],
+        birthday=parse_birthday(str(m.get("birthday", ""))),
     )
 
 
@@ -181,6 +185,7 @@ class FamilyHub:
         self._voice_lock = threading.Lock()
         self.store = store
         self._used: dict[str, float] = {}       # family id -> when it was last used
+        self._said: dict = {}                    # (text, lang) -> translated family-day line
         self._saved: dict[str, str] = {}        # family id -> hash of what the database holds
         if store is not None:
             for fam in store.load_all():
@@ -257,7 +262,10 @@ class FamilyHub:
 
     def create_sample(self) -> Family:
         """A ready-made family, so someone trying the app can start in one tap."""
-        fam = self.create("Sharma family", SAMPLE_MEMBERS)
+        soon = today_date() + timedelta(days=5)   # so a new visitor sees a birthday coming up
+        members = [dict(m, birthday=f"{soon.month:02d}-{soon.day:02d}") if m["name"] == "Ananya" else m
+                   for m in SAMPLE_MEMBERS]
+        fam = self.create("Sharma family", members)
         fam.sample = True
         return fam
 
@@ -535,6 +543,77 @@ class FamilyHub:
             cache[member_id] = base64.b64decode(r.data["audios"][0])
         return cache[member_id]
 
+    # ---- family days (festivals, fasts, birthdays) ----------------------------
+
+    def _in(self, text: str, lang: str) -> str:
+        """English into a member's language, remembered (the same lines come up all day)."""
+        if not text or lang == "en-IN":
+            return text
+        key = (text, lang)
+        if key not in self._said:
+            # Sarvam Translate: Mayura kept English words ("Ananya का birthday") and turned
+            # kites into butterflies in Tamil on these lines (checked 27 Dec).
+            r = self.get_client().translate(text, "en-IN", lang, model="sarvam-translate:v1", mode="formal")
+            self._said[key] = str(r.data.get("translated_text") or text).strip()
+            if len(self._said) > 2000:
+                self._said.pop(next(iter(self._said)))
+        return self._said[key]
+
+    def _roman(self, text: str, lang: str) -> str:
+        key = ("roman", text, lang)
+        if key not in self._said:
+            r = self.get_client().transliterate(text, lang)
+            self._said[key] = "" if r.mock else str(r.data.get("transliterated_text") or "").strip()
+        return self._said[key]
+
+    def _wish(self, wish: str, elder: Member) -> dict:
+        """"Happy Holi!" for the elder in her language, ending with what the family calls
+        her, written as the family writes it (not "nanny" in English letters)."""
+        call = elder.address_as or elder.name
+        core = self._in(wish, elder.lang).rstrip("!।. ")
+        if elder.lang == "en-IN":
+            return {"to": call, "lang": elder.lang, "text": f"{wish[:-1]}, {call}!", "roman": ""}
+        k = ("name", call, elder.lang)
+        if k not in self._said:
+            r = self.get_client().transliterate(call, "en-IN", elder.lang)
+            self._said[k] = call if r.mock else str(r.data.get("transliterated_text") or call).strip()
+        roman = self._roman(core, elder.lang).rstrip("!. ")
+        return {"to": call, "lang": elder.lang, "text": f"{core}, {self._said[k]}!",
+                "roman": f"{roman}, {call}!" if roman else ""}
+
+    def family_days(self, fam: Family, member_id: str) -> dict:
+        """The next few family days, each in this member's language, with a wish for the
+        elder on the day itself."""
+        me = fam.members[member_id]
+        elder = next((m for m in fam.members.values() if m.is_elder and m.id != member_id), None)
+        items = []
+        for e in upcoming(fam.members.values()):
+            item = {"key": e["key"], "kind": e["kind"], "date": e["date"], "in_days": e["in_days"],
+                    "text": self._in(line_en(e, me, fam.members, elder), me.lang)}
+            if wish_en(e, me, elder, fam.members):
+                item["wish"] = self._wish(e["wish"], elder)
+            items.append(item)
+        return {"items": items, "source": "Drik Panchang (festivals) and the family's birthdays"}
+
+    def days_voice(self, fam: Family, member_id: str, key: str) -> bytes | None:
+        """Today's wish for the elder, spoken in the elder's language, so the grandchild
+        can hear how to say it."""
+        item = next((i for i in self.family_days(fam, member_id)["items"]
+                     if i["key"] == key and i.get("wish")), None)
+        if item is None:
+            return None
+        k = ("voice", item["wish"]["text"], item["wish"]["lang"])
+        if k not in self._said:
+            r = self.get_client().tts(item["wish"]["text"], item["wish"]["lang"], model=VOICE_MODEL,
+                                      speaker="priya", pace=0.85)
+            self._said[k] = base64.b64decode(r.data["audios"][0])
+        return self._said[k]
+
+    def days_line(self, fam: Family, member_id: str) -> str:
+        """The coming week's family days as one short paragraph, for the elder's news."""
+        days = self.family_days(fam, member_id)["items"]
+        return " ".join([d["text"] for d in days if d["in_days"] <= 7][:2])
+
     # ---- the daily bulletin ---------------------------------------------------
 
     def bulletin(self, fam: Family, member_id: str) -> dict:
@@ -542,11 +621,17 @@ class FamilyHub:
         when something new was said."""
         me = fam.members[member_id]
         items = todays_items(fam.messages, me, fam.members)
-        key = tuple(m.id for m in fam.messages if m.sender_id != member_id)[-20:]
+        key = (today_ist(),) + tuple(m.id for m in fam.messages if m.sender_id != member_id)[-20:]
         cached = fam.bulletins.get(member_id)
         if cached and cached["key"] == key:
             return cached["data"]
         data = make_bulletin(self.get_client(), me, items)
+        try:
+            days = self.days_line(fam, member_id)
+        except Exception:   # a calendar line must never stop the news
+            days = ""
+        if days:
+            data = {**data, "text": (days + "\n" + data["text"]).strip(), "days": days}
         fam.bulletins[member_id] = {"key": key, "data": data, "voice": None}
         return data
 

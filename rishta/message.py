@@ -49,6 +49,7 @@ class Member:
     lang: str            # the language this person reads and hears in
     address_as: str = "" # what the younger ones call them: "Nani", "Mummy"
     pet_names: tuple[str, ...] = ()
+    birthday: str = ""   # "MM-DD", optional; no year is kept
 
     def __post_init__(self):
         self.name = (self.name or "").strip()[:40]

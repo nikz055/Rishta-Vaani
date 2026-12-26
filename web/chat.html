@@ -25,8 +25,9 @@
       <label class="field"><span>Your name</span><input id="j-name" required maxlength="30" placeholder="e.g. Meena"></label>
       <fieldset class="field"><legend>Who are you in the family?</legend><div id="j-rel" class="chips"></div></fieldset>
       <label class="field"><span>The language you read and hear in</span><select id="j-lang"></select></label>
-      <details class="more"><summary>Pet name (optional)</summary>
+      <details class="more"><summary>Pet name and birthday (optional)</summary>
         <label class="field"><span>What the family calls you</span><input id="j-pet" maxlength="20" placeholder="e.g. Annu"></label>
+        <label class="field"><span>Your birthday, so the family remembers it</span><input id="j-bday" type="date"></label>
       </details>
       <button class="big-go" id="j-go" type="submit">Join</button>
       <p class="form-error" id="j-err" role="alert"></p>
@@ -90,6 +91,10 @@
       <div class="q-head"><span id="q-label" class="q-label"></span><button id="q-close" class="invite-x" type="button" aria-label="Hide">×</button></div>
       <p id="q-text" class="q-text"></p>
       <p id="q-status" class="q-status"></p>
+    </aside>
+    <aside id="days" class="question days" hidden aria-live="polite">
+      <div class="q-head"><span id="days-label" class="q-label">Family days</span><button id="days-close" class="invite-x" type="button" aria-label="Hide">×</button></div>
+      <ul id="days-list" class="days-list"></ul>
     </aside>
     <aside id="prep" class="prep" hidden aria-live="polite">
       <div class="prep-head"><b id="prep-title"></b><button id="prep-close" class="invite-x" type="button" aria-label="Hide">×</button></div>

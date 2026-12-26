@@ -24,6 +24,7 @@ from rishta.turn import translate_turn
 from rishta.turn import TurnError
 from server.family import FamilyHub
 from server.store import Store
+from rishta.family_days import parse_birthday
 from server.qr import qr_svg
 from server.limits import RateLimiter, visitor_id
 from server.rooms import MAX_AUDIO_BYTES, RoomHub
@@ -319,6 +320,41 @@ def create_app(
         if r.status_code != 200:
             return _error(502, f"The helper service said no ({r.status_code}).")
         return Response(r.content, media_type="application/json")
+
+    @app.get("/api/families/{family_id}/days")
+    async def family_days(family_id: str, m: str):
+        fam = families.get(family_id)
+        if fam is None or m not in fam.members:
+            return _error(404, "No such family.")
+        try:
+            return await asyncio.to_thread(families.family_days, fam, m)
+        except Exception as e:
+            return _error(502, f"Couldn't get the family's days right now ({type(e).__name__}).")
+
+    @app.get("/api/families/{family_id}/days/voice")
+    async def family_days_voice(family_id: str, m: str, k: str):
+        fam = families.get(family_id)
+        if fam is None or m not in fam.members:
+            return _error(404, "No such family.")
+        try:
+            audio = await asyncio.to_thread(families.days_voice, fam, m, k)
+        except Exception as e:
+            return _error(502, f"Couldn't make the voice right now ({type(e).__name__}).")
+        if audio is None:
+            return _error(404, "Nothing to say for that day.")
+        return Response(audio, media_type="audio/wav")
+
+    @app.post("/api/families/{family_id}/members/{member_id}/birthday")
+    def set_birthday(family_id: str, member_id: str, body: dict = Body(...)):
+        fam = families.get(family_id)
+        if fam is None or member_id not in fam.members:
+            return _error(404, "No such family.")
+        mmdd = parse_birthday(str(body.get("birthday", "")))
+        if body.get("birthday") and not mmdd:
+            return _error(400, "That doesn't look like a date.")
+        fam.members[member_id].birthday = mmdd
+        families._touch(fam)
+        return {"ok": True, "birthday": mmdd}
 
     @app.get("/api/families/{family_id}/letter")
     async def family_letter(family_id: str, m: str):
