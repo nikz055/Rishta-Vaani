@@ -344,6 +344,33 @@ def create_app(
             return _error(404, "Nothing to say for that day.")
         return Response(audio, media_type="audio/wav")
 
+    @app.post("/api/families/{family_id}/pandit")
+    async def pandit(family_id: str, m: str = Form(...), text: str = Form(""),
+                     audio: UploadFile | None = File(None)):
+        fam = families.get(family_id)
+        if fam is None or m not in fam.members:
+            return _error(404, "No such family.")
+        data = await audio.read() if audio is not None else None
+        if not (text.strip() or data):
+            return _error(400, "Ask a question first.")
+        try:
+            return await asyncio.to_thread(families.ask_pandit, fam, m, text, data)
+        except OverflowError as e:
+            return _error(429, str(e))
+        except Exception as e:
+            return _error(502, f"Pandit ji couldn't answer right now ({type(e).__name__}).")
+
+    @app.get("/api/families/{family_id}/pandit/voice")
+    async def pandit_voice(family_id: str, a: str):
+        fam = families.get(family_id)
+        if fam is None:
+            return _error(404, "No such family.")
+        try:
+            audio = await asyncio.to_thread(families.pandit_voice, fam, a)
+        except Exception as e:
+            return _error(502, f"Couldn't make the voice right now ({type(e).__name__}).")
+        return Response(audio, media_type="audio/wav") if audio else _error(404, "No such answer.")
+
     @app.post("/api/families/{family_id}/members/{member_id}/birthday")
     def set_birthday(family_id: str, member_id: str, body: dict = Body(...)):
         fam = families.get(family_id)

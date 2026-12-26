@@ -27,6 +27,7 @@ from rishta.message import Member, Processed, photo_text, process_message, strip
 from rishta.bulletin import make_bulletin, todays_items
 from rishta.family_days import line_en, parse_birthday, upcoming, wish_en
 from rishta.family_days import today_ist as today_date
+from rishta.pandit import ask as ask_pandit
 from rishta.daily_question import make_question, today_ist
 from rishta.prep import prepare_call, recent_lines
 from rishta.family_letter import week_lines, write_letter
@@ -39,6 +40,7 @@ MAX_MEMBERS = 8
 MAX_MESSAGES = 300
 VOICE = {"female": "priya", "male": "shubh"}  # Bulbul v3 voices
 VOICE_MODEL = "bulbul:v3"
+PANDIT_PER_DAY = 20          # questions to Pandit ji per family per day
 ROMAN_LANGS = {"hi-IN"}     # languages shown in English letters too
 
 
@@ -186,6 +188,7 @@ class FamilyHub:
         self.store = store
         self._used: dict[str, float] = {}       # family id -> when it was last used
         self._said: dict = {}                    # (text, lang) -> translated family-day line
+        self._pandit_used: dict = {}             # (family id, day) -> questions asked
         self._saved: dict[str, str] = {}        # family id -> hash of what the database holds
         if store is not None:
             for fam in store.load_all():
@@ -606,6 +609,35 @@ class FamilyHub:
         if k not in self._said:
             r = self.get_client().tts(item["wish"]["text"], item["wish"]["lang"], model=VOICE_MODEL,
                                       speaker="priya", pace=0.85)
+            self._said[k] = base64.b64decode(r.data["audios"][0])
+        return self._said[k]
+
+    def ask_pandit(self, fam: Family, member_id: str, text: str = "", audio: bytes | None = None) -> dict:
+        """A question about festivals or family days, by voice or typed, answered from the
+        family calendar in the asker's language."""
+        me = fam.members[member_id]
+        day = today_ist()
+        used = self._pandit_used.get((fam.id, day), 0)
+        if used >= PANDIT_PER_DAY:
+            raise OverflowError("Pandit ji has answered enough questions for today. Please ask tomorrow.")
+        self._pandit_used[(fam.id, day)] = used + 1
+        if audio:
+            r = self.get_client().stt(audio, filename="question.wav", language_code=me.lang)
+            text = str(r.data.get("transcript") or "").strip()
+            if not text:
+                return {"question": "", "answer": "", "id": ""}
+        got = ask_pandit(self.get_client(), text, me, list(fam.members.values()))
+        aid = _id(6)
+        self._said[("pandit", aid)] = (got["answer"], me.lang, fam.id)
+        return {"question": text, "answer": got["answer"], "id": aid}
+
+    def pandit_voice(self, fam: Family, answer_id: str) -> bytes | None:
+        saved = self._said.get(("pandit", answer_id))
+        if not saved or saved[2] != fam.id or not saved[0]:
+            return None
+        k = ("pandit-voice", answer_id)
+        if k not in self._said:
+            r = self.get_client().tts(saved[0], saved[1], model=VOICE_MODEL, speaker="priya", pace=0.9)
             self._said[k] = base64.b64decode(r.data["audios"][0])
         return self._said[k]
 

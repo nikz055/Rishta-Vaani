@@ -4,6 +4,7 @@
 
 const ELDER_WORDS = {
   "hi-IN": {
+    pandit: "पंडित जी से पूछें",
     start: "शुरू करें",
     tap: "बोलने के लिए दबाएँ",
     again: "भेजने के लिए फिर से दबाएँ",
@@ -29,6 +30,7 @@ const ELDER_WORDS = {
     you_said: "आपने कहा",
   },
   "bn-IN": {
+    pandit: "পণ্ডিতজিকে জিজ্ঞাসা করুন",
     start: "শুরু করুন",
     tap: "কথা বলতে চাপুন",
     again: "পাঠাতে আবার চাপুন",
@@ -54,6 +56,7 @@ const ELDER_WORDS = {
     you_said: "আপনি বললেন",
   },
   "ta-IN": {
+    pandit: "பண்டிதரிடம் கேளுங்கள்",
     start: "தொடங்குங்கள்",
     tap: "பேச அழுத்துங்கள்",
     again: "அனுப்ப மீண்டும் அழுத்துங்கள்",
@@ -79,6 +82,7 @@ const ELDER_WORDS = {
     you_said: "நீங்கள் சொன்னது",
   },
   "te-IN": {
+    pandit: "పండితుడిని అడగండి",
     start: "మొదలుపెట్టండి",
     tap: "మాట్లాడటానికి నొక్కండి",
     again: "పంపడానికి మళ్ళీ నొక్కండి",
@@ -104,6 +108,7 @@ const ELDER_WORDS = {
     you_said: "మీరు అన్నది",
   },
   "kn-IN": {
+    pandit: "ಪಂಡಿತರನ್ನು ಕೇಳಿ",
     start: "ಪ್ರಾರಂಭಿಸಿ",
     tap: "ಮಾತನಾಡಲು ಒತ್ತಿ",
     again: "ಕಳುಹಿಸಲು ಮತ್ತೆ ಒತ್ತಿ",
@@ -129,6 +134,7 @@ const ELDER_WORDS = {
     you_said: "ನೀವು ಹೇಳಿದ್ದು",
   },
   "ml-IN": {
+    pandit: "പണ്ഡിതനോട് ചോദിക്കൂ",
     start: "തുടങ്ങുക",
     tap: "സംസാരിക്കാൻ അമർത്തുക",
     again: "അയയ്ക്കാൻ വീണ്ടും അമർത്തുക",
@@ -154,6 +160,7 @@ const ELDER_WORDS = {
     you_said: "നിങ്ങൾ പറഞ്ഞത്",
   },
   "mr-IN": {
+    pandit: "पंडितजींना विचारा",
     start: "सुरू करा",
     tap: "बोलण्यासाठी दाबा",
     again: "पाठवण्यासाठी पुन्हा दाबा",
@@ -179,6 +186,7 @@ const ELDER_WORDS = {
     you_said: "तुम्ही म्हणालात",
   },
   "gu-IN": {
+    pandit: "પંડિતજીને પૂછો",
     start: "શરૂ કરો",
     tap: "બોલવા માટે દબાવો",
     again: "મોકલવા માટે ફરી દબાવો",
@@ -204,6 +212,7 @@ const ELDER_WORDS = {
     you_said: "તમે કહ્યું",
   },
   "pa-IN": {
+    pandit: "ਪੰਡਿਤ ਜੀ ਨੂੰ ਪੁੱਛੋ",
     start: "ਸ਼ੁਰੂ ਕਰੋ",
     tap: "ਬੋਲਣ ਲਈ ਦਬਾਓ",
     again: "ਭੇਜਣ ਲਈ ਫਿਰ ਦਬਾਓ",
@@ -229,6 +238,7 @@ const ELDER_WORDS = {
     you_said: "ਤੁਸੀਂ ਕਿਹਾ",
   },
   "od-IN": {
+    pandit: "ପଣ୍ଡିତଜୀଙ୍କୁ ପଚାରନ୍ତୁ",
     start: "ଆରମ୍ଭ କରନ୍ତୁ",
     tap: "କହିବା ପାଇଁ ଦବାନ୍ତୁ",
     again: "ପଠାଇବା ପାଇଁ ପୁଣି ଦବାନ୍ତୁ",
@@ -254,6 +264,7 @@ const ELDER_WORDS = {
     you_said: "ଆପଣ କହିଲେ",
   },
   "en-IN": {
+    pandit: "Ask Pandit ji",
     start: "Start",
     tap: "Tap to speak",
     again: "Tap again to send",

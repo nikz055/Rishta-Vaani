@@ -518,7 +518,7 @@ body.elder .sample-bar { font-size: 0.85rem; }
    buttons sit beside it, so more of the conversation stays on screen ---- */
 .elder-bar {
   grid-template-columns: minmax(0, 12rem) auto minmax(0, 12rem); justify-content: center;
-  grid-template-areas: "q q q" "news mic helper" "replay mic helper";
+  grid-template-areas: "q q q" "news mic helper" "replay mic pandit";
   align-items: center; gap: 0.5rem 0.6rem;
   padding: 0.6rem 0.75rem max(env(safe-area-inset-bottom), 0.7rem);
 }
@@ -535,7 +535,14 @@ body.elder .sample-bar { font-size: 0.85rem; }
   font-size: 0.98rem; line-height: 1.2; white-space: normal;
 }
 .elder-bar .elder-news { grid-area: news; }
-.elder-bar .elder-helper { grid-area: helper; align-self: stretch; }
+.elder-bar .elder-helper { grid-area: helper; }
+.elder-bar .elder-pandit { grid-area: pandit; }
+.elder-pandit.on { box-shadow: 0 0 0 5px color-mix(in srgb, var(--marigold, #f59e0b) 35%, transparent); }
+.pandit-form { display: flex; gap: 0.5rem; margin-top: 0.55rem; }
+.pandit-form input { flex: 1; min-width: 0; padding: 0.55rem 0.75rem; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; }
+.pandit-a { margin: 0.5rem 0 0; padding: 0.6rem 0.75rem; border-radius: 12px; background: color-mix(in srgb, var(--marigold, #f59e0b) 10%, var(--card)); line-height: 1.5; }
+.pandit-a::before { content: "🙏 Pandit ji: "; font-weight: 650; }
+.msg.pandit { border-left: 4px solid var(--marigold, #f59e0b); }
 .elder-bar #elder-replay { grid-area: replay; }
 
 /* ---- the elder's messages as chat bubbles (the look of everyday chat apps): sized to

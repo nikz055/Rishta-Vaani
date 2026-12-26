@@ -268,6 +268,7 @@ async function enter() {
     $("#elder-replay").disabled = true;
     $("#elder-news").textContent = `📻 ${w("news")}`;
     $("#elder-news").addEventListener("click", playBulletin);
+    setPandit("idle");
     setupHelper();
   }
   if (!me.is_elder) {
@@ -297,8 +298,9 @@ async function loadDays() {
   try {
     const res = await fetch(`/api/families/${famId}/days?m=${me.id}`);
     d = await res.json();
-    if (!res.ok || !d.items || !d.items.length) return;
+    if (!res.ok) return;
   } catch { return; }
+  d.items = d.items || [];
   const hideKey = `rv:days-hide:${famId}:${d.items.map((i) => i.date + i.key).join(",")}`;
   if (localStorage.getItem(hideKey)) return;
   const list = $("#days-list");
@@ -338,7 +340,8 @@ async function loadDays() {
     }
     list.append(li);
   }
-  $("#days-label").textContent = d.items.some((i) => i.in_days === 0) ? "Today in the family" : "Coming up in the family";
+  $("#days-label").textContent = d.items.some((i) => i.in_days === 0) ? "Today in the family"
+    : d.items.length ? "Coming up in the family" : "Ask Pandit ji";
   $("#days").hidden = false;
   $("#days-close").onclick = () => { $("#days").hidden = true; try { localStorage.setItem(hideKey, "1"); } catch {} };
 }
@@ -676,7 +679,7 @@ $("#photo").addEventListener("change", async (e) => {
 
 let rec = null;
 
-async function startRecording(onState) {
+async function startRecording(onState, deliver = null) {
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
@@ -708,6 +711,7 @@ async function startRecording(onState) {
       const { wav } = await toWav(new Blob(chunks, { type: mr.mimeType }));
       const f = new FormData();
       f.append("audio", new Blob([wav], { type: "audio/wav" }), "message.wav");
+      if (deliver) { await deliver(f); onState("idle"); return; }
       if (answering) f.append("q", answering);
       if (await send(f) && answering) {
         answering = "";
@@ -757,6 +761,71 @@ function setElderMic(state) {
 $("#mic").addEventListener("click", () => (rec ? rec.stop() : startRecording(setMic)));
 $("#elder-mic").addEventListener("click", () => (rec ? rec.stop() : startRecording(setElderMic)));
 $("#elder-replay").addEventListener("click", () => lastIncoming && playMessage(lastIncoming));
+
+// ---- Ask Pandit ji: festivals, fasting days and family birthdays, from the family calendar ----
+
+async function askPandit(form) {
+  form.append("m", me.id);
+  const res = await fetch(`/api/families/${famId}/pandit`, { method: "POST", body: form });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(d.error || w("failed"));
+  return d;
+}
+
+function showPanditInThread(d) {
+  const el = document.createElement("article");
+  el.className = "msg pandit";
+  const who = document.createElement("p");
+  who.className = "from";
+  who.textContent = me.lang === "hi-IN" ? "🙏 पंडित जी" : "🙏 Pandit ji";
+  const q = document.createElement("p");
+  q.className = "qref";
+  q.dataset.label = me.address_as || me.name;
+  q.textContent = d.question;
+  const a = document.createElement("p");
+  a.className = "say";
+  a.lang = me.lang.slice(0, 2);
+  a.textContent = d.answer;
+  el.append(who, q, a);
+  $("#thread").append(el);
+  el.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+
+function setPandit(state) {
+  const b = $("#elder-pandit");
+  b.classList.toggle("on", state === "recording");
+  b.disabled = state === "sending";
+  b.textContent = state === "recording" ? `● ${w("listening")}` : state === "sending" ? w("sending") : `🙏 ${w("pandit")}`;
+}
+
+$("#elder-pandit").addEventListener("click", () => {
+  if (rec) { rec.stop(); return; }
+  startRecording(setPandit, async (f) => {
+    try {
+      const d = await askPandit(f);
+      if (!d.answer) { notice(w("retry")); return; }
+      showPanditInThread(d);
+      queue(() => play(`/api/families/${famId}/pandit/voice?a=${d.id}`, $("#elder-pandit")));
+    } catch (e) { notice(e.message || w("failed")); }
+  });
+});
+
+$("#pandit-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = $("#pandit-q").value.trim();
+  if (!text) return;
+  const out = $("#pandit-a");
+  out.hidden = false;
+  out.textContent = "…";
+  const f = new FormData();
+  f.append("text", text);
+  try {
+    const d = await askPandit(f);
+    out.lang = me.lang.slice(0, 2);
+    out.textContent = d.answer;
+    $("#pandit-q").value = "";
+  } catch (err) { out.textContent = err.message; }
+});
 
 boot();
 

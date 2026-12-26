@@ -95,6 +95,11 @@
     <aside id="days" class="question days" hidden aria-live="polite">
       <div class="q-head"><span id="days-label" class="q-label">Family days</span><button id="days-close" class="invite-x" type="button" aria-label="Hide">×</button></div>
       <ul id="days-list" class="days-list"></ul>
+      <form id="pandit-form" class="pandit-form" autocomplete="off">
+        <input id="pandit-q" maxlength="200" placeholder="Ask Pandit ji: when is Diwali?" aria-label="Ask Pandit ji about festivals and family days">
+        <button class="invite-btn" type="submit">Ask</button>
+      </form>
+      <p id="pandit-a" class="pandit-a" hidden></p>
     </aside>
     <aside id="prep" class="prep" hidden aria-live="polite">
       <div class="prep-head"><b id="prep-title"></b><button id="prep-close" class="invite-x" type="button" aria-label="Hide">×</button></div>
@@ -140,6 +145,7 @@
       </button>
       <button id="elder-news" class="elder-replay elder-news" type="button"></button>
       <button id="elder-helper" class="elder-replay elder-helper" type="button" hidden></button>
+      <button id="elder-pandit" class="elder-replay elder-pandit" type="button"></button>
       <button id="elder-replay" class="elder-replay" type="button"></button>
     </section>
   </div>
