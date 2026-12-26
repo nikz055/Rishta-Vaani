@@ -407,7 +407,7 @@
 /* ================= v2: fewer words, more pictures ================= */
 /* --- why: three generations --- */
 .why-sec.v2 { display: block; }
-.gens { position: relative; margin: 2rem auto 0; max-width: 900px; aspect-ratio: 900 / 300; }
+.gens { position: relative; margin: 1rem auto 0; max-width: 900px; aspect-ratio: 900 / 250; }
 .gens-svg { position: absolute; inset: 0 0 auto 0; width: 100%; height: 80%; overflow: visible; }
 .g-link, .g-direct { fill: none; stroke-width: 3; stroke-linecap: round; }
 .g-link { stroke: var(--line-strong); stroke-dasharray: 2 9; }
@@ -415,7 +415,7 @@
 .g-direct.flowing { stroke: var(--elder); stroke-dasharray: 10 16; }
 .g-bubble rect { fill: var(--card); stroke: var(--line-strong); }
 .g-bubble text { font: 600 14px var(--font-sans); fill: var(--ink); text-anchor: middle; }
-.g-node { position: absolute; top: 50%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 0.15rem; text-align: center; transition: opacity 0.6s, transform 0.6s var(--ease-out); }
+.g-node { position: absolute; top: 48%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 0.15rem; text-align: center; transition: opacity 0.6s, transform 0.6s var(--ease-out); }
 .n-nani { left: 18.9%; } .n-mid { left: 50%; } .n-kid { left: 81.1%; }
 .g-face { width: clamp(52px, 7vw, 76px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 700 clamp(1.3rem, 2.4vw, 1.9rem) var(--font-display); box-shadow: var(--shadow-2); }
 .n-nani .g-face { background: var(--elder); } .n-kid .g-face { background: var(--child); } .n-mid .g-face { background: #6b625a; }
