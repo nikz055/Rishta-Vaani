@@ -46,6 +46,7 @@ HELPER_CALLS_PER_DAY = int(os.getenv("HELPER_CALLS_PER_DAY", "30"))
 
 
 log = logging.getLogger("rishta.server")
+STARTED = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime())  # when this server process began
 
 
 def _error(status: int, message: str) -> JSONResponse:
@@ -97,7 +98,8 @@ def create_app(
 
     @app.get("/api/health")
     def health():
-        return {"ok": True, "saved_chats": families.store is not None, "families": len(families.families)}
+        return {"ok": True, "saved_chats": families.store is not None, "families": len(families.families),
+                "started": STARTED}
 
     @app.get("/favicon.ico", include_in_schema=False)
     def favicon():
