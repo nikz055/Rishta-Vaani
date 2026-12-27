@@ -49,10 +49,17 @@ def _kin_forms(lang: str) -> dict[str, str]:
         data = json.loads(_read(lang_code(lang)))
     except (ValueError, OSError):
         return out
+    import difflib
+    from rishta.meaning import _sound_key, romanize
     for e in data.get("kinship", ()):
-        if e.get("forms"):
-            for t in e.get("translit", ()):
-                out.setdefault(t.lower(), e["forms"][0])
+        forms = e.get("forms") or []
+        for t in e.get("translit", ()):
+            if not forms:
+                continue
+            # muthassi -> മുത്തശ്ശി, not the entry's first form അമ്മൂമ്മ
+            best = max(forms, key=lambda f: difflib.SequenceMatcher(
+                None, _sound_key(romanize(f)), _sound_key(t.lower())).ratio())
+            out.setdefault(t.lower(), best)
     return out
 
 

@@ -86,7 +86,7 @@ system doesn't grade itself). **Plain** is one Mayura call; **Rishta Vaani** is 
 
 | Came through | Plain | Rishta Vaani |
 |---|---|---|
-| Family words (Nani, Dadaji, pet names) | 14 / 38 | **35 / 38** |
+| Family words (Nani, Dadaji, pet names; each family sets its own, like Paati or Muthassi) | 14 / 38 | **35 / 38** |
 | Respect to elders | 26 / 32 | **32 / 32** |
 | Meaning (numbers, "don't", medicine) | 29 / 38 | **36 / 38** |
 | **Every check on the line** | 27 / 60 | **55 / 60** |

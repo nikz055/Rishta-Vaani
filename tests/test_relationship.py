@@ -83,3 +83,14 @@ def test_peers_untouched():
 def test_nothing_notable_means_no_notes():
     r = run(FakeClient(), "Did you eat?", "en-IN", "आपने खाना खाया?", "hi-IN", ANNU, NANI)
     assert not r.changed and r.notes == []
+
+
+def test_the_word_said_is_the_word_kept():
+    """Malayalam has several words for grandmother; the one said comes back, not the first in the list."""
+    meena = Person("Meena", "female", 0, "")          # no family word set
+    unni = Person("Unni", "male", 2, "")
+    c = FakeClient()
+    r = relate(c, source_text="മുത്തശ്ശി, ഭക്ഷണം കഴിച്ചോ?", source_lang="ml-IN",
+               translated="Grandma, did you eat?", target_lang="en-IN", speaker=unni, listener=meena,
+               family=[meena, unni])
+    assert r.text == "Muthassi, did you eat?"

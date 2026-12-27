@@ -19,6 +19,7 @@ import time
 from dataclasses import dataclass, field
 
 from rishta.languages import LANGUAGES
+from rishta.meaning import closest_translit
 from rishta.rules.check import (
     _kin_hits,
     _load,
@@ -175,7 +176,8 @@ def _english_kin_fixes(source, translated, sl, speaker, listener, family, direct
         english_ok = any(e.get("english_ok") for e in entries)
         family_word = next((p.address_as for p in family
                             if p.address_as and normalize(p.address_as) in {normalize(t) for t in translits}), "")
-        keep = family_word or (translits[0].title() if translits else hit.text)
+        said_as = closest_translit(hit.text, translits)
+        keep = family_word or (said_as.title() if said_as else hit.text)
         present = next((w for w in [family_word] + translits if w and _phrase_at(toks, w, E, "word")), None)
         if present:
             if not english_ok:

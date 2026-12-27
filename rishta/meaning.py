@@ -396,3 +396,15 @@ def fix_vocative_gender(text: str, lang: str, listener_gender: str) -> tuple[str
         out.append(text[last:t.start] + new)
         last = t.end
     return "".join(out) + text[last:], notes
+
+
+def closest_translit(form: str, translits) -> str:
+    """Of a kin word's spellings in English letters, the one that sounds like the form that
+    was said: മുത്തശ്ശി gives "muthassi", not the list's first "ammoomma"."""
+    import difflib
+    translits = list(translits or ())
+    if not translits:
+        return ""
+    key = _sound_key(romanize(form)) if not form.isascii() else _sound_key(form.lower())
+    return max(translits, key=lambda t: difflib.SequenceMatcher(None, key, _sound_key(t)).ratio())
+
