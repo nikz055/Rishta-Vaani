@@ -620,3 +620,30 @@ html.motion .feat-q .fq-en { transition-delay: 0.5s; }
 
 /* Proof: the main number first and wider */
 .proof .proof-grid .stat.hi { order: -1; }
+
+/* ---- proof: one row per check, plain vs ours, with the count written out ---- */
+.cmp-list { display: grid; gap: 0.75rem; }
+.cmp { display: grid; grid-template-columns: minmax(12rem, 1fr) 2fr; gap: 1.25rem; align-items: center;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 1rem 1.3rem; box-shadow: var(--shadow-1); }
+.cmp:first-child { background: color-mix(in srgb, var(--marigold) 10%, var(--card)); border-color: color-mix(in srgb, var(--marigold) 40%, var(--line)); }
+.cmp-h b { display: block; font-size: 1.05rem; color: var(--ink); }
+.cmp-h span { display: block; color: var(--muted); font-size: 0.88rem; margin-top: 0.15rem; }
+.cmp-bars { display: grid; gap: 0.45rem; }
+.cmp-bars p { margin: 0; display: grid; grid-template-columns: 8.5rem 1fr 4.6rem; align-items: center; gap: 0.6rem; }
+.cmp-bars em { font-style: normal; font-size: 0.82rem; color: var(--muted); }
+.cmp-bars strong { font-size: 1.05rem; text-align: right; color: var(--ink); white-space: nowrap; }
+.cmp-bars strong small { font-size: 0.75rem; color: var(--muted); font-weight: 500; }
+.cmp-bars .bar { display: block; height: 10px; border-radius: 5px; width: var(--w); transform-origin: left; }
+.cmp-bars .bar.p { background: color-mix(in srgb, var(--danger) 45%, transparent); }
+.cmp-bars .bar.o { background: var(--child); }
+:root.dark .cmp-bars .bar.p { background: rgb(255 255 255 / 0.25); }
+.motion .cmp .bar { transform: scaleX(0); transition: transform 1.1s var(--ease-out); }
+.motion .cmp.in .bar { transform: none; }
+.motion .cmp.in .bar.o { transition-delay: 0.25s; }
+@media (max-width: 720px) {
+  .cmp { grid-template-columns: 1fr; gap: 0.6rem; }
+  .cmp-bars p { grid-template-columns: 1fr auto; grid-template-areas: "who num" "bar bar"; gap: 0.15rem 0.6rem; }
+  .cmp-bars em { grid-area: who; }
+  .cmp-bars strong { grid-area: num; }
+  .cmp-bars .bar { grid-area: bar; }
+}

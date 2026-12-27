@@ -44,7 +44,7 @@
   // 4. Reveal on scroll, staggered within each group.
   const groups = [
     ".home section > .eyebrow, .home section > h2, .home section > p",
-    ".keep", ".flow li", ".stat", ".feat", ".steps li", ".nani li, .ticks li",
+    ".keep", ".flow li", ".stat", ".cmp", ".feat", ".steps li", ".nani li, .ticks li",
   ];
   for (const sel of groups) {
     const els = [...document.querySelectorAll(sel)].filter((e) => !e.closest(".hero"));
