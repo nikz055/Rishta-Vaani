@@ -517,6 +517,13 @@ def create_app(
             return _error(502, f"The translation service returned an error ({e.status}).")
         return q or {"id": ""}
 
+    @app.get("/api/families/{family_id}/nudge")
+    def family_nudge(family_id: str, m: str):
+        fam = families.get(family_id)
+        if fam is None or m not in fam.members:
+            return _error(404, "This family chat link no longer works.")
+        return families.nudge(fam, m) or {}
+
     @app.get("/api/families/{family_id}/question/voice")
     def family_question_voice(family_id: str, m: str):
         fam = families.get(family_id)

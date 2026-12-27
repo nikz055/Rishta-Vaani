@@ -58,3 +58,29 @@ def test_daily_cap(monkeypatch):
     fam = hub.create_sample()
     assert all(hub._may_reply(fam) for _ in range(SAMPLE_REPLIES_PER_DAY))
     assert not hub._may_reply(fam)
+
+
+def test_checked_line_lists_what_came_through(monkeypatch):
+    monkeypatch.setenv("MOCK", "1")
+    from rishta.meaning import must_keep
+    assert must_keep("Annu, don't forget your 2 tablets", "en-IN", ["Annu"]) == \
+        ["numbers", "\u201cdon't\u201d", "medicine and health", "names"]
+    assert must_keep("Hello, how are you?", "en-IN", []) == []
+
+
+def test_nudge_after_three_quiet_days(monkeypatch):
+    import time as _t
+    monkeypatch.setenv("MOCK", "1")
+    hub = _hub()
+    fam = hub.create("Ours", [{"name": "Ananya", "gender": "female", "generation": 2, "lang": "en-IN"},
+                              {"name": "Meena", "gender": "female", "generation": 0, "lang": "hi-IN",
+                               "address_as": "Nani"}])
+    ana = next(m for m in fam.members.values() if m.name == "Ananya")
+    nani = next(m for m in fam.members.values() if m.name == "Meena")
+    now = _t.time()
+    assert hub.nudge(fam, ana.id, now) is None                     # just joined
+    n = hub.nudge(fam, ana.id, now + 4 * 86400)
+    assert n["elder"] == "Nani" and n["days"] == 4
+    assert hub.nudge(fam, nani.id, now + 9 * 86400) is None        # never nudge Nani herself
+    asyncio.run(hub.send(fam, ana.id, text="Hi Nani"))
+    assert hub.nudge(fam, ana.id, _t.time() + 86400) is None       # wrote recently

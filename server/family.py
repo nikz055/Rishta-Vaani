@@ -16,7 +16,8 @@ import re
 import secrets
 import threading
 import time
-from datetime import timedelta
+from datetime import datetime, timedelta
+from rishta.cost import IST
 from dataclasses import dataclass, field
 
 from fastapi import WebSocket
@@ -118,6 +119,7 @@ class Message:
             "heard_by": self.result.heard_by,
             "model": d.model,
             "same_meaning": d.same_meaning,
+            "checked": getattr(d, "checked", []),
             "original_url": f"{base}/original" if self.original_audio else None,
             "photo_url": f"{base}/photo" if self.photo else None,
             "photo_kind": ("pdf" if self.photo.startswith(b"%PDF") else "image") if self.photo else None,
@@ -145,6 +147,7 @@ class Family:
     own_voices: dict = field(default_factory=dict)  # member id -> {"voice_id", "consented_at"}
     letters: dict = field(default_factory=dict)     # member id -> {"key", "data"}
     agent_key: str = field(default_factory=lambda: secrets.token_urlsafe(9))  # for the voice helper's tools
+    joined: dict = field(default_factory=dict)      # member id -> when they joined
 
     def question_text(self, qid: str, member_id: str) -> str:
         q = self.questions.get(qid) if qid else None
@@ -172,6 +175,7 @@ def _member(m: dict) -> Member:
 
 
 SAMPLE_REPLIES_PER_DAY = 25
+QUIET_DAYS = 3          # after this many days without a message, a gentle nudge to write to Nani
 SAMPLE_MEMBERS = [
     {"name": "Ananya", "gender": "female", "generation": 2, "lang": "en-IN", "pet_names": ["Annu"]},
     {"name": "Meena", "gender": "female", "generation": 0, "lang": "hi-IN", "address_as": "Nani"},
@@ -264,6 +268,7 @@ class FamilyHub:
             member = _member(m)
             built[member.id] = member
         fam = Family(id=_id(6), name=(name or "Our family").strip()[:40], members=built)
+        fam.joined = {mid: time.time() for mid in built}
         self.families[fam.id] = fam
         self._touch(fam)
         return fam
@@ -283,7 +288,32 @@ class FamilyHub:
             raise OverflowError(f"This family chat is full ({MAX_MEMBERS} people).")
         member = _member(data)
         fam.members[member.id] = member
+        if not hasattr(fam, "joined"):          # families saved before this field existed
+            fam.joined = {}
+        fam.joined[member.id] = time.time()
         return member
+
+    def nudge(self, fam: Family, member_id: str, now: float | None = None) -> dict | None:
+        """A gentle reminder for a grandchild or parent who hasn't written in a while:
+        "You haven't talked to Nani since Tuesday." None when there is nothing to say."""
+        me = fam.members.get(member_id)
+        if me is None or me.generation == 0:
+            return None
+        elders = [m for m in fam.members.values() if m.generation == 0 and m.id != member_id]
+        if not elders:
+            return None
+        mine = [msg.ts for msg in fam.messages if msg.sender_id == member_id]
+        last = max(mine) if mine else getattr(fam, "joined", {}).get(member_id)
+        if last is None:
+            return None
+        now = time.time() if now is None else now
+        days = int((now - last) // 86400)
+        if days < QUIET_DAYS:
+            return None
+        elder = elders[0]
+        day = datetime.fromtimestamp(last, IST)
+        return {"elder": elder.address_as or elder.name, "days": days,
+                "since": day.strftime("%A") if days < 7 else day.strftime("%d %B").lstrip("0")}
 
     def get(self, family_id: str) -> Family | None:
         fam = self.families.get(family_id)

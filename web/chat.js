@@ -94,14 +94,18 @@ async function showPick() {
   $("#pick").hidden = false;
 }
 
+function waText() {
+  const link = `${location.origin}/f/${famId}`;
+  return `Join our family chat on Rishta Vaani. Talk in your own language, everyone hears you in theirs: ${link}`;
+}
+
 let inviteReady = false;
 function showInvite() {
   $("#invite").hidden = false;
   if (inviteReady) return;
   inviteReady = true;
   const link = `${location.origin}/f/${famId}`;
-  const text = `Join our family chat on Rishta Vaani. Talk in your own language, everyone hears you in theirs: ${link}`;
-  $("#invite-wa").href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  $("#invite-wa").href = `https://wa.me/?text=${encodeURIComponent(waText())}`;
   $("#invite-qr").src = `/api/qr?link=${encodeURIComponent(link)}`;
   $("#invite-copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(link); $("#invite-copy").textContent = "Copied ✓"; }
@@ -276,6 +280,8 @@ async function enter() {
     $("#prep-open").addEventListener("click", openPrep);
     $("#prep-close").addEventListener("click", () => { $("#prep").hidden = true; });
     $("#invite-open").hidden = false;
+    $("#wa-open").href = `https://wa.me/?text=${encodeURIComponent(waText())}`;
+    $("#wa-open").hidden = false;
     $("#invite-open").addEventListener("click", showInvite);
     $("#voice-open").hidden = false;
     $("#voice-open").addEventListener("click", showOwnVoice);
@@ -288,9 +294,26 @@ async function enter() {
   connect();
   loadQuestion();
   loadDays();
+  loadNudge();
 }
 
 // ---- family days: festivals, fasting days and birthdays coming up ----------------
+
+// ---- a gentle nudge when you haven't written to Nani in a few days ----
+async function loadNudge() {
+  if (me.is_elder) return;
+  try {
+    const r = await fetch(`/api/families/${famId}/nudge?m=${me.id}`);
+    const n = r.ok ? await r.json() : {};
+    if (!n.elder) return;
+    const key = `rv:nudge:${famId}:${me.id}:${new Date().toDateString()}`;
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, "1");
+    const hasPrep = !$("#prep-open").hidden;
+    toast(`You haven't written to ${n.elder} since ${n.since}. ${hasPrep ? "Tap for a line to say to her." : "Say hello?"}`,
+      { ms: 8000, onOpen: hasPrep ? () => $("#prep-open").click() : () => $("#text").focus() });
+  } catch (_) { /* a nudge is never worth an error */ }
+}
 
 async function loadDays() {
   if (me.is_elder) return;   // she hears these in her daily news; her screen keeps room for messages
@@ -598,6 +621,17 @@ function render(m) {
     notes.append(li);
   }
   notes.hidden = !notes.children.length;
+
+  // What was checked and came through, so the care is visible on every translated message.
+  let ok = $(".checked", el);
+  if (!ok) { ok = document.createElement("p"); ok.className = "checked"; notes.after(ok); }
+  const showOk = !m.mine && !me.is_elder && m.translated && !(m.may_have_lost || []).length;
+  ok.hidden = !showOk;
+  if (showOk) {
+    const items = m.checked || [];
+    ok.textContent = items.length ? `✓ Checked: ${items.join(", ")} came through` : "✓ Meaning checked";
+    ok.title = "Every translation is compared word by word with what was said, and Sarvam Prism checks the meaning.";
+  }
 
   const secs = (m.total_ms / 1000).toFixed(1);
   const sim = m.sample_reply ? "Sample reply, written by AI. " : "";

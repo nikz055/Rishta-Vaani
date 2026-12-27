@@ -90,6 +90,7 @@ class Delivery:
     lost: list = field(default_factory=list)  # what this copy may have lost ("medicine", "Nani")
     model: str = ""               # which model translated it
     same_meaning: float | None = None  # Sarvam Prism's probability that the meaning came through
+    checked: list = field(default_factory=list)  # what was checked and came through ("numbers", "names")
 
 
 @dataclass
@@ -233,6 +234,7 @@ def process_message(
 
     # Names that must come through if said; address words are checked as kin words.
     names = list(dict.fromkeys(w for m in members for w in (m.name, *m.pet_names) if w))
+    keep = meaning.must_keep(source_text, source_lang, names)
 
     def check(text: str, target: str, ok_words) -> meaning.Check:
         return meaning.compare(source_text, text, source_lang, target, names, ok_words)
@@ -368,7 +370,8 @@ def process_message(
         deliveries[m.id] = Delivery(lang=m.lang, text=text, translated=True, notes=_dedupe(notes),
                                     changed=changed or text != out, kept_original=kept,
                                     lost=final.labels(), model=models.get(m.lang, ""),
-                                    same_meaning=prism.get(m.lang))
+                                    same_meaning=prism.get(m.lang),
+                                    checked=[] if not final.ok else keep)
     if relate is not None and listeners:
         stages["relationship"] = (time.perf_counter() - t_rel) * 1000
 

@@ -265,6 +265,25 @@ def lost_foods(source: str, translated: str, source_lang: str, target_lang: str)
     return list(dict.fromkeys(out))
 
 
+def must_keep(source: str, source_lang: str, names=()) -> list[str]:
+    """What the message said that a translation has to keep, in plain words for the
+    "Checked" line: numbers, "don't", medicine and health words, names, family words."""
+    sl = lang_code(source_lang)
+    langs = [_load(sl)] + ([_load("en")] if sl != "en" else [])
+    out = []
+    if _numbers(source, langs):
+        out.append("numbers")
+    if _negations(source, langs)[0]:
+        out.append("\u201cdon't\u201d")
+    if health_concepts(source, sl):
+        out.append("medicine and health")
+    if any(n and spelled_in(n, source) for n in names) or names_before_kin(source, source_lang):
+        out.append("names")
+    if _kin_hits(source, sl):
+        out.append("family words")
+    return out
+
+
 def compare(source: str, translated: str, source_lang: str, target_lang: str,
             names=(), ok_words=()) -> Check:
     """What was said that the translation no longer says.
