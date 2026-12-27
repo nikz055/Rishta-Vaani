@@ -285,3 +285,10 @@ def test_miss_you_leaves_good_hindi_and_other_languages():
               "आपसे और मामा से बात हुई। मुझे घर की याद आती है।"):
         assert fix_miss_you(t, "hi-IN") == (t, [])
     assert fix_miss_you("मुझे आपसे बहुत याद आती है", "mr-IN")[1] == []
+
+
+def test_yes_before_kin_word_is_not_a_name():
+    from rishta.meaning import names_before_kin
+    assert names_before_kin("हाँ बेटा, मैंने खाना खा लिया।", "hi-IN") == []
+    assert names_before_kin("अच्छा बेटा, ठीक है।", "hi-IN") == []
+    assert names_before_kin("कविता मौसी आई थीं।", "hi-IN") == ["कविता"]
