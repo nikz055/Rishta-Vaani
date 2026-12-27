@@ -347,6 +347,10 @@ def process_message(
             if fixes:
                 changed = True
                 notes = fixes + notes
+        text, fixes = meaning.fix_miss_you(text, m.lang)
+        if fixes:
+            changed = True
+            notes = fixes + notes
         if m.lang != "en-IN":                 # names an elder can read: Nani -> नानी
             text, c = native_names(client, text, m.lang)
             inr += c

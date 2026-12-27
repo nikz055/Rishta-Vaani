@@ -315,6 +315,28 @@ def _calling(text: str, start: int, end: int) -> bool:
     return after[0] in ".।" and (not before or before[-1] in ",.!?।:;")
 
 
+# "I miss you" in Hindi is "मुझे आपकी याद आती है". Translators sometimes give
+# "आपसे ... याद आती है", which reads as broken Hindi. The person missed takes की.
+_YAAD_HI = re.compile(
+    r"(?<![\u0900-\u097F])(आप|तुम|तुझ)से(\s+(?:बहुत|बड़ी|इतनी|कितनी|सच में|बहुत ज़्यादा|बहुत ज्यादा)?\s*)याद(?=\s+आ)")
+_YAAD_OWNER = {"आप": "आपकी", "तुम": "तुम्हारी", "तुझ": "तेरी"}
+# ... and when two things are missed at once: "आपसे और आपके खाने की बहुत याद आती है"
+_YAAD_AND_HI = re.compile(
+    r"(?<![\u0900-\u097F])(आप|तुम|तुझ)से(?=\s+और\s[^।.!?]{0,40}?याद\s+आ)")
+
+
+def fix_miss_you(text: str, lang: str) -> tuple[str, list[dict]]:
+    """मुझे आपसे बहुत याद आती है -> मुझे आपकी बहुत याद आती है (Hindi only)."""
+    if lang_code(lang) != "hi":
+        return text, []
+    text = unicodedata.normalize("NFC", text)
+    out = _YAAD_HI.sub(lambda m: _YAAD_OWNER[m.group(1)] + m.group(2) + "याद", text)
+    out = _YAAD_AND_HI.sub(lambda m: _YAAD_OWNER[m.group(1)], out)
+    if out == text:
+        return text, []
+    return out, [{"kind": "fixed", "text": "Fixed the Hindi for 'I miss you'"}]
+
+
 def fix_vocative_gender(text: str, lang: str, listener_gender: str) -> tuple[str, list[dict]]:
     """Swap a child-calling kin word whose gender contradicts the listener's
     (the pairs are the "vocative_gender" lists in rishta/rules)."""

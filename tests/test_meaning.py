@@ -267,3 +267,21 @@ def test_into_english_the_second_model_is_105b():
     from rishta.message import LLM_TRANSLATOR, other_model
     assert other_model({"model": "sarvam-translate:v1", "mode": "formal"}, "en-IN") == {"model": LLM_TRANSLATOR}
     assert other_model({"model": "mayura:v1"}, "hi-IN")["model"] == "sarvam-translate:v1"
+
+
+def test_miss_you_takes_ki_not_se():
+    from rishta.meaning import fix_miss_you
+    out, notes = fix_miss_you("मुझे आपसे बहुत याद आती है, नानी.", "hi-IN")
+    assert out == "मुझे आपकी बहुत याद आती है, नानी."
+    assert notes and notes[0]["kind"] == "fixed"
+    assert fix_miss_you("मुझे तुमसे याद आ रही है", "hi-IN")[0] == "मुझे तुम्हारी याद आ रही है"
+    assert fix_miss_you("मुझे आपसे और आपके खाने की बहुत याद आती है, नानी.", "hi-IN")[0] == \
+        "मुझे आपकी और आपके खाने की बहुत याद आती है, नानी."
+
+
+def test_miss_you_leaves_good_hindi_and_other_languages():
+    from rishta.meaning import fix_miss_you
+    for t in ("मुझे आपकी बहुत याद आती है।", "आपसे बात करके अच्छा लगा।", "मैं आपसे याद से फोन करूँगी।",
+              "आपसे और मामा से बात हुई। मुझे घर की याद आती है।"):
+        assert fix_miss_you(t, "hi-IN") == (t, [])
+    assert fix_miss_you("मुझे आपसे बहुत याद आती है", "mr-IN")[1] == []
