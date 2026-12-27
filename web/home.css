@@ -648,3 +648,13 @@ html.motion .feat-q .fq-en { transition-delay: 0.5s; }
   .cmp-bars strong { grid-area: num; }
   .cmp-bars .bar { grid-area: bar; }
 }
+
+/* real-output note under the swaps, and the folded list of extra features */
+.sw-real { margin: 0.6rem 0 0; text-align: center; font-size: 0.8rem; color: var(--muted); }
+.more-d { margin-top: 0.4rem; }
+.more-d > summary { cursor: pointer; list-style: none; width: fit-content; margin: 0 auto; padding: 0.55rem 1.1rem;
+  border: 1px solid var(--line-strong); border-radius: 999px; font-weight: 600; font-size: 0.95rem; }
+.more-d > summary::-webkit-details-marker { display: none; }
+.more-d > summary::after { content: " +"; color: var(--elder); }
+.more-d[open] > summary::after { content: " −"; }
+.more-d[open] > summary { margin-bottom: 1rem; }

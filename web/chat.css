@@ -652,7 +652,7 @@ body.elder .elder-bar .elder-mic { width: min(30vw, 16dvh, 8.25rem); font-size: 
 body.elder .elder-bar .elder-q-text { font-size: 0.95rem; }
 body.elder .sample-bar { font-size: 0.75rem; }
 /* An empty chat says what to do, instead of a blank screen */
-body:not(.elder) .thread:not(:has(.msg))::before {
+body:not(.elder) .thread:not(:has(.msg)):not(:has(.diff))::before {
   content: "No messages yet. Type or tap the mic and say hello: everyone hears it in their own language.";
   display: block; max-width: 22rem; margin: 18vh auto 0; padding: 0 1.5rem;
   text-align: center; color: var(--muted); font-size: 0.88rem; line-height: 1.5;
@@ -666,3 +666,49 @@ body.elder .msg.sim .meta { display: block; font-size: 0.72rem; margin-top: 0.3r
 .checked { margin: 0.3rem 0 0; font-size: 0.74rem; color: color-mix(in srgb, #2fbf71 80%, var(--ink)); letter-spacing: 0.01em; }
 .checked[hidden] { display: none; }
 a.menu-item { text-decoration: none; color: inherit; display: flex; align-items: center; }
+
+/* ---- the elder's bar: listen again, talk, and one "More" that opens the rest above ---- */
+.elder-bar { grid-template-areas: "sheet sheet sheet" "q q q" "replay mic more"; }
+.elder-bar .elder-more { grid-area: more; }
+.elder-bar .elder-more.on { box-shadow: 0 0 0 3px color-mix(in srgb, var(--elder) 35%, transparent); }
+.elder-sheet {
+  grid-area: sheet; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0.5rem;
+  padding-bottom: 0.15rem; animation: sheet-in 0.18s ease-out;
+}
+.elder-sheet[hidden] { display: none; }
+.elder-sheet .elder-replay { grid-area: auto; }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .elder-sheet { animation: none; } }
+
+/* ---- sample family: the same messages through an ordinary translator and through us ---- */
+.diff { margin: 0.25rem auto 0.5rem; width: min(100%, 40rem); padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line-strong); border-radius: 16px; background: var(--card); }
+.diff-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; }
+.diff-head b { font-size: 0.95rem; }
+.diff-row { padding: 0.5rem 0; border-top: 1px solid var(--line); }
+.diff-row p { margin: 0.15rem 0; font-size: 0.88rem; line-height: 1.4; }
+.diff-said { font-weight: 650; }
+.diff-row p span { display: inline-block; min-width: 9.5rem; margin-right: 0.4rem; font-size: 0.72rem;
+  font-weight: 650; letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted); }
+.diff-plain { color: var(--muted); }
+.diff-plain s { text-decoration-color: color-mix(in srgb, #dc2626 60%, transparent); }
+.diff-ours { color: var(--ink); }
+.diff-ours span { color: var(--elder); }
+.diff-fine { margin: 0.35rem 0 0; font-size: 0.75rem; color: var(--muted); }
+@media (max-width: 560px) { .diff-row p span { display: block; min-width: 0; margin: 0 0 0.05rem; } }
+
+/* the elder's "More" opens a short list, one full-width button per line */
+.elder-sheet { display: flex; flex-direction: column; justify-self: center; width: min(92vw, 24rem); }
+.elder-sheet .elder-replay { min-height: 44px; }
+.diff { margin-top: 0.75rem; }
+.elder-bar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.elder-bar #elder-replay, .elder-bar .elder-more { max-width: 12rem; justify-self: center; }
+.elder-sheet { width: min(100%, 24rem); }
+
+/* the elder's buttons: a line icon beside the words, all in the same accent colour */
+.elder-bar .elder-replay, .elder-bar .elder-more { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
+.elder-bar .bi { flex: none; width: 1.45em; height: 1.45em; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; color: var(--elder); }
+.elder-bar .elder-helper.live .bi, .elder-bar .elder-pandit.on .bi { color: #ef4444; }
+.elder-bar button:disabled .bi { opacity: 0.55; }
+.elder-bar button[hidden] { display: none !important; }

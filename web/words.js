@@ -4,6 +4,7 @@
 
 const ELDER_WORDS = {
   "hi-IN": {
+    more: "और",
     pandit: "पंडित जी से पूछें",
     start: "शुरू करें",
     tap: "बोलने के लिए दबाएँ",
@@ -30,6 +31,7 @@ const ELDER_WORDS = {
     you_said: "आपने कहा",
   },
   "bn-IN": {
+    more: "আরও",
     pandit: "পণ্ডিতজিকে জিজ্ঞাসা করুন",
     start: "শুরু করুন",
     tap: "কথা বলতে চাপুন",
@@ -56,6 +58,7 @@ const ELDER_WORDS = {
     you_said: "আপনি বললেন",
   },
   "ta-IN": {
+    more: "மேலும்",
     pandit: "பண்டிதரிடம் கேளுங்கள்",
     start: "தொடங்குங்கள்",
     tap: "பேச அழுத்துங்கள்",
@@ -82,6 +85,7 @@ const ELDER_WORDS = {
     you_said: "நீங்கள் சொன்னது",
   },
   "te-IN": {
+    more: "మరిన్ని",
     pandit: "పండితుడిని అడగండి",
     start: "మొదలుపెట్టండి",
     tap: "మాట్లాడటానికి నొక్కండి",
@@ -108,6 +112,7 @@ const ELDER_WORDS = {
     you_said: "మీరు అన్నది",
   },
   "kn-IN": {
+    more: "ಇನ್ನಷ್ಟು",
     pandit: "ಪಂಡಿತರನ್ನು ಕೇಳಿ",
     start: "ಪ್ರಾರಂಭಿಸಿ",
     tap: "ಮಾತನಾಡಲು ಒತ್ತಿ",
@@ -134,6 +139,7 @@ const ELDER_WORDS = {
     you_said: "ನೀವು ಹೇಳಿದ್ದು",
   },
   "ml-IN": {
+    more: "കൂടുതൽ",
     pandit: "പണ്ഡിതനോട് ചോദിക്കൂ",
     start: "തുടങ്ങുക",
     tap: "സംസാരിക്കൂ",
@@ -160,6 +166,7 @@ const ELDER_WORDS = {
     you_said: "നിങ്ങൾ പറഞ്ഞത്",
   },
   "mr-IN": {
+    more: "आणखी",
     pandit: "पंडितजींना विचारा",
     start: "सुरू करा",
     tap: "बोलण्यासाठी दाबा",
@@ -186,6 +193,7 @@ const ELDER_WORDS = {
     you_said: "तुम्ही म्हणालात",
   },
   "gu-IN": {
+    more: "વધુ",
     pandit: "પંડિતજીને પૂછો",
     start: "શરૂ કરો",
     tap: "બોલવા માટે દબાવો",
@@ -212,6 +220,7 @@ const ELDER_WORDS = {
     you_said: "તમે કહ્યું",
   },
   "pa-IN": {
+    more: "ਹੋਰ",
     pandit: "ਪੰਡਿਤ ਜੀ ਨੂੰ ਪੁੱਛੋ",
     start: "ਸ਼ੁਰੂ ਕਰੋ",
     tap: "ਬੋਲਣ ਲਈ ਦਬਾਓ",
@@ -238,6 +247,7 @@ const ELDER_WORDS = {
     you_said: "ਤੁਸੀਂ ਕਿਹਾ",
   },
   "od-IN": {
+    more: "ଅଧିକ",
     pandit: "ପଣ୍ଡିତଜୀଙ୍କୁ ପଚାରନ୍ତୁ",
     start: "ଆରମ୍ଭ କରନ୍ତୁ",
     tap: "କହିବା ପାଇଁ ଦବାନ୍ତୁ",
@@ -264,6 +274,7 @@ const ELDER_WORDS = {
     you_said: "ଆପଣ କହିଲେ",
   },
   "en-IN": {
+    more: "More",
     pandit: "Ask Pandit ji",
     start: "Start",
     tap: "Tap to speak",

@@ -171,6 +171,32 @@ async function openPrep() {
   $("#prep-slow").onclick = () => queue(() => play(url(1), $("#prep-slow")));
 }
 
+// ---- line icons for the elder's buttons: one style, one colour ----
+const ICONS = {
+  news: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  helper: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2.5-5 2.5"/>',
+  pandit: '<path d="M12 3c2.2 2.6 2.6 4.8 0 7.2C9.4 7.8 9.8 5.6 12 3z"/><path d="M3 13.5h18c0 3.1-4 5.5-9 5.5s-9-2.4-9-5.5z"/><path d="M9 21.5h6"/>',
+  more: '<circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+  replay: '<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4.5h4.5"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/>',
+  rec: '<circle cx="12" cy="12" r="5.5" fill="currentColor" stroke="none"/>',
+};
+
+function iconLabel(btn, icon, text) {
+  btn.replaceChildren();
+  if (icon) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.classList.add("bi");
+    svg.innerHTML = ICONS[icon];
+    btn.append(svg);
+  }
+  const span = document.createElement("span");
+  span.textContent = text;
+  btn.append(span);
+}
+
 // ---- the daily bulletin: today's family news, retold and read aloud ----
 async function playBulletin() {
   const btn = $("#elder-news");
@@ -201,7 +227,7 @@ async function setupHelper() {
   const btn = $("#elder-helper");
   if (!helperInfo || !helperInfo.talk) return;
   btn.hidden = false;
-  btn.textContent = `🎧 ${w("helper")}`;
+  iconLabel(btn, "helper", w("helper"));
   btn.addEventListener("click", () => (helper ? stopHelper() : startHelper()));
 }
 
@@ -226,7 +252,7 @@ async function startHelper() {
     });
     const ok = await helper.waitForConnect(8.0);
     if (!ok) throw new Error(w("failed"));
-    btn.textContent = `■ ${w("helper_end")}`;
+    iconLabel(btn, "stop", w("helper_end"));
     btn.classList.add("live");
     helper.waitForDisconnect().then(endHelper);
   } catch (e) {
@@ -247,7 +273,7 @@ function endHelper() {
   helper = null;
   const btn = $("#elder-helper");
   btn.classList.remove("live");
-  btn.textContent = `🎧 ${w("helper")}`;
+  iconLabel(btn, "helper", w("helper"));
 }
 
 function fatal(text) {
@@ -268,10 +294,17 @@ async function enter() {
     $("#composer").hidden = true;
     $("#elder-bar").hidden = false;
     setElderMic("idle");
-    $("#elder-replay").textContent = `↻ ${w("listen").replace("…", "")}`;
+    iconLabel($("#elder-replay"), "replay", w("listen").replace("…", ""));
     $("#elder-replay").disabled = true;
-    $("#elder-news").textContent = `📻 ${w("news")}`;
+    iconLabel($("#elder-news"), "news", w("news"));
     $("#elder-news").addEventListener("click", playBulletin);
+    const more = $("#elder-more"), sheet = $("#elder-sheet");
+    iconLabel(more, "more", w("more"));
+    more.addEventListener("click", () => {
+      sheet.hidden = !sheet.hidden;
+      more.setAttribute("aria-expanded", String(!sheet.hidden));
+      more.classList.toggle("on", !sheet.hidden);
+    });
     setPandit("idle");
     setupHelper();
   }
@@ -290,6 +323,7 @@ async function enter() {
     if (params.get("new") || fam.members.length < 2) showInvite();
   }
   if (fam.sample) showSampleBar();
+  if (fam.sample && !me.is_elder) showDifference();
   await loadHistory();
   connect();
   loadQuestion();
@@ -416,6 +450,53 @@ function showSampleBar() {
     bar.append(a);
   }
   bar.hidden = false;
+}
+
+// ---- sample family: what an ordinary translator does to the same messages.
+// Real outputs from our 60-message test (ordinary translator = Mayura, default settings).
+const DIFF = [
+  { said: "अपनी कविता मौसी से बात हुई? वो पूछ रही थी तेरे बारे में।",
+    plain: "Did you talk to your aunt about poetry? She was asking about you.",
+    ours: "Did you talk to your Mausi, Kavita? She was asking about you." },
+  { said: "बेटा, दवाई मत भूलना, रोज़ सुबह 8 बजे एक गोली लेनी है।",
+    plain: "Beta, apni khud ko rokne ja rahe hain, isliye dawai ka sehla nahi lena chahiye.",
+    ours: "Annu, don't forget the medicine, take one pill every morning at 8 o'clock." },
+  { said: "तेरी बुआ आई थी कल, तेरे लिए लड्डू छोड़ गई है।",
+    plain: "Your aunt came yesterday, she left sweets for you.",
+    ours: "Your Bua came yesterday, she left laddoos for you." },
+];
+
+function showDifference() {
+  if (sessionStorage.getItem("rv-diff-off")) return;
+  const box = document.createElement("section");
+  box.className = "diff";
+  box.setAttribute("aria-label", "What an ordinary translator does to the same messages");
+  const head = document.createElement("div");
+  head.className = "diff-head";
+  const t = document.createElement("b");
+  t.textContent = "Nani said this. Here is what arrived.";
+  const x = document.createElement("button");
+  x.type = "button"; x.className = "invite-x"; x.setAttribute("aria-label", "Hide"); x.textContent = "×";
+  x.addEventListener("click", () => { box.remove(); sessionStorage.setItem("rv-diff-off", "1"); });
+  head.append(t, x);
+  box.append(head);
+  for (const d of DIFF) {
+    const row = document.createElement("div");
+    row.className = "diff-row";
+    const said = document.createElement("p"); said.className = "diff-said"; said.lang = "hi"; said.textContent = d.said;
+    const plain = document.createElement("p"); plain.className = "diff-plain";
+    const x2 = document.createElement("s"); x2.textContent = d.plain;
+    plain.innerHTML = "<span>Ordinary translator</span>"; plain.append(x2);
+    const ours = document.createElement("p"); ours.className = "diff-ours";
+    ours.innerHTML = "<span>Rishta Vaani</span>"; ours.append(document.createTextNode(d.ours));
+    row.append(said, plain, ours);
+    box.append(row);
+  }
+  const fine = document.createElement("p");
+  fine.className = "diff-fine";
+  fine.textContent = "Real outputs from our test. Now send a message and see it for yourself.";
+  box.append(fine);
+  $("#thread").prepend(box);
 }
 
 // ---- a question a day for the elder: her answer reaches everyone in their language ----
@@ -876,7 +957,9 @@ function setPandit(state) {
   const b = $("#elder-pandit");
   b.classList.toggle("on", state === "recording");
   b.disabled = state === "sending";
-  b.textContent = state === "recording" ? `● ${w("listening")}` : state === "sending" ? w("sending") : `🙏 ${w("pandit")}`;
+  if (state === "recording") iconLabel(b, "rec", w("listening"));
+  else if (state === "sending") iconLabel(b, null, w("sending"));
+  else iconLabel(b, "pandit", w("pandit"));
 }
 
 $("#elder-pandit").addEventListener("click", () => {
