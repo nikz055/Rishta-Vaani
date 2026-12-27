@@ -122,15 +122,26 @@ class SarvamClient:
         self.ledger.check(estimate, product)
 
         t0 = time.perf_counter()
-        resp = send()
-        # Busy or briefly down: wait and try again a few times, rather than failing a
-        # family's message on the first "rate limit" or gateway hiccup.
+
+        def send_once():
+            """One try; a dropped connection or timeout counts as "try again", like a 503."""
+            try:
+                return send()
+            except (httpx.ConnectError, httpx.ReadTimeout, httpx.WriteTimeout,
+                    httpx.ConnectTimeout, httpx.RemoteProtocolError) as e:
+                return e
+
+        resp = send_once()
+        # Busy, briefly down, or the network dropped: wait and try again a few times, rather
+        # than failing a family's message on the first hiccup.
         for wait in RETRY_WAITS:
-            if resp.status_code not in RETRY_STATUS:
+            if not isinstance(resp, Exception) and resp.status_code not in RETRY_STATUS:
                 break
-            after = resp.headers.get("retry-after", "")
+            after = "" if isinstance(resp, Exception) else resp.headers.get("retry-after", "")
             time.sleep(min(float(after), 8.0) if after.replace(".", "", 1).isdigit() else wait)
-            resp = send()
+            resp = send_once()
+        if isinstance(resp, Exception):
+            raise resp
         latency_ms = (time.perf_counter() - t0) * 1000
         if resp.status_code >= 400:
             raise SarvamError(product, resp.status_code, resp.text)

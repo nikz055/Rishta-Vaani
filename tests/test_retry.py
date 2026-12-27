@@ -45,3 +45,21 @@ def test_a_real_error_is_not_retried(tmp_path, monkeypatch):
     except SarvamError:
         pass
     assert len(calls) == 1
+
+
+
+def test_dropped_connection_is_retried(tmp_path, monkeypatch):
+    monkeypatch.setattr(sarvam, "RETRY_WAITS", (0.0, 0.0, 0.0))
+    calls = []
+
+    def handler(req):
+        calls.append(1)
+        if len(calls) < 3:
+            raise httpx.ConnectError("getaddrinfo failed")
+        return httpx.Response(200, json={"translated_text": "Hello"})
+
+    s = Settings(api_key="k", mock=False, use_cache=False, daily_cap_inr=10, run_cap_inr=10,
+                 log_dir=tmp_path, cache_dir=tmp_path / "c")
+    c = SarvamClient(s, http=httpx.Client(base_url="https://x", transport=httpx.MockTransport(handler)))
+    assert c.translate("नमस्ते", "hi-IN", "en-IN").data["translated_text"] == "Hello"
+    assert len(calls) == 3
