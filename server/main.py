@@ -173,6 +173,7 @@ def create_app(
         audio: UploadFile | None = File(None),
         photo: UploadFile | None = File(None),
         q: str = Form(""),
+        cid: str = Form(""),
     ):
         fam = families.get(family_id)
         if fam is None or m not in fam.members:
@@ -199,10 +200,10 @@ def create_app(
                 return _error(400, f"That document is long. Please send up to {MAX_PDF_PAGES} pages.")
         try:
             if picture is not None:
-                msg = await families.send(fam, m, photo=picture)
+                msg = await families.send(fam, m, photo=picture, cid=cid[:40])
             else:
                 msg = await families.send(fam, m, audio=data, text=None if data else (text or ""),
-                                          answering=q)
+                                          answering=q, cid=cid[:40])
         except (TurnError, ValueError) as e:
             return _error(400, str(e))
         except cost.BudgetExceeded as e:

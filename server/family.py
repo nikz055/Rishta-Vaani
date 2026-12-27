@@ -198,6 +198,7 @@ class FamilyHub:
         self._said: dict = {}                    # (text, lang) -> translated family-day line
         self._pandit_used: dict = {}             # (family id, day) -> questions asked
         self._sample_replies: dict = {}          # (family id, day) -> sample replies written
+        self._sent: dict = {}   # (family id, sender id, client id) -> message id, so a resend is not a duplicate
         self._saved: dict[str, str] = {}        # family id -> hash of what the database holds
         if store is not None:
             for fam in store.load_all():
@@ -326,7 +327,12 @@ class FamilyHub:
     async def send(self, fam: Family, sender_id: str, *, audio: bytes | None = None,
                    text: str | None = None, photo: bytes | None = None,
                    accepting: str | None = None, answering: str = "",
-                   simulated: bool = False) -> Message:
+                   simulated: bool = False, cid: str = "") -> Message:
+        key = (fam.id, sender_id, cid) if cid else None
+        if key in self._sent:   # the phone sent it again after a failed reply: same message
+            done = next((x for x in fam.messages if x.id == self._sent[key]), None)
+            if done is not None:
+                return done
         sender = fam.members[sender_id]
         kind = "photo" if photo else "voice" if audio else "text"
         await self.broadcast(fam, {"type": "composing", "from": sender.name, "kind": kind},
@@ -342,6 +348,11 @@ class FamilyHub:
                       simulated=simulated)
         fam.messages.append(msg)
         del fam.messages[:-MAX_MESSAGES]
+        if key:
+            self._sent[key] = msg.id
+            if len(self._sent) > 5000:
+                for k in list(self._sent)[:1000]:
+                    del self._sent[k]
         for mid in fam.members:
             await self.push(fam, mid, {"type": "message", "message": msg.view_for(fam, mid)})
         mock = getattr(self.get_client().s, "mock", False)

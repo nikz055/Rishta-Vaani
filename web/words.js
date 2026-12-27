@@ -4,6 +4,8 @@
 
 const ELDER_WORDS = {
   "hi-IN": {
+    unsent: "अभी नहीं गया। आपका संदेश रखा हुआ है।",
+    resend: "फिर से भेजें",
     more: "और",
     pandit: "पंडित जी से पूछें",
     start: "शुरू करें",
@@ -31,6 +33,8 @@ const ELDER_WORDS = {
     you_said: "आपने कहा",
   },
   "bn-IN": {
+    unsent: "এখনও যায়নি। আপনার বার্তা রাখা আছে।",
+    resend: "আবার পাঠান",
     more: "আরও",
     pandit: "পণ্ডিতজিকে জিজ্ঞাসা করুন",
     start: "শুরু করুন",
@@ -58,6 +62,8 @@ const ELDER_WORDS = {
     you_said: "আপনি বললেন",
   },
   "ta-IN": {
+    unsent: "இன்னும் போகவில்லை. உங்கள் செய்தி பத்திரமாக உள்ளது.",
+    resend: "மீண்டும் அனுப்பு",
     more: "மேலும்",
     pandit: "பண்டிதரிடம் கேளுங்கள்",
     start: "தொடங்குங்கள்",
@@ -85,6 +91,8 @@ const ELDER_WORDS = {
     you_said: "நீங்கள் சொன்னது",
   },
   "te-IN": {
+    unsent: "ఇంకా వెళ్ళలేదు. మీ సందేశం భద్రంగా ఉంది.",
+    resend: "మళ్ళీ పంపండి",
     more: "మరిన్ని",
     pandit: "పండితుడిని అడగండి",
     start: "మొదలుపెట్టండి",
@@ -112,6 +120,8 @@ const ELDER_WORDS = {
     you_said: "మీరు అన్నది",
   },
   "kn-IN": {
+    unsent: "ಇನ್ನೂ ಹೋಗಿಲ್ಲ. ನಿಮ್ಮ ಸಂದೇಶ ಸುರಕ್ಷಿತವಾಗಿದೆ.",
+    resend: "ಮತ್ತೆ ಕಳುಹಿಸಿ",
     more: "ಇನ್ನಷ್ಟು",
     pandit: "ಪಂಡಿತರನ್ನು ಕೇಳಿ",
     start: "ಪ್ರಾರಂಭಿಸಿ",
@@ -139,6 +149,8 @@ const ELDER_WORDS = {
     you_said: "ನೀವು ಹೇಳಿದ್ದು",
   },
   "ml-IN": {
+    unsent: "ഇതുവരെ പോയിട്ടില്ല. സന്ദേശം സൂക്ഷിച്ചിട്ടുണ്ട്.",
+    resend: "വീണ്ടും അയയ്ക്കൂ",
     more: "കൂടുതൽ",
     pandit: "പണ്ഡിതനോട് ചോദിക്കൂ",
     start: "തുടങ്ങുക",
@@ -166,6 +178,8 @@ const ELDER_WORDS = {
     you_said: "നിങ്ങൾ പറഞ്ഞത്",
   },
   "mr-IN": {
+    unsent: "अजून गेला नाही. तुमचा संदेश ठेवलेला आहे.",
+    resend: "पुन्हा पाठवा",
     more: "आणखी",
     pandit: "पंडितजींना विचारा",
     start: "सुरू करा",
@@ -193,6 +207,8 @@ const ELDER_WORDS = {
     you_said: "तुम्ही म्हणालात",
   },
   "gu-IN": {
+    unsent: "હજી ગયો નથી. તમારો સંદેશ સાચવેલો છે.",
+    resend: "ફરી મોકલો",
     more: "વધુ",
     pandit: "પંડિતજીને પૂછો",
     start: "શરૂ કરો",
@@ -220,6 +236,8 @@ const ELDER_WORDS = {
     you_said: "તમે કહ્યું",
   },
   "pa-IN": {
+    unsent: "ਅਜੇ ਨਹੀਂ ਗਿਆ। ਤੁਹਾਡਾ ਸੁਨੇਹਾ ਰੱਖਿਆ ਹੋਇਆ ਹੈ।",
+    resend: "ਦੁਬਾਰਾ ਭੇਜੋ",
     more: "ਹੋਰ",
     pandit: "ਪੰਡਿਤ ਜੀ ਨੂੰ ਪੁੱਛੋ",
     start: "ਸ਼ੁਰੂ ਕਰੋ",
@@ -247,6 +265,8 @@ const ELDER_WORDS = {
     you_said: "ਤੁਸੀਂ ਕਿਹਾ",
   },
   "od-IN": {
+    unsent: "ଏପର୍ଯ୍ୟନ୍ତ ଯାଇନାହିଁ। ଆପଣଙ୍କ ସନ୍ଦେଶ ରଖାଯାଇଛି।",
+    resend: "ପୁଣି ପଠାନ୍ତୁ",
     more: "ଅଧିକ",
     pandit: "ପଣ୍ଡିତଜୀଙ୍କୁ ପଚାରନ୍ତୁ",
     start: "ଆରମ୍ଭ କରନ୍ତୁ",
@@ -274,6 +294,8 @@ const ELDER_WORDS = {
     you_said: "ଆପଣ କହିଲେ",
   },
   "en-IN": {
+    unsent: "Not sent yet. Your message is kept.",
+    resend: "Send again",
     more: "More",
     pandit: "Ask Pandit ji",
     start: "Start",

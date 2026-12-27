@@ -712,3 +712,22 @@ a.menu-item { text-decoration: none; color: inherit; display: flex; align-items:
 .elder-bar .elder-helper.live .bi, .elder-bar .elder-pandit.on .bi { color: #ef4444; }
 .elder-bar button:disabled .bi { opacity: 0.55; }
 .elder-bar button[hidden] { display: none !important; }
+
+/* ---- a message that couldn't go through: kept on screen with one button to send again ---- */
+.unsent {
+  align-self: flex-end; max-width: min(22rem, 85%); margin: 0.25rem 0 0.25rem auto;
+  padding: 0.6rem 0.75rem; border-radius: 14px 4px 14px 14px;
+  border: 1.5px dashed var(--line-strong); background: var(--card-2); color: var(--ink);
+  font-size: 0.9rem; animation: sheet-in 0.25s ease-out;
+}
+.unsent p { margin: 0 0 0.5rem; }
+.unsent-acts { display: flex; gap: 0.5rem; align-items: center; }
+.unsent-go {
+  flex: 1; min-height: 2.6rem; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--ink); color: var(--card); font: inherit; font-weight: 600;
+}
+.unsent-x {
+  width: 2.6rem; height: 2.6rem; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: transparent; color: var(--muted); font-size: 1.2rem; cursor: pointer;
+}
+body.elder .unsent { font-size: 1.05rem; }

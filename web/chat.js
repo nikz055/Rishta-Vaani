@@ -24,6 +24,7 @@ const EN = {
   failed: "Something went wrong. Please try again.", mic: "Please allow the microphone.",
   ended: "This family chat link no longer works.", you_said: "You said", news: "Today's family news", helper: "Talk to your helper", helper_end: "End the talk",
   question: "Today's question",
+  unsent: "Not sent yet. Your message is kept.", resend: "Send again",
 };
 const w = (k) => (words && words[k]) || EN[k];
 
@@ -781,14 +782,46 @@ function playMessage(m) {
   if (m.translated || !m.original_url) queue(() => play(m.voice_url, el && $(".play-voice", el)));
 }
 
-async function send(form) {
-  form.append("m", me.id);
-  const res = await fetch(`/api/families/${famId}/messages`, { method: "POST", body: form });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) { notice(res.status === 400 ? w("retry") : (data.error || w("failed"))); return false; }
-  notice("");
-  render(data);
-  return true;
+async function send(form, after = null) {
+  if (!form.has("m")) form.append("m", me.id);
+  // One id per message, so sending it again after a failure never makes a second copy.
+  if (!form.has("cid")) form.append("cid", Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+  let res = null, data = {};
+  try {
+    res = await fetch(`/api/families/${famId}/messages`, { method: "POST", body: form });
+    data = await res.json().catch(() => ({}));
+  } catch { res = null; }          // offline, or the server is waking up
+  if (res && res.ok) { notice(""); render(data); if (after) after(); return true; }
+  const status = res ? res.status : 0;
+  const media = form.has("audio") || form.has("photo");
+  // 400: nothing could be heard or read in it. 413/404: too large, or the chat is gone.
+  // Sending the same thing again won't help those, so say why instead.
+  if (!media || [400, 404, 413].includes(status)) {
+    notice(status === 400 ? w("retry") : (data.error || w("failed")));
+    return false;
+  }
+  keepUnsent(form, after);         // a voice message or photo is never thrown away
+  return false;
+}
+
+// A message that couldn't go through stays on screen, kept, with one button to send it again.
+function keepUnsent(form, after) {
+  const el = document.createElement("div");
+  el.className = "unsent";
+  el.innerHTML = '<p></p><div class="unsent-acts"><button type="button" class="unsent-go"></button>' +
+    '<button type="button" class="unsent-x" aria-label="Discard">×</button></div>';
+  el.querySelector("p").textContent = w("unsent");
+  const go = el.querySelector(".unsent-go");
+  go.textContent = w("resend");
+  go.onclick = async () => {
+    go.disabled = true;
+    go.textContent = w("sending");
+    el.remove();
+    await send(form, after);
+  };
+  el.querySelector(".unsent-x").onclick = () => el.remove();
+  $("#thread").append(el);
+  el.scrollIntoView({ block: "end", behavior: "smooth" });
 }
 
 // ---- typing --------------------------------------------------------------
@@ -875,10 +908,10 @@ async function startRecording(onState, deliver = null) {
       f.append("audio", new Blob([wav], { type: "audio/wav" }), "message.wav");
       if (deliver) { await deliver(f); onState("idle"); return; }
       if (answering) f.append("q", answering);
-      if (await send(f) && answering) {
+      await send(f, answering ? () => {
         answering = "";
         $("#elder-q").classList.remove("answering");
-      }
+      } : null);
     } catch { notice(w("failed")); }
     onState("idle");
   };
