@@ -10,6 +10,8 @@
 
 (Or [download the video](docs/demo.mp4).)
 
+**What's new since (53 s):** [Pandit ji, festivals and fasts, your own voice, the weekly family letter](https://youtu.be/Qf-KoEl_DTA)
+
 **Try it:** https://rishta-vaani.onrender.com and press **Try a sample family**: Ananya, Nani,
 Karthik and Mama are ready, so you can open two of them side by side and talk. (Free server:
 the first visit after a quiet spell takes about a minute to wake up.)
