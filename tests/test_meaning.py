@@ -323,3 +323,25 @@ def test_wrong_script_copy_is_noticed():
     assert not wrong_script("Don't worry about me, I am fine.", "en-IN")
     assert wrong_script("Nani, aapne khana khaya?", "hi-IN")
     assert not wrong_script("नानी, आपने खाना खाया? miss you", "hi-IN")
+
+
+def test_105b_translates_first_and_translate_is_the_retry():
+    from rishta.message import LLM_TRANSLATOR, SECOND_MODEL, other_model, primary_settings
+    for tgt, src in (("en-IN", "hi-IN"), ("ta-IN", "en-IN"), ("ta-IN", "kn-IN")):
+        assert primary_settings(tgt, src) == {"model": LLM_TRANSLATOR}
+    assert other_model({"model": LLM_TRANSLATOR}, "ta-IN") == SECOND_MODEL
+
+
+def test_a_copy_that_adds_sentences_is_noticed():
+    from rishta.message import too_long
+    said = "एनिक्क सुखमाण, विषमिक्केण्ट"
+    assert too_long("एनिक्क सुखमाण, विषमिक्केण्ट मत", "I am fine, don't worry. Tell Ananya I love her. Karthik, both of you take care. I will talk after my evening medicine.")
+    assert not too_long("बेटा पढ़ाई कैसी चल रही है दवाई मत भूलना", "Child, how are your studies going? Don't forget to take your medicine.")
+    assert not too_long("एक", "One")
+
+
+def test_spelling_hint_only_for_family_words_in_the_message():
+    from rishta.message import spelling_hint
+    assert spelling_hint("I miss you so much, Ammamma.", "te-IN") == "Write Ammamma as అమ్మమ్మ. "
+    assert spelling_hint("I will call you tonight after 9.", "te-IN") == ""
+    assert spelling_hint("Ammamma, hi", "en-IN") == ""

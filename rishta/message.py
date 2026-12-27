@@ -131,11 +131,23 @@ def _dedupe(notes: list[dict], limit: int = 4) -> list[dict]:
 LLM_TRANSLATOR = "sarvam-105b-conversations"
 
 
+SECOND_MODEL = {"model": "sarvam-translate:v1", "mode": "formal"}
+
+
+def primary_settings(target: str, source: str) -> dict:
+    """Sarvam 105B translates first, in every direction. On the same 2,000 family copies
+    it kept the full meaning far more often than Mayura or Sarvam Translate, graded by
+    two different judges (27 Dec), and it was faster and cheaper per message."""
+    return {"model": LLM_TRANSLATOR}
+
+
 def other_model(settings: dict, target: str) -> dict | None:
     """The second translation model to try when the first one lost something.
     Into English that is Sarvam 105B: Mayura into English sometimes answers in Hindi
     written in English letters, and 105B kept "empty stomach", "Kavita Mausi" and
     "laddoo" where Sarvam Translate lost them (checked 27 Dec)."""
+    if settings["model"] == LLM_TRANSLATOR:
+        return SECOND_MODEL
     if settings["model"].startswith("mayura"):
         return {"model": "sarvam-translate:v1", "mode": "formal"}
     if target == "en-IN":
@@ -143,16 +155,32 @@ def other_model(settings: dict, target: str) -> dict | None:
     return {"model": "mayura:v1", "mode": "classic-colloquial"}
 
 
-def llm_translate(client, text: str, source_lang: str, target_lang: str, speaker) -> tuple[str, float, bool]:
+def spelling_hint(text: str, target_lang: str) -> str:
+    """Family words said in English letters ("Ammamma"), with their spelling in the
+    listener's script (అమ్మమ్మ), so the model neither misspells nor swaps them. Only words
+    that are in the message, so there is nothing for it to add."""
+    if target_lang == "en-IN":
+        return ""
+    from rishta.context import _kin_forms
+    forms = _kin_forms(target_lang)
+    pairs = dict.fromkeys(f"{w} as {forms[w.lower()]}" for w in re.findall(r"[A-Za-z]+", text)
+                          if w.lower() in forms)
+    return ("Write " + ", ".join(pairs) + ". ") if pairs else ""
+
+
+def llm_translate(client, text: str, source_lang: str, target_lang: str, speaker,
+                  members=None) -> tuple[str, float, bool]:
     """One message into another language with Sarvam 105B, keeping what families say.
-    Used for English, and as the last try for any language when both translation models
-    lost something (a number, a "don't", a family word)."""
+    The first translation in every direction; Sarvam Translate and Mayura are the retries."""
     role = {0: "a grandparent", 1: "a parent", 2: "a grandchild"}.get(speaker.generation, "a family member")
     name = lambda code: LANGUAGES.get(code, code).split('(')[-1].rstrip(')')
     into = "English" if target_lang == "en-IN" else f"everyday spoken {name(target_lang)}, in {name(target_lang)} script"
     system = (
         f"Translate this family-chat message from {name(source_lang)} into natural, "
-        f"faithful {into}. It was written by {speaker.name}, {role}. Keep every name, every number, "
+        f"faithful {into}. It was written by {speaker.name}, {role}. "
+        "Spoken messages may lack punctuation. Translate only what is there: never add a name, "
+        "a greeting, a sentence or a sign-off. " + spelling_hint(text, target_lang) +
+        "Keep every name, every number, "
         "every 'don't' or 'not', and every medicine or health word. Keep words for relatives as the "
         "family says them (Nani, Dadi, Mausi, Bua, Chacha, Mama) and foods by their own names "
         "(laddoo, paratha, kheer). Do not add or explain anything. Reply with the translation only."
@@ -162,6 +190,13 @@ def llm_translate(client, text: str, source_lang: str, target_lang: str, speaker
     if r.mock:
         return "", r.inr, True
     return strip_chatter(chat_text(r).strip().strip('"')), r.inr, False
+
+
+def too_long(source_text: str, out: str) -> bool:
+    """The copy says much more than the speaker did: a model that added sentences of its own.
+    Scripts differ in length, so only a big gap counts (letters only, no spaces or marks)."""
+    n = lambda t: sum(c.isalnum() for c in t)
+    return n(source_text) >= 12 and n(out) > 2.4 * n(source_text) + 10
 
 
 def wrong_script(text: str, target: str) -> bool:
@@ -261,7 +296,7 @@ def process_message(
         pieces, cost, was_mock = [], 0.0, False
         for part in parts:
             if settings["model"] == LLM_TRANSLATOR:
-                text, c, m = llm_translate(client, part, source_lang, target, sender)
+                text, c, m = llm_translate(client, part, source_lang, target, sender, members)
                 cost += c
                 was_mock |= m
                 pieces.append(text)
@@ -279,7 +314,9 @@ def process_message(
         again: sentence by sentence, then with the other model. A retry is used
         as soon as one keeps everything; if none does, the version that loses
         least is kept (the first one on a tie) and each listener is warned below."""
-        settings = translation_settings(target, source_lang)
+        # Mock mode has no canned 105B translations, so it keeps the older routing.
+        settings = (translation_settings(target, source_lang) if getattr(client.s, "mock", False)
+                    else primary_settings(target, source_lang))
         ok_words = [p for m in listeners if m.lang == target for p in m.pet_names]
         out, cost, was_mock = attempt(target, settings, split=long_text)
         if not out:
@@ -287,7 +324,7 @@ def process_message(
         first = best = check(out, target, ok_words)
         mock_mode = getattr(client.s, "mock", False)   # mock copies are placeholder English
         score = lambda c, t: (len(c.losses) + repeats(source_text, t)
-                              + (0 if mock_mode else 3 * wrong_script(t, target)))
+                              + (0 if mock_mode else 3 * wrong_script(t, target) + 3 * too_long(source_text, t)))
         best_score = score(first, out)
         retries = []
         if len(meaning.sentences(source_text)) > 1:
@@ -297,6 +334,8 @@ def process_message(
             retries.append(("with a second model", alt, long_text))
         if (alt or {}).get("model") != LLM_TRANSLATOR and settings["model"] != LLM_TRANSLATOR:
             retries.append(("with Sarvam 105B", {"model": LLM_TRANSLATOR}, False))
+        elif settings["model"] == LLM_TRANSLATOR and source_lang == "en-IN":
+            retries.append(("with Mayura", {"model": "mayura:v1", "mode": "classic-colloquial"}, long_text))
         notes: list[dict] = []
         used, model = "", settings["model"]
         for how, s, split in retries if best_score else ():
