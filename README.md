@@ -75,34 +75,36 @@ talk or type ─► Saaras v4 / language ID     what was said, and in which lang
 Each message records the time and cost of every step (about ₹0.10 for a short message), and
 paid calls are capped per day and cached. Chats, real voices and photos are saved in a small
 Postgres database (the last 300 messages per family), so the family can scroll back and replay
-the real voice, and a restart or deploy loses nothing. Spoken translations are not stored; they
+the real voice, and a restart or deploy loses nothing. Spoken translations are not stored. They
 are made again when played. Sample families are removed after 3 days unused. The cost log keeps
 timings only, never what was said.
 
 ## Does it help?
 
 60 Hindi ↔ English grandparent and grandchild lines, scored by per-line word rules (so the
-system doesn't grade itself). **Plain** is one Mayura call; **Rishta Vaani** is the full pipeline.
+system doesn't grade itself). **Plain** is one Mayura call, **Rishta Vaani** is the full pipeline.
 
 | Came through | Plain | Rishta Vaani |
 |---|---|---|
-| Family words (Nani, Dadaji, pet names. Each family sets its own, like Paati or Muthassi) | 14 / 38 | **35 / 38** |
+| Family words (Nani, Dadaji, pet names. Each family sets its own, like Paati or Muthassi) | 14 / 38 | **37 / 38** |
 | Respect to elders | 26 / 32 | **32 / 32** |
-| Meaning (numbers, "don't", medicine) | 29 / 38 | **36 / 38** |
-| **Every check on the line** | 27 / 60 | **55 / 60** |
+| Meaning (numbers, "don't", medicine) | 29 / 38 | **38 / 38** |
+| **Every check on the line** | 27 / 60 | **59 / 60** |
 
 > "बेटा, दवाई मत भूलना, रोज़ सुबह 8 बजे एक गोली लेनी है।"
 > Plain: *"Beta, apni khud ko rokne ja rahe hain, isliye dawai ka sehla nahi lena chahiye."*
 > Rishta Vaani: *"Annu, don't forget your medicine. Take one tablet every morning at 8 AM."*
 
-**Limits.** The lines were written for the test, not recorded from real grandparents; one
-live run with nothing cached; no human ratings; Hindi and English only. It is not blind: earlier
-runs (33, 47, then 52 of 60) exposed bugs that were fixed before this one, among them "Mausi"
-spelt माउसी, a तुम-style command to Dadaji, "tell him" when the last messages were about Mummy,
-"don't take the tablet on an empty stomach" coming out as "don't eat your lunch break", and
-लड्डू becoming "sweets". 5 lines still fail: "गला" (throat) became "stomach", "the power didn't
-come back until four" lost its "didn't", and three English words stayed English in Hindi
-(aloo paratha, physiotherapy, India as हिंदुस्तान).
+**Limits.** The lines were written for the test, not recorded from real grandparents. No
+human ratings. Hindi and English only (the 10-language test below covers the rest). It is not
+blind: each run exposed bugs that were fixed before the next (33, 47, 52, 55, then 59 of 60),
+among them "Mausi" spelt माउसी, a तुम-style command to Dadaji ("आशीर्वाद दो"), "tell him" when
+the last messages were about Mummy, "don't take the tablet on an empty stomach" coming out as
+"don't eat your lunch break", लड्डू becoming "sweets", a pet name left in Hindi letters inside
+English, and "Sharma aunty's daughter-in-law had a baby" losing the daughter-in-law. The scorer
+itself was also fixed, for both systems alike: "नानी।" now counts as नानी, and हफ्ते as हफ़्ते.
+1 line still fails: "tell him to drink ginger tea", about the grandchild's father, came out as
+"Tell Papa", which the test counts as wrong.
 
 Run it: `python -m eval.before_after --lines <lines.jsonl> --max-inr 20`
 
@@ -123,7 +125,7 @@ words. Share of translations that kept the full meaning, by GLM:
 The 105B grader put the models in the same order. 105B was also faster (about 0.3 to 0.7 s
 against 0.9 s) and much cheaper per message, so it now translates first, and Sarvam Translate
 and Mayura are the retries. Limits: the grandparent lines were written by a model from
-English seeds, not spoken by real grandparents; AI graders make mistakes (they called
+English seeds, not spoken by real grandparents. AI graders make mistakes (they called
 "Mama", a maternal uncle, a mistake for "mother"), and the two agreed on 75% of
 translations.
 
