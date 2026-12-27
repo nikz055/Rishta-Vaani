@@ -301,8 +301,7 @@ async function loadDays() {
     if (!res.ok) return;
   } catch { return; }
   d.items = d.items || [];
-  const hideKey = `rv:days-hide:${famId}:${d.items.map((i) => i.date + i.key).join(",")}`;
-  if (localStorage.getItem(hideKey)) return;
+  const hideKey = `rv:days-told:${famId}:${d.items.map((i) => i.date + i.key).join(",")}`;
   const list = $("#days-list");
   list.replaceChildren();
   for (const it of d.items) {
@@ -342,9 +341,40 @@ async function loadDays() {
   }
   $("#days-label").textContent = d.items.some((i) => i.in_days === 0) ? "Today in the family"
     : d.items.length ? "Coming up in the family" : "Ask Pandit ji";
-  $("#days").hidden = false;
-  $("#days-close").onclick = () => { $("#days").hidden = true; try { localStorage.setItem(hideKey, "1"); } catch {} };
+  $("#days").dataset.ready = "1";
+  $("#days-close").onclick = () => { $("#days").hidden = true; };
+  showTodayButton();
+  if (d.items.length && !localStorage.getItem(hideKey)) {
+    try { localStorage.setItem(hideKey, "1"); } catch {}
+    setTimeout(() => toast(`📅 ${d.items[0].text}`, { onOpen: openToday }), 1600);
+  }
 }
+
+// "Today": the day's question for Nani, family days and Ask Pandit ji, in one panel.
+function showTodayButton() { if (!me.is_elder) $("#today-open").hidden = false; }
+function openToday() {
+  const open = !$("#question").hidden || !$("#days").hidden;
+  for (const id of ["#question", "#days"]) {
+    const el = $(id);
+    if (el.dataset.ready) el.hidden = open;
+  }
+}
+$("#today-open").addEventListener("click", openToday);
+
+// The "⋯" menu: this week's letter, your voice, invite, light or dark.
+$("#more-open").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const menu = $("#more-menu");
+  menu.hidden = !menu.hidden;
+  $("#more-open").setAttribute("aria-expanded", String(!menu.hidden));
+});
+document.addEventListener("click", (e) => {
+  const menu = $("#more-menu");
+  if (!menu.hidden && (!menu.contains(e.target) || e.target.closest(".menu-item:not([data-theme-toggle])"))) {
+    menu.hidden = true;
+    $("#more-open").setAttribute("aria-expanded", "false");
+  }
+});
 
 // In a sample family, anyone can open another person's screen in a new tab and talk to themselves.
 function showSampleBar() {
@@ -390,8 +420,14 @@ function showQuestion() {
     $("#elder-q-text").textContent = q.text;
     return;
   }
-  if (localStorage.getItem(`rv:q-hide:${q.id}`)) return;
-  $("#question").hidden = false;
+  $("#question").dataset.ready = "1";
+  showTodayButton();
+  const told = `rv:q-told:${q.id}:${q.answered ? 1 : 0}`;
+  if (!localStorage.getItem(told)) {
+    try { localStorage.setItem(told, "1"); } catch {}
+    toast(q.answered ? `✓ ${q.about} answered today's question` : `💬 Today's question for ${q.about}: ${q.text}`,
+          { onOpen: openToday });
+  }
   $("#question").classList.toggle("done", q.answered);
   $("#q-label").textContent = `Today's question for ${q.about}`;
   $("#q-text").textContent = q.text;
@@ -400,10 +436,7 @@ function showQuestion() {
     : `Not answered yet. When ${q.about} answers, everyone hears it in their own language.`;
 }
 
-$("#q-close").addEventListener("click", () => {
-  $("#question").hidden = true;
-  if (todayQ) localStorage.setItem(`rv:q-hide:${todayQ.id}`, "1");
-});
+$("#q-close").addEventListener("click", () => { $("#question").hidden = true; });
 
 $("#elder-q").addEventListener("click", () => {
   if (!todayQ) return;
@@ -489,12 +522,24 @@ function presence(online) {
 }
 
 function composing(text) { $("#composing").textContent = text; }
+// Short side pop-ups: they slide in, stay 4 seconds and go. A tap opens what they point to.
+function toast(text, { tone = "info", onOpen = null, ms = 4000 } = {}) {
+  if (!text) return;
+  const box = $("#toasts");
+  const t = document.createElement(onOpen ? "button" : "div");
+  t.className = `toast ${tone}`;
+  if (onOpen) t.type = "button";
+  t.textContent = text;
+  const close = () => { t.classList.add("out"); setTimeout(() => t.remove(), 300); };
+  if (onOpen) t.addEventListener("click", () => { onOpen(); close(); });
+  box.append(t);
+  while (box.children.length > 3) box.firstElementChild.remove();
+  setTimeout(close, ms);
+}
+
 function notice(text, info = false) {
-  const n = $("#notice");
-  n.textContent = text;
-  n.classList.toggle("info", info);
-  clearTimeout(notice.timer);
-  if (info) notice.timer = setTimeout(() => { if (n.textContent === text) n.textContent = ""; }, 4000);
+  $("#notice").textContent = "";
+  toast(text, { tone: info ? "info" : "error" });
 }
 
 // ---- messages ------------------------------------------------------------
@@ -864,7 +909,7 @@ function showOwnVoice() {
   const sync = () => {
     $("#ov-off").hidden = !on();
     $("#ov-status").textContent = on() ? "Your voice is on ✓" : "";
-    $("#voice-open").textContent = on() ? "Your voice ✓" : "Your voice";
+    $("#voice-open").textContent = on() ? "🎙️ Your voice ✓" : "🎙️ Your voice";
   };
   sync();
   if (ovReady) return;

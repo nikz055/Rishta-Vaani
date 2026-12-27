@@ -54,11 +54,18 @@
         <p id="presence" class="presence" aria-live="polite"></p>
       </div>
       <button id="prep-open" class="invite-open prep-open" type="button" hidden></button>
-      <button id="letter-open" class="invite-open" type="button" hidden>This week</button>
-      <button id="voice-open" class="invite-open" type="button" hidden>Your voice</button>
-      <button id="invite-open" class="invite-open" type="button" hidden>+ Invite</button>
-      <button data-theme-toggle></button>
+      <button id="today-open" class="invite-open today-open" type="button" hidden>Today</button>
+      <div class="more">
+        <button id="more-open" class="invite-open more-open" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More">⋯</button>
+        <div id="more-menu" class="more-menu" hidden>
+          <button id="letter-open" class="menu-item" type="button" hidden>✉️ This week's letter</button>
+          <button id="voice-open" class="menu-item" type="button" hidden>🎙️ Your voice</button>
+          <button id="invite-open" class="menu-item" type="button" hidden>➕ Invite family</button>
+          <button data-theme-toggle class="menu-item"></button>
+        </div>
+      </div>
     </header>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
 
     <aside id="invite" class="invite" hidden>
       <div class="invite-body">

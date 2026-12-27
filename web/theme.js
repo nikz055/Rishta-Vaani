@@ -14,7 +14,9 @@
 
   function label(btn) {
     const dark = root.classList.contains("dark");
-    btn.textContent = dark ? "☀" : "☾";
+    btn.textContent = btn.classList.contains("menu-item")
+      ? (dark ? "☀️ Light colours" : "🌙 Dark colours")
+      : (dark ? "☀" : "☾");
     btn.setAttribute("aria-label", dark ? "Switch to light colours" : "Switch to dark colours");
     btn.title = btn.getAttribute("aria-label");
   }
