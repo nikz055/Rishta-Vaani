@@ -34,6 +34,8 @@
     {"concept": "grandmother_maternal", "forms": ["ଆଈ", "ଆଈଙ୍କୁ", "ଆଈଙ୍କ"], "match": "word", "translit": ["aai", "aaee"], "english": ["grandma", "grandmother"], "confidence": "medium"},
     {"concept": "grandfather_maternal", "forms": ["ଅଜା"], "except_prefixes": ["ଅଜାଣ"], "translit": ["aja"], "english": ["grandpa", "grandfather"], "confidence": "medium", "note": "ଅଜାଣା (unknown) is excluded."},
     {"concept": "mother", "forms": ["ମା", "ମାଆ", "ମାଙ୍କୁ", "ମାଙ୍କ"], "translit": ["maa"], "english": ["mom", "mum", "mother"], "english_ok": true, "confidence": "high"},
+    {"concept": "daughter_in_law", "forms": ["ବୋହୂ", "ବୋହୁ"], "translit": ["bohu"], "english": ["daughter-in-law"], "english_ok": true, "confidence": "high"},
+    {"concept": "son_in_law", "forms": ["ଜ୍ୱାଇଁ"], "translit": ["jwain"], "english": ["son-in-law"], "english_ok": true, "confidence": "high"},
     {"concept": "brother", "forms": ["ଭାଇ", "ଭାଇନା"], "translit": ["bhai"], "english": ["brother", "bro", "cousin"], "english_ok": true, "confidence": "high"},
     {"concept": "sister", "forms": ["ଭଉଣୀ", "ଦିଦି"], "translit": ["bhauni", "didi"], "english": ["sister", "sis", "cousin"], "english_ok": true, "confidence": "high"},
     {"concept": "father", "forms": ["ବାପା"], "translit": ["bapa"], "english": ["dad", "father"], "english_ok": true, "confidence": "high"},

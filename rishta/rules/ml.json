@@ -38,6 +38,8 @@
     {"concept": "grandfather", "forms": ["അപ്പൂപ്പൻ", "അപ്പൂപ്പന്", "അപ്പൂപ്പാ", "മുത്തശ്ശൻ", "മുത്തശ്ശന്", "മുത്തശ്ശാ", "മുത്തച്ഛൻ", "മുത്തച്ഛന്", "മുത്തച്ഛാ"], "translit": ["appooppan", "appuppan", "appooppa", "muthassan", "muthachan", "muthachhan"], "english": ["grandpa", "grandfather"], "confidence": "high"},
     {"concept": "grandfather_paternal", "forms": ["അച്ചാച്ചൻ", "അച്ചാച്ചന്", "അച്ചാച്ചാ"], "translit": ["achachan"], "english": ["grandpa", "grandfather"], "confidence": "medium"},
     {"concept": "mother", "forms": ["അമ്മ", "അമ്മേ"], "translit": ["amma"], "english": ["mom", "mum", "mother"], "english_ok": true, "confidence": "high"},
+    {"concept": "daughter_in_law", "forms": ["മരുമകൾ"], "translit": ["marumakal"], "english": ["daughter-in-law"], "english_ok": true, "confidence": "high"},
+    {"concept": "son_in_law", "forms": ["മരുമകൻ"], "translit": ["marumakan"], "english": ["son-in-law"], "english_ok": true, "confidence": "high"},
     {"concept": "brother", "forms": ["ചേട്ടൻ", "ചേട്ടന്", "ഏട്ടൻ", "അനിയൻ", "അനിയന്", "അനുജൻ", "ആങ്ങള", "സഹോദരൻ"], "translit": ["chettan", "aniyan"], "english": ["brother", "bro", "cousin"], "english_ok": true, "confidence": "high"},
     {"concept": "brother", "forms": ["ചേട്ടാ", "ഏട്ടാ"], "translit": ["chetta"], "english": ["brother", "bro", "cousin"], "english_ok": true, "confidence": "low"},
     {"concept": "sister", "forms": ["അനിയത്തി", "അനുജത്തി", "സഹോദരി"], "translit": ["aniyathi"], "english": ["sister", "sis", "cousin"], "english_ok": true, "confidence": "high"},

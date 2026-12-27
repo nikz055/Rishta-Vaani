@@ -40,6 +40,8 @@
     {"concept": "grandmother_paternal", "forms": ["அப்பம்மா"], "translit": ["appamma"], "english": ["grandma", "grandmother"], "confidence": "low", "note": "Regional."},
     {"concept": "grandfather", "forms": ["தாத்தா"], "translit": ["thatha", "thaatha", "tatha"], "english": ["grandpa", "grandfather"], "confidence": "high"},
     {"concept": "mother", "forms": ["அம்மா"], "translit": ["amma"], "english": ["mom", "mum", "mother"], "english_ok": true, "confidence": "high"},
+    {"concept": "daughter_in_law", "forms": ["மருமகள்"], "translit": ["marumagal"], "english": ["daughter-in-law"], "english_ok": true, "confidence": "high"},
+    {"concept": "son_in_law", "forms": ["மருமகன்", "மாப்பிள்ளை"], "translit": ["marumagan", "mappillai"], "english": ["son-in-law"], "english_ok": true, "confidence": "high"},
     {"concept": "brother", "forms": ["அண்ணன்", "சகோதரன்"], "translit": ["annan"], "english": ["brother", "bro", "cousin"], "english_ok": true, "confidence": "high"},
     {"concept": "brother", "forms": ["அண்ணா", "தம்பி"], "translit": ["anna", "thambi"], "english": ["brother", "bro", "cousin"], "english_ok": true, "confidence": "low"},
     {"concept": "sister", "forms": ["தங்கை", "தங்கச்சி", "சகோதரி"], "translit": ["thangachi"], "english": ["sister", "sis", "cousin"], "english_ok": true, "confidence": "high"},

@@ -169,7 +169,7 @@ def spelling_hint(text: str, target_lang: str) -> str:
 
 
 def llm_translate(client, text: str, source_lang: str, target_lang: str, speaker,
-                  members=None) -> tuple[str, float, bool]:
+                  members=None, to_elder: bool = False) -> tuple[str, float, bool]:
     """One message into another language with Sarvam 105B, keeping what families say.
     The first translation in every direction; Sarvam Translate and Mayura are the retries."""
     role = {0: "a grandparent", 1: "a parent", 2: "a grandchild"}.get(speaker.generation, "a family member")
@@ -179,7 +179,9 @@ def llm_translate(client, text: str, source_lang: str, target_lang: str, speaker
         f"Translate this family-chat message from {name(source_lang)} into natural, "
         f"faithful {into}. It was written by {speaker.name}, {role}. "
         "Spoken messages may lack punctuation. Translate only what is there: never add a name, "
-        "a greeting, a sentence or a sign-off. " + spelling_hint(text, target_lang) +
+        "a greeting, a sentence or a sign-off. " + spelling_hint(text, target_lang)
+        + ("It is said to an elder of the family: use the respectful 'you' and its respectful verb "
+           "forms throughout (आप with दीजिए, not दो), warm and everyday, never stiff. " if to_elder else "") +
         "Keep every name, every number, "
         "every 'don't' or 'not', and every medicine or health word. Keep words for relatives as the "
         "family says them (Nani, Dadi, Mausi, Bua, Chacha, Mama) and foods by their own names "
@@ -296,7 +298,8 @@ def process_message(
         pieces, cost, was_mock = [], 0.0, False
         for part in parts:
             if settings["model"] == LLM_TRANSLATOR:
-                text, c, m = llm_translate(client, part, source_lang, target, sender, members)
+                to_elder = any(m.lang == target and m.generation < sender.generation for m in listeners)
+                text, c, m = llm_translate(client, part, source_lang, target, sender, members, to_elder)
                 cost += c
                 was_mock |= m
                 pieces.append(text)
@@ -491,6 +494,20 @@ def strip_chatter(text: str) -> str:
 _NAME = re.compile(r"(?<![A-Za-z])[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*(?![A-Za-z])")
 
 
+_SCRIPTS = {"hi-IN": (0x0900, 0x097F), "bn-IN": (0x0980, 0x09FF), "pa-IN": (0x0A00, 0x0A7F),
+            "gu-IN": (0x0A80, 0x0AFF), "od-IN": (0x0B00, 0x0B7F), "ta-IN": (0x0B80, 0x0BFF),
+            "te-IN": (0x0C00, 0x0C7F), "kn-IN": (0x0C80, 0x0CFF), "ml-IN": (0x0D00, 0x0D7F)}
+
+
+def script_lang(word: str) -> str:
+    """The language whose script a word is written in (Devanagari counts as Hindi)."""
+    for ch in word:
+        for lang, (lo, hi) in _SCRIPTS.items():
+            if lo <= ord(ch) <= hi:
+                return lang
+    return ""
+
+
 def restore_family_word(client: SarvamClient, text: str, lang: str, word: str,
                         check) -> tuple[str, float, bool]:
     """A translation that turned the family's word for someone into another relation
@@ -500,7 +517,20 @@ def restore_family_word(client: SarvamClient, text: str, lang: str, word: str,
     if getattr(client.s, "mock", False):
         return text, 0.0, False
     native, rest, inr = word, word, 0.0
-    if lang != "en-IN":
+    if lang == "en-IN" and not word.isascii():
+        # an English copy gets the word in English letters: गुड़िया -> Gudiya
+        src = script_lang(word)
+        if not src:
+            return text, inr, False
+        try:
+            r = client.transliterate(word, src, "en-IN")
+            inr += r.inr
+            native = (r.data.get("transliterated_text") or "").strip().title()
+        except SarvamError:
+            return text, inr, False
+        if not native or not native.isascii():
+            return text, inr, False
+    elif lang != "en-IN":
         native, rest = kin_spelling(word, lang)
         if rest:
             try:

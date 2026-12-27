@@ -38,6 +38,8 @@
     {"concept": "grandmother_paternal", "forms": ["દાદી", "દાદીમા"], "translit": ["dadi", "dadima"], "english": ["grandma", "grandmother"], "confidence": "high"},
     {"concept": "grandfather_paternal", "forms": ["દાદા", "દાદાજી"], "translit": ["dada", "dadaji"], "english": ["grandpa", "grandfather"], "confidence": "high"},
     {"concept": "mother", "forms": ["મમ્મી", "મા", "માતા"], "translit": ["mummy", "maa"], "english": ["mom", "mum", "mother"], "english_ok": true, "confidence": "high"},
+    {"concept": "daughter_in_law", "forms": ["વહુ"], "translit": ["vahu"], "english": ["daughter-in-law"], "english_ok": true, "confidence": "high"},
+    {"concept": "son_in_law", "forms": ["જમાઈ"], "translit": ["jamai"], "english": ["son-in-law"], "english_ok": true, "confidence": "high"},
     {"concept": "brother", "forms": ["ભાઈ", "ભાઇ", "ભાઈલો"], "translit": ["bhai"], "english": ["brother", "bro", "cousin"], "english_ok": true, "confidence": "high"},
     {"concept": "sister", "forms": ["બહેન", "બેની"], "translit": ["ben", "behen"], "english": ["sister", "sis", "cousin"], "english_ok": true, "confidence": "high"},
     {"concept": "father", "forms": ["પપ્પા", "પિતા"], "translit": ["pappa", "papa"], "english": ["dad", "father"], "english_ok": true, "confidence": "high"},

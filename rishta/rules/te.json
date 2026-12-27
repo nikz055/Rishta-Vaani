@@ -39,6 +39,8 @@
     {"concept": "grandmother_paternal", "forms": ["నానమ్మ", "నాయనమ్మ"], "translit": ["nanamma", "nayanamma"], "english": ["grandma", "grandmother", "granny"], "confidence": "high"},
     {"concept": "grandfather", "forms": ["తాతయ్య", "తాత"], "translit": ["thatha", "tata", "thathayya", "tatayya"], "english": ["grandpa", "grandfather"], "confidence": "high"},
     {"concept": "mother", "forms": ["అమ్మ"], "translit": ["amma"], "english": ["mom", "mum", "mother"], "english_ok": true, "confidence": "high"},
+    {"concept": "daughter_in_law", "forms": ["కోడలు"], "translit": ["kodalu"], "english": ["daughter-in-law"], "english_ok": true, "confidence": "high"},
+    {"concept": "son_in_law", "forms": ["అల్లుడు"], "translit": ["alludu"], "english": ["son-in-law"], "english_ok": true, "confidence": "high"},
     {"concept": "brother", "forms": ["అన్నయ్య", "తమ్ముడు", "తమ్ముడ", "సోదరుడు"], "translit": ["annayya", "thammudu"], "english": ["brother", "bro", "cousin"], "english_ok": true, "confidence": "high"},
     {"concept": "brother", "forms": ["అన్న"], "except_prefixes": ["అన్నం", "అన్నము", "అన్నారు", "అన్నాడు", "అన్నది", "అన్నా"], "translit": ["anna"], "english": ["brother", "bro", "cousin"], "english_ok": true, "confidence": "low"},
     {"concept": "sister", "forms": ["చెల్లెలు", "చెల్లి", "సోదరి"], "translit": ["chelli"], "english": ["sister", "sis", "cousin"], "english_ok": true, "confidence": "high"},

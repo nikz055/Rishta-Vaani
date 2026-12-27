@@ -37,6 +37,8 @@
     {"concept": "grandfather", "forms": ["ಅಜ್ಜ"], "translit": ["ajja"], "english": ["grandpa", "grandfather"], "confidence": "high"},
     {"concept": "grandfather", "forms": ["ತಾತ", "ತಾತಾ"], "translit": ["thatha", "tata"], "english": ["grandpa", "grandfather"], "confidence": "medium"},
     {"concept": "mother", "forms": ["ಅಮ್ಮ"], "translit": ["amma"], "english": ["mom", "mum", "mother"], "english_ok": true, "confidence": "high"},
+    {"concept": "daughter_in_law", "forms": ["ಸೊಸೆ"], "translit": ["sose"], "english": ["daughter-in-law"], "english_ok": true, "confidence": "high"},
+    {"concept": "son_in_law", "forms": ["ಅಳಿಯ"], "translit": ["aliya"], "english": ["son-in-law"], "english_ok": true, "confidence": "high"},
     {"concept": "brother", "forms": ["ಅಣ್ಣ", "ಸಹೋದರ"], "translit": ["anna"], "english": ["brother", "bro", "cousin"], "english_ok": true, "confidence": "high"},
     {"concept": "sister", "forms": ["ತಂಗಿ", "ಸಹೋದರಿ"], "translit": ["thangi"], "english": ["sister", "sis", "cousin"], "english_ok": true, "confidence": "high"},
     {"concept": "sister", "forms": ["ಅಕ್ಕ"], "except_prefixes": ["ಅಕ್ಕಿ", "ಅಕ್ಕಪಕ್ಕ"], "translit": ["akka"], "english": ["sister", "sis", "cousin"], "english_ok": true, "confidence": "low"},

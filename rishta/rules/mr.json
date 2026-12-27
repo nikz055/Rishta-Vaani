@@ -40,6 +40,8 @@
     {"concept": "grandmother", "forms": ["आजी"], "except_prefixes": ["आजीव"], "translit": ["aaji", "aji"], "english": ["grandma", "grandmother", "granny"], "confidence": "high", "note": "Same word for both grandmothers. आजीवन (lifelong) is excluded."},
     {"concept": "grandfather", "forms": ["आजोबा"], "translit": ["aajoba", "ajoba"], "english": ["grandpa", "grandfather"], "confidence": "high"},
     {"concept": "mother", "forms": ["आई", "आईला", "आईचा", "आईची", "आईचे", "आईचं", "आईच्या", "आईने", "आईनं"], "translit": ["aai", "aayi"], "english": ["mom", "mum", "mother"], "english_ok": true, "confidence": "high"},
+    {"concept": "daughter_in_law", "forms": ["सून", "सुनबाई"], "translit": ["sunbai"], "english": ["daughter-in-law"], "english_ok": true, "confidence": "high"},
+    {"concept": "son_in_law", "forms": ["जावई"], "translit": ["jawai"], "english": ["son-in-law"], "english_ok": true, "confidence": "high"},
     {"concept": "brother", "forms": ["भाऊ", "भावा", "भावंड"], "translit": ["bhau"], "english": ["brother", "bro", "cousin"], "english_ok": true, "confidence": "high"},
     {"concept": "sister", "forms": ["बहीण", "बहिणी", "बहिणीला"], "translit": ["bahin"], "english": ["sister", "sis", "cousin"], "english_ok": true, "confidence": "high"},
     {"concept": "sister", "forms": ["ताई"], "translit": ["tai"], "english": ["sister", "sis", "cousin"], "english_ok": true, "confidence": "low"},

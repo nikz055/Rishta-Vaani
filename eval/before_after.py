@@ -40,7 +40,8 @@ def member(name: str, i: int) -> Member:
 
 def _norm(text: str) -> str:
     text = "".join(str(unicodedata.digit(c)) if c.isdigit() else c for c in text)
-    return unicodedata.normalize("NFC", text).lower()
+    # Spelling with or without the nukta dot (हफ्ते, हफ़्ते) is the same word.
+    return unicodedata.normalize("NFC", unicodedata.normalize("NFD", text).replace("\u093c", "")).lower()
 
 
 def has(text: str, pattern: str) -> bool:
@@ -60,7 +61,9 @@ def has(text: str, pattern: str) -> bool:
             if re.search(rx, t):
                 return True
         else:                                               # Indian scripts: whole words too
-            rx = rf"(?<![\w\u0900-\u097F]){re.escape(stem)}" + (r"\S*" if alt.endswith("*") else r"(?![\w\u0900-\u097F])")
+            # Letters and signs end a word; the full stops । and ॥ do not belong to it.
+            rx = rf"(?<![\w\u0900-\u0963\u0966-\u097F]){re.escape(stem)}" + (
+                r"\S*" if alt.endswith("*") else r"(?![\w\u0900-\u0963\u0966-\u097F])")
             if re.search(rx, t):
                 return True
     return False
