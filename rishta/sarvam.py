@@ -81,6 +81,10 @@ def pdf_pages(data: bytes) -> int:
     return max(1, len(re.findall(rb"/Type\s*/Page(?![s\w])", data)))
 
 
+RETRY_STATUS = {429, 502, 503, 504}
+RETRY_WAITS = (0.8, 1.6, 3.2)       # seconds between retries
+
+
 class SarvamClient:
     def __init__(self, settings: Settings | None = None, http: httpx.Client | None = None):
         self.s = settings or Settings.from_env()
@@ -119,6 +123,14 @@ class SarvamClient:
 
         t0 = time.perf_counter()
         resp = send()
+        # Busy or briefly down: wait and try again a few times, rather than failing a
+        # family's message on the first "rate limit" or gateway hiccup.
+        for wait in RETRY_WAITS:
+            if resp.status_code not in RETRY_STATUS:
+                break
+            after = resp.headers.get("retry-after", "")
+            time.sleep(min(float(after), 8.0) if after.replace(".", "", 1).isdigit() else wait)
+            resp = send()
         latency_ms = (time.perf_counter() - t0) * 1000
         if resp.status_code >= 400:
             raise SarvamError(product, resp.status_code, resp.text)

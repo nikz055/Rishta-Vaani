@@ -63,7 +63,7 @@ _PARENT = {
     "grandson": "grandchild",
     "granddaughter": "grandchild",
 }
-CONCEPTS = frozenset(_PARENT) | frozenset(_PARENT.values()) | {"mother", "father", "child_endearment"}
+CONCEPTS = frozenset(_PARENT) | frozenset(_PARENT.values()) | {"mother", "father", "brother", "sister", "child_endearment"}
 
 _LABELS = {
     "grandmother_maternal": "maternal grandmother",

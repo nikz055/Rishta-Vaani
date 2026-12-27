@@ -49,6 +49,8 @@
     {"concept": "grandmother_paternal", "forms": ["दादी", "दादीमां"], "translit": ["dadi", "daadi", "dadima"], "english": ["grandma", "grandmother", "granny", "grandmom"], "confidence": "high"},
     {"concept": "grandfather_paternal", "forms": ["दादा", "दादाजी"], "translit": ["dada", "daada"], "english": ["grandpa", "grandfather", "granddad", "grandad"], "confidence": "medium", "note": "In some regions दादा is an elder brother."},
     {"concept": "mother", "forms": ["मां", "मम्मी", "माता", "माताजी"], "translit": ["maa", "mummy", "mumma"], "english": ["mom", "mum", "mother", "mommy", "mummy"], "english_ok": true, "confidence": "high"},
+    {"concept": "brother", "forms": ["भाई", "भैया", "भइया", "भाइयों", "भाईसाहब"], "translit": ["bhai", "bhaiya"], "english": ["brother", "bro", "cousin"], "english_ok": true, "confidence": "high"},
+    {"concept": "sister", "forms": ["बहन", "बहनों", "बहना", "दीदी"], "translit": ["behen", "didi"], "english": ["sister", "sis", "cousin"], "english_ok": true, "confidence": "high"},
     {"concept": "father", "forms": ["पापा", "पिताजी", "पिता", "बाबूजी"], "translit": ["papa", "pitaji", "babuji"], "english": ["dad", "father", "daddy", "papa"], "english_ok": true, "confidence": "high"},
     {"concept": "aunt_mothers_sister", "forms": ["मौसी"], "translit": ["mausi", "maasi", "masi"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
     {"concept": "uncle_mothers_sisters_husband", "forms": ["मौसा", "मौसाजी"], "translit": ["mausa", "mausaji"], "english": ["uncle"], "confidence": "high"},

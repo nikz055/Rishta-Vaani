@@ -292,3 +292,34 @@ def test_yes_before_kin_word_is_not_a_name():
     assert names_before_kin("हाँ बेटा, मैंने खाना खा लिया।", "hi-IN") == []
     assert names_before_kin("अच्छा बेटा, ठीक है।", "hi-IN") == []
     assert names_before_kin("कविता मौसी आई थीं।", "hi-IN") == ["कविता"]
+
+
+def test_grandparents_pet_word_is_not_mom():
+    from rishta.meaning import fix_elder_endearment as f
+    assert f("Mom, wear a sweater. It is cold outside.")[0] == "My dear, wear a sweater. It is cold outside."
+    assert f("May God bless you, my little mother.")[0] == "May God bless you, my dear."
+    assert f("Don't tell your mother.")[0] == "Don't tell your mother."
+    assert f("Did your Mom call?")[1] == []
+
+
+def test_brother_turned_sister_is_caught():
+    from rishta.meaning import compare
+    assert compare("क्या तुम्हारे भाई का एग्जाम पास हुआ?", "உன் அக்கா தேர்வுல பாஸ் பண்ணிட்டாளா?", "hi-IN", "ta-IN").labels()
+    assert not compare("क्या तुम्हारे भाई का एग्जाम पास हुआ?", "உன் அண்ணன் தேர்வுல பாஸ் பண்ணிட்டானா?", "hi-IN", "ta-IN").labels()
+    assert not compare("ఇక్కడ అక్కడ అన్నం తిన్నావా", "Did you eat rice here and there?", "te-IN", "en-IN").labels()
+    assert not compare("ਕੀ ਤੇਰੇ ਭਰਾ ਦਾ ਪੇਪਰ ਪਾਸ ਹੋ ਗਿਆ?", "Has your cousin passed the paper?", "pa-IN", "en-IN").labels()
+
+
+def test_grandfather_turned_grandmother_is_caught():
+    from rishta.meaning import compare
+    src = "നിന്റെ മുത്തച്ഛൻ നിന്നെ കണ്ടാൽ ഒരുപാട് സന്തോഷിക്കുമായിരുന്നു."
+    assert compare(src, "உன்னைப் பார்த்தால் உன் பாட்டிக்கு ரொம்ப சந்தோஷமா இருக்கும்.", "ml-IN", "ta-IN").labels()
+    assert not compare(src, "Your grandfather would have been very happy to see you.", "ml-IN", "en-IN").labels()
+
+
+def test_wrong_script_copy_is_noticed():
+    from rishta.message import wrong_script
+    assert wrong_script("ମୋ ପାଇଁ ବ୍ୟସ୍ତ ହୁଅନି, ମୁଁ ଠିକ୍ ଅଛି", "en-IN")
+    assert not wrong_script("Don't worry about me, I am fine.", "en-IN")
+    assert wrong_script("Nani, aapne khana khaya?", "hi-IN")
+    assert not wrong_script("नानी, आपने खाना खाया? miss you", "hi-IN")

@@ -199,6 +199,8 @@ def _kin_losses(source: str, translated: str, sl: str, tl: str, ok_words, names)
     name_keys = {_sound_key(n) for n in names if n.isascii()}
     losses = []
     for hit in _kin_hits(source, sl):
+        if hit.confidence == "low":
+            continue  # also an everyday word (அண்ணா to any older man); not checked when said
         if hit.text.isascii() and _sound_key(hit.text) in name_keys:
             continue  # a family name that looks like a kin word; checked as a name
         if _accept(hit.concepts) & tgt_concepts:
@@ -342,6 +344,22 @@ _YAAD_OWNER = {"आप": "आपकी", "तुम": "तुम्हारी"
 # ... and when two things are missed at once: "आपसे और आपके खाने की बहुत याद आती है"
 _YAAD_AND_HI = re.compile(
     r"(?<![\u0900-\u097F])(आप|तुम|तुझ)से(?=\s+और\s[^।.!?]{0,40}?याद\s+आ)")
+
+
+_MOM_WORDS = r"(?:mom|mum|mommy|mummy|mother|ma|maa)"
+_MOM_START = re.compile(rf"^(\W*)(?:(?:my|oh)\s+)?(?:(?:dear|little|sweet|golden|darling)\s+)*{_MOM_WORDS}\s*,\s*", re.I)
+_MOM_END = re.compile(rf",\s*(?:my\s+)?(?:(?:dear|little|sweet|golden|darling)\s+)*{_MOM_WORDS}(\s*[.!?]*)\s*$", re.I)
+
+
+def fix_elder_endearment(text: str) -> tuple[str, list[dict]]:
+    """A grandparent writing to a grandchild calls her "মা", "తల్లి", "ମୋ ବୋଉ" (mother) as a
+    pet word. In English that reads as "Mom, wear a sweater". Only the word used to
+    address the child changes ("Mom, ..." or ", my little mother."); "your mom" stays."""
+    fixed = _MOM_START.sub(lambda m: m.group(1) + "My dear, ", text, count=1)
+    fixed = _MOM_END.sub(lambda m: ", my dear" + (m.group(1) or ""), fixed, count=1)
+    if fixed == text:
+        return text, []
+    return fixed, [{"kind": "fixed", "text": "A grandparent's 'my child' is 'my dear', not 'Mom'"}]
 
 
 def fix_miss_you(text: str, lang: str) -> tuple[str, list[dict]]:

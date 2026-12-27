@@ -38,6 +38,8 @@
     {"concept": "grandmother_paternal", "forms": ["દાદી", "દાદીમા"], "translit": ["dadi", "dadima"], "english": ["grandma", "grandmother"], "confidence": "high"},
     {"concept": "grandfather_paternal", "forms": ["દાદા", "દાદાજી"], "translit": ["dada", "dadaji"], "english": ["grandpa", "grandfather"], "confidence": "high"},
     {"concept": "mother", "forms": ["મમ્મી", "મા", "માતા"], "translit": ["mummy", "maa"], "english": ["mom", "mum", "mother"], "english_ok": true, "confidence": "high"},
+    {"concept": "brother", "forms": ["ભાઈ", "ભાઇ", "ભાઈલો"], "translit": ["bhai"], "english": ["brother", "bro", "cousin"], "english_ok": true, "confidence": "high"},
+    {"concept": "sister", "forms": ["બહેન", "બેની"], "translit": ["ben", "behen"], "english": ["sister", "sis", "cousin"], "english_ok": true, "confidence": "high"},
     {"concept": "father", "forms": ["પપ્પા", "પિતા"], "translit": ["pappa", "papa"], "english": ["dad", "father"], "english_ok": true, "confidence": "high"},
     {"concept": "father", "forms": ["બાપુ", "બાપુજી"], "translit": ["bapu", "bapuji"], "english": ["dad", "father"], "english_ok": true, "confidence": "medium", "note": "Also used for a grandfather or any elder man."},
     {"concept": "aunt_fathers_sister", "forms": ["ફોઈ", "ફઈ", "ફોઇ"], "translit": ["foi", "phoi", "fai"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},

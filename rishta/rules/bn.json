@@ -44,6 +44,8 @@
     {"concept": "grandfather_maternal", "forms": ["দাদামশাই"], "translit": ["dadamoshai"], "english": ["grandpa", "grandfather"], "confidence": "medium"},
     {"concept": "grandfather_maternal", "forms": ["নানা"], "match": "word", "translit": ["nana"], "english": ["grandpa", "grandfather"], "confidence": "low", "note": "Bangladesh usage; নানা also means 'various'."},
     {"concept": "mother", "forms": ["মা", "মাকে", "মায়ের", "মাগো"], "translit": ["maa"], "english": ["mom", "mum", "mother", "mommy"], "english_ok": true, "confidence": "high", "note": "মা is also said to a daughter as an endearment."},
+    {"concept": "brother", "forms": ["ভাই", "ভাইয়া", "দাদা", "দাদাভাই"], "except_prefixes": ["ভাইরাস"], "translit": ["bhai", "dada"], "english": ["brother", "bro", "cousin"], "english_ok": true, "confidence": "high"},
+    {"concept": "sister", "forms": ["বোন", "দিদি", "আপু"], "translit": ["bon", "didi"], "english": ["sister", "sis", "cousin"], "english_ok": true, "confidence": "high"},
     {"concept": "father", "forms": ["বাবা"], "translit": ["baba"], "english": ["dad", "father", "daddy"], "english_ok": true, "confidence": "high"},
     {"concept": "aunt_mothers_sister", "forms": ["মাসি", "মাসিমা"], "translit": ["mashi", "masi", "mashima"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},
     {"concept": "aunt_fathers_sister", "forms": ["পিসি", "পিসিমা"], "translit": ["pishi", "pishima"], "english": ["aunt", "auntie", "aunty"], "confidence": "high"},

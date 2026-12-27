@@ -21,7 +21,7 @@ from dataclasses import asdict, dataclass, field
 
 from rishta.context import fix_references, keep_dishes, kin_spelling, needs_reference
 from rishta.languages import LANGUAGES
-from rishta.sarvam import chat_text, wav_duration, SarvamClient
+from rishta.sarvam import chat_text, wav_duration, SarvamClient, SarvamError
 from rishta.turn import MAX_TRANSLATE_CHARS, TurnError, translation_settings
 
 from rishta import meaning
@@ -144,11 +144,15 @@ def other_model(settings: dict, target: str) -> dict | None:
 
 
 def llm_translate(client, text: str, source_lang: str, target_lang: str, speaker) -> tuple[str, float, bool]:
-    """One message into plain English with Sarvam 105B, keeping what families say."""
+    """One message into another language with Sarvam 105B, keeping what families say.
+    Used for English, and as the last try for any language when both translation models
+    lost something (a number, a "don't", a family word)."""
     role = {0: "a grandparent", 1: "a parent", 2: "a grandchild"}.get(speaker.generation, "a family member")
+    name = lambda code: LANGUAGES.get(code, code).split('(')[-1].rstrip(')')
+    into = "English" if target_lang == "en-IN" else f"everyday spoken {name(target_lang)}, in {name(target_lang)} script"
     system = (
-        f"Translate this family-chat message from {LANGUAGES.get(source_lang, source_lang).split('(')[-1].rstrip(')')} into natural, "
-        f"faithful English. It was written by {speaker.name}, {role}. Keep every name, every number, "
+        f"Translate this family-chat message from {name(source_lang)} into natural, "
+        f"faithful {into}. It was written by {speaker.name}, {role}. Keep every name, every number, "
         "every 'don't' or 'not', and every medicine or health word. Keep words for relatives as the "
         "family says them (Nani, Dadi, Mausi, Bua, Chacha, Mama) and foods by their own names "
         "(laddoo, paratha, kheer). Do not add or explain anything. Reply with the translation only."
@@ -158,6 +162,18 @@ def llm_translate(client, text: str, source_lang: str, target_lang: str, speaker
     if r.mock:
         return "", r.inr, True
     return strip_chatter(chat_text(r).strip().strip('"')), r.inr, False
+
+
+def wrong_script(text: str, target: str) -> bool:
+    """The copy is not in the listener's script: an English copy that came back in Odia,
+    or a Tamil copy in English letters."""
+    letters = [c for c in text if c.isalpha()]
+    if not letters:
+        return False
+    latin = sum(c.isascii() for c in letters) / len(letters)
+    if target == "en-IN":
+        return latin < 0.5
+    return latin > 0.6
 
 
 def repeats(source_text: str, out: str) -> bool:
@@ -267,9 +283,11 @@ def process_message(
         ok_words = [p for m in listeners if m.lang == target for p in m.pet_names]
         out, cost, was_mock = attempt(target, settings, split=long_text)
         if not out:
-            return target, out, [], cost, was_mock
+            return target, out, [], cost, was_mock, settings["model"], None
         first = best = check(out, target, ok_words)
-        score = lambda c, t: len(c.losses) + repeats(source_text, t)
+        mock_mode = getattr(client.s, "mock", False)   # mock copies are placeholder English
+        score = lambda c, t: (len(c.losses) + repeats(source_text, t)
+                              + (0 if mock_mode else 3 * wrong_script(t, target)))
         best_score = score(first, out)
         retries = []
         if len(meaning.sentences(source_text)) > 1:
@@ -277,6 +295,8 @@ def process_message(
         alt = other_model(settings, target)
         if alt:
             retries.append(("with a second model", alt, long_text))
+        if (alt or {}).get("model") != LLM_TRANSLATOR and settings["model"] != LLM_TRANSLATOR:
+            retries.append(("with Sarvam 105B", {"model": LLM_TRANSLATOR}, False))
         notes: list[dict] = []
         used, model = "", settings["model"]
         for how, s, split in retries if best_score else ():
@@ -346,6 +366,9 @@ def process_message(
             notes += [n for n in rel.notes if not n["text"].endswith("was dropped")]
         if sender.generation < m.generation:  # calling a child: the kin word must fit them
             text, fixes = meaning.fix_vocative_gender(text, m.lang, m.gender)
+            if sender.generation == 0 and m.lang == "en-IN":
+                text, more = meaning.fix_elder_endearment(text)
+                fixes = fixes + more
             if fixes:
                 changed = True
                 notes = fixes + notes
@@ -358,6 +381,15 @@ def process_message(
             inr += c
         # The copy this listener gets, compared once more with what was said.
         final = check(text, m.lang, m.pet_names)
+        family_words = {w for x in members for w in (x.address_as, *x.pet_names) if w}
+        for word in [w for w in final.labels() if w in family_words][:2]:
+            text, c, fixed = restore_family_word(client, text, m.lang, word,
+                                                 lambda t, ml=m: check(t, ml.lang, ml.pet_names))
+            inr += c
+            if fixed:
+                changed = True
+                notes.append({"kind": "fixed", "text": f"Kept '{word}' as the family says it"})
+                final = check(text, m.lang, m.pet_names)
         if not final.ok:
             lost = {normalize(x) for x in final.labels()}
             notes = [n for n in notes if not (n["kind"] == "kept" and
@@ -418,6 +450,48 @@ def strip_chatter(text: str) -> str:
 
 
 _NAME = re.compile(r"(?<![A-Za-z])[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*(?![A-Za-z])")
+
+
+def restore_family_word(client: SarvamClient, text: str, lang: str, word: str,
+                        check) -> tuple[str, float, bool]:
+    """A translation that turned the family's word for someone into another relation
+    ("Ammamma", grandmother, became அம்மா, mother): put the family's own word back, in
+    the listener's script, and change nothing else. Kept only if the check then passes
+    for that word and nothing new went missing. Returns (text, ₹, repaired)."""
+    if getattr(client.s, "mock", False):
+        return text, 0.0, False
+    native, rest, inr = word, word, 0.0
+    if lang != "en-IN":
+        native, rest = kin_spelling(word, lang)
+        if rest:
+            try:
+                r = client.transliterate(word, "en-IN", lang)
+                inr += r.inr
+                spelt = (r.data.get("transliterated_text") or "").strip()
+                if spelt and not re.search(r"[A-Za-z]", spelt):
+                    native = spelt
+            except SarvamError:
+                pass
+    before = check(text)
+    lang_name = LANGUAGES.get(lang, lang).split("(")[-1].rstrip(")")
+    system = (f"You correct one word in a {lang_name} family message. The family calls a person "
+              f"\"{word}\" (in {lang_name}: \"{native}\"). The translation used a different relation "
+              f"or a misspelling for that person. Put \"{native}\" back wherever that person is addressed "
+              f"or mentioned, with the right grammatical ending. Change nothing else. "
+              f"Reply with the corrected message only.")
+    try:
+        r = client.chat([{"role": "system", "content": system}, {"role": "user", "content": text}],
+                        model="sarvam-105b-conversations", max_tokens=300, temperature=0.0)
+    except SarvamError:
+        return text, inr, False
+    inr += r.inr
+    fixed = strip_chatter(chat_text(r)).strip().strip('"“”').strip()
+    after = check(fixed) if fixed else None
+    if (not fixed or after is None or word in after.labels()
+            or not set(after.labels()) <= set(before.labels())
+            or not 0.6 <= len(fixed) / max(1, len(text)) <= 1.6):
+        return text, inr, False
+    return fixed, inr, True
 
 
 def native_names(client: SarvamClient, text: str, lang: str) -> tuple[str, float]:
