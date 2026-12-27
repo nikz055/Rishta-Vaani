@@ -70,6 +70,7 @@ talk or type ─► Saaras v4 / language ID     what was said, and in which lang
 | Token Factory | The elder's daily family news |
 | Cowork (Managed Agents) | A Sarvam-hosted agent writes each person a weekly "this week in your family" letter in their language, retelling only what was said |
 | Content Studio (voice cloning) | Your messages read to the family in your own voice, after you tick a consent box |
+| Voice Agents | A helper Nani can talk to from her screen: it reads her the family's news, answers questions about the app, and sends her spoken reply to the chat |
 
 Each message records the time and cost of every step (about ₹0.10 for a short message), and
 paid calls are capped per day and cached. Chats, real voices and photos are saved in a small
