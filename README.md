@@ -51,8 +51,8 @@ Odia and English.
 
 ```
 talk or type ─► Saaras v4 / language ID     what was said, and in which language
-             ─► Mayura / Sarvam Translate   once per language in the family
-             ─► relationship layer          family words, respect, pet names (Sarvam 105B only when a check fails)
+             ─► Sarvam 105B                 once per language in the family (Sarvam Translate, then Mayura, if it loses something)
+             ─► relationship layer          family words, respect, pet names
              ─► meaning check + Prism        nothing important lost?
              ─► Bulbul v3                    a voice version for each person
              ─► every phone, over WebSockets
@@ -61,9 +61,9 @@ talk or type ─► Saaras v4 / language ID     what was said, and in which lang
 | Sarvam product | Its job here |
 |---|---|
 | Saaras | Speech to text and spoken-language detection |
-| Mayura / Sarvam Translate | Translation, English letters for Indian scripts, language ID of typed text |
+| Mayura / Sarvam Translate | Second and third translation when 105B loses something, English letters for Indian scripts, language ID of typed text |
 | Bulbul | Every voice version |
-| Sarvam 105B | Rewrites that keep family words, request cards, Before-you-call |
+| Sarvam 105B | The first translation in every direction, rewrites that keep family words, request cards, Before-you-call |
 | Prism | Second check that the meaning came through |
 | Dictate | Voice messages over 30 seconds |
 | Document AI | Photos of letters and invitations |
@@ -106,6 +106,31 @@ come back until four" lost its "didn't", and three English words stayed English 
 
 Run it: `python -m eval.before_after --lines <lines.jsonl> --max-inr 20`
 
+### Which model translates first
+
+The same family messages went through three Sarvam models in every direction: 30
+grandchild lines from English into each of the 10 languages, and 20 grandparent lines from
+each language into English and into Tamil (2,034 translations). Each one was graded by two
+different AI models, Sarvam 105B and GLM on Token Factory, for meaning, respect and family
+words. Share of translations that kept the full meaning, by GLM:
+
+| Direction | Sarvam 105B | Mayura | Sarvam Translate |
+|---|---|---|---|
+| English → Indian language | **95%** | 82% | 90% |
+| Indian language → English | **94%** | 66% | 59% |
+| Between Indian languages | **84%** | 57% | 58% |
+
+The 105B grader put the models in the same order. 105B was also faster (about 0.3 to 0.7 s
+against 0.9 s) and much cheaper per message, so it now translates first, and Sarvam Translate
+and Mayura are the retries. Limits: the grandparent lines were written by a model from
+English seeds, not spoken by real grandparents; AI graders make mistakes (they called
+"Mama", a maternal uncle, a mistake for "mother"), and the two agreed on 75% of
+translations.
+
+Spoken messages: Bulbul read 5 grandparent lines in each language and the app took them in
+as voice messages. Speech recognition got the language right in 49 of 50 and misread under
+8% of characters in 9 of the 10 languages (Marathi lines mixed with English were harder).
+
 ## Run it yourself
 
 ```bash
@@ -130,6 +155,6 @@ python -m pytest                           # 192 offline tests: no key, no netwo
 
 ## Status
 
-Live and usable. Next: recordings of real grandparents and human ratings, the test in Tamil
-and Malayalam, a native-speaker review of the rule files, and photos and request cards from
-the elder's own screen.
+Live and usable. Next: recordings of real grandparents and human ratings, a native-speaker
+review of the rule files for each language, and photos and request cards from the elder's own
+screen.
