@@ -32,6 +32,7 @@ from rishta.daily_question import make_question, today_ist
 from rishta.prep import prepare_call, recent_lines
 from rishta.family_letter import week_lines, write_letter
 from rishta.requests import Request, find_request, translate_task
+from rishta.sample_reply import pick_replier, write_reply
 
 MAX_FAMILIES = 300
 SAVE_EVERY_S = 5        # how often changed families are written to the database
@@ -73,6 +74,7 @@ class Message:
     plain: dict = field(default_factory=dict)   # language -> what plain translation gave
     voices: dict = field(default_factory=dict)   # member id -> wav bytes
     roman: dict = field(default_factory=dict)    # (language, text) -> the text in English letters
+    simulated: bool = False                      # a sample family's reply, written by AI
 
     def request_view(self, fam: "Family", member_id: str) -> dict | None:
         q = self.request
@@ -121,6 +123,7 @@ class Message:
             "photo_kind": ("pdf" if self.photo.startswith(b"%PDF") else "image") if self.photo else None,
             "request": self.request_view(fam, member_id),
             "answers": fam.question_text(self.answers, member_id),
+            "sample_reply": self.simulated,
             "voice_url": f"{base}/voice?m={member_id}",
             "stages_ms": self.result.stages_ms,
             "total_ms": self.result.total_ms,
@@ -168,6 +171,7 @@ def _member(m: dict) -> Member:
     )
 
 
+SAMPLE_REPLIES_PER_DAY = 25
 SAMPLE_MEMBERS = [
     {"name": "Ananya", "gender": "female", "generation": 2, "lang": "en-IN", "pet_names": ["Annu"]},
     {"name": "Meena", "gender": "female", "generation": 0, "lang": "hi-IN", "address_as": "Nani"},
@@ -189,6 +193,7 @@ class FamilyHub:
         self._used: dict[str, float] = {}       # family id -> when it was last used
         self._said: dict = {}                    # (text, lang) -> translated family-day line
         self._pandit_used: dict = {}             # (family id, day) -> questions asked
+        self._sample_replies: dict = {}          # (family id, day) -> sample replies written
         self._saved: dict[str, str] = {}        # family id -> hash of what the database holds
         if store is not None:
             for fam in store.load_all():
@@ -290,7 +295,8 @@ class FamilyHub:
 
     async def send(self, fam: Family, sender_id: str, *, audio: bytes | None = None,
                    text: str | None = None, photo: bytes | None = None,
-                   accepting: str | None = None, answering: str = "") -> Message:
+                   accepting: str | None = None, answering: str = "",
+                   simulated: bool = False) -> Message:
         sender = fam.members[sender_id]
         kind = "photo" if photo else "voice" if audio else "text"
         await self.broadcast(fam, {"type": "composing", "from": sender.name, "kind": kind},
@@ -302,18 +308,53 @@ class FamilyHub:
             raise
         msg = Message(id=_id(5), sender_id=sender_id, ts=time.time(),
                       kind=kind, result=result, original_audio=audio, photo=photo,
-                      answers=answering if answering in fam.questions else "")
+                      answers=answering if answering in fam.questions else "",
+                      simulated=simulated)
         fam.messages.append(msg)
         del fam.messages[:-MAX_MESSAGES]
         for mid in fam.members:
             await self.push(fam, mid, {"type": "message", "message": msg.view_for(fam, mid)})
+        mock = getattr(self.get_client().s, "mock", False)
         if accepting is None:
             job = self._spot_request(fam, msg)
-            if getattr(self.get_client().s, "mock", False):
+            if mock:
                 await job                       # offline: at once, so tests see it
             else:
                 asyncio.create_task(job)        # live: never slows the message down
+        if fam.sample and not simulated and accepting is None and self._may_reply(fam):
+            job = self._sample_reply(fam, msg)
+            if mock:
+                await job
+            else:
+                asyncio.create_task(job)
         return msg
+
+    def _may_reply(self, fam: Family) -> bool:
+        """A daily cap on sample replies per family, so a busy tester can't run up costs."""
+        key = (fam.id, today_date().isoformat())
+        used = self._sample_replies.get(key, 0)
+        if used >= SAMPLE_REPLIES_PER_DAY:
+            return False
+        self._sample_replies[key] = used + 1
+        return True
+
+    async def _sample_reply(self, fam: Family, msg: Message) -> None:
+        """In the sample family someone answers back, in their own language, so a tester
+        sees both sides of the chat without opening a second screen."""
+        try:
+            client, members = self.get_client(), list(fam.members.values())
+            sender = fam.members[msg.sender_id]
+            english = next((d.text for d in msg.result.deliveries.values() if d.lang == "en-IN"), "")
+            replier = pick_replier(sender, members, msg.result.source_text, english)
+            if replier is None:
+                return
+            said = english or msg.result.source_text
+            text, _ = await asyncio.to_thread(write_reply, client, replier, sender, said, recent_context(fam))
+            if not getattr(client.s, "mock", False):
+                await asyncio.sleep(1.2)        # a moment, as if typing
+            await self.send(fam, replier.id, text=text, simulated=True)
+        except Exception:
+            log.exception("sample reply failed")
 
     async def _spot_request(self, fam: Family, msg: Message) -> None:
         """If the message asks someone to do something, attach a request card and push it."""

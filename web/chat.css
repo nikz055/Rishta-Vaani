@@ -659,3 +659,5 @@ body:not(.elder) .thread:not(:has(.msg))::before {
 }
 .more-menu .theme-toggle { display: flex; align-items: center; justify-content: flex-start; aspect-ratio: auto; }
 .bar { position: relative; z-index: 65; }   /* the "⋯" menu opens above side pop-ups */
+.msg.sim .meta { color: var(--muted); font-style: italic; }
+body.elder .msg.sim .meta { display: block; font-size: 0.72rem; margin-top: 0.3rem; }

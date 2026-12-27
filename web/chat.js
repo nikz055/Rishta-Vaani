@@ -600,8 +600,10 @@ function render(m) {
   notes.hidden = !notes.children.length;
 
   const secs = (m.total_ms / 1000).toFixed(1);
-  $(".meta", el).textContent = me.is_elder ? "" :
-    `${new Date(m.ts * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}, ready in ${secs} s`;
+  const sim = m.sample_reply ? "Sample reply, written by AI. " : "";
+  el.classList.toggle("sim", !!m.sample_reply);
+  $(".meta", el).textContent = me.is_elder ? sim.trim() :
+    `${sim}${new Date(m.ts * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}, ready in ${secs} s`;
   el.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
