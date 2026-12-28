@@ -649,6 +649,17 @@ function notice(text, info = false) {
 
 // ---- messages ------------------------------------------------------------
 
+// A face for each family member, from their place in the family: the same faces as the
+// landing page and the video. Nothing about the person is guessed beyond what they told us.
+const FACES = { 0: ["👵🏽", "👴🏽"], 1: ["👩🏽", "👨🏽"], 2: ["👧🏽", "👦🏽"] };
+function avatar(p) {
+  const a = document.createElement("span");
+  a.className = `av av-g${p.generation ?? 1}`;
+  a.setAttribute("aria-hidden", "true");
+  a.textContent = (FACES[p.generation] || FACES[1])[p.gender === "male" ? 1 : 0];
+  return a;
+}
+
 function render(m) {
   let el = seen.get(m.id);
   if (!el) {
@@ -659,7 +670,10 @@ function render(m) {
   el.classList.toggle("mine", m.mine);
   el.classList.toggle("from-elder", m.from.generation === 0);
   const who = m.from.address_as ? `${m.from.name} (${m.from.address_as})` : m.from.name;
-  $(".from", el).textContent = m.mine ? w("you_said") : who;
+  const from = $(".from", el);
+  from.textContent = "";
+  if (!m.mine) from.append(avatar(m.from));
+  from.append(m.mine ? w("you_said") : who);
   const pic = $(".photo", el), doc = $(".doc", el), isDoc = m.photo_kind === "pdf";
   pic.hidden = !m.photo_url || isDoc;
   doc.hidden = !m.photo_url || !isDoc;

@@ -53,30 +53,34 @@
         <p class="fine">No app. No account. Works in any phone browser.</p>
       </div>
 
-      <div class="stage" aria-label="Example: one message reaching three people in their languages">
-        <div class="scene" id="scene">
-          <article class="card card-src" id="src">
-            <header><span class="avatar a-elder" id="src-av">न</span><span id="src-who">Ananya (English, typed)</span><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></header>
-            <p class="say" id="src-say" lang="hi"></p>
-          </article>
-          <svg class="threads" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M150 0 C150 40, 60 40, 60 80"/>
-            <path d="M150 0 C150 40, 240 40, 240 80"/>
-          </svg>
-          <div class="outs">
-            <article class="card card-out" id="out-a">
-              <header><span class="avatar" id="a-av"></span><span id="a-who"></span></header>
-              <p class="say" id="a-say"></p>
-              <p class="chip-note" id="a-note"></p>
-            </article>
-            <article class="card card-out" id="out-b">
-              <header><span class="avatar" id="b-av"></span><span id="b-who"></span></header>
-              <p class="say" id="b-say"></p>
-              <p class="chip-note" id="b-note"></p>
-            </article>
+      <div class="stage live" id="live" aria-label="A sample chat between Nani and Ananya, playing by itself">
+        <div class="people">
+          <figure class="person p-nani" id="p-nani">
+            <span class="halo"><img src="/static/avatars/nani.png" alt="" width="256" height="256"></span>
+            <figcaption><b>Nani</b><small>India, <span lang="hi">हिन्दी</span></small></figcaption>
+          </figure>
+          <svg class="arc" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path d="M8 52 C 90 -8, 210 -8, 292 52"/></svg>
+          <figure class="person p-ana" id="p-ana">
+            <span class="halo"><img src="/static/avatars/ananya.png" alt="" width="256" height="256"></span>
+            <figcaption><b>Ananya</b><small>Abroad, English</small></figcaption>
+          </figure>
+        </div>
+        <div class="lane" id="lane">
+          <div class="bub" id="bub" aria-live="polite">
+            <p class="bub-who" id="bub-who"></p>
+            <p class="bub-text" id="bub-text"></p>
+            <p class="bub-tags" id="bub-tags"></p>
           </div>
         </div>
-        <p class="stage-cap">Real outputs from the app. <button type="button" id="next-scene" class="link-btn">Next example →</button></p>
+        <div class="live-ctl">
+          <p class="live-say">Tap a line for Ananya to send</p>
+          <div class="live-lines" id="live-lines"></div>
+          <div class="live-row">
+            <button type="button" class="btn btn-quiet live-hear" id="live-hear">▶ Hear Nani reply</button>
+            <button type="button" class="link-btn" id="live-sound" aria-pressed="false">🔇 Sound off</button>
+          </div>
+        </div>
+        <p class="stage-cap">Real outputs from the app. Sample family, voices by Sarvam Bulbul.</p>
       </div>
     </section>
 
@@ -265,6 +269,7 @@
   </footer>
 
   <script src="/static/relations.js"></script>
+  <script src="/static/hero.js" defer></script>
   <script src="/static/home.js"></script>
   <script src="/static/motion.js"></script>
 </body>

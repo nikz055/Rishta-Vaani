@@ -731,3 +731,11 @@ a.menu-item { text-decoration: none; color: inherit; display: flex; align-items:
   background: transparent; color: var(--muted); font-size: 1.2rem; cursor: pointer;
 }
 body.elder .unsent { font-size: 1.05rem; }
+
+/* ---- faces beside each sender's name: elders saffron, grandchildren indigo, parents neutral */
+.from { display: flex; align-items: center; gap: 0.45rem; }
+.av { flex: none; display: inline-grid; place-items: center; width: 1.55em; height: 1.55em; border-radius: 50%;
+  font-size: 1.3em; line-height: 1; background: var(--card); border: 2px solid var(--line-strong); }
+.av-g0 { border-color: var(--elder); background: var(--elder-soft); }
+.av-g2 { border-color: var(--child); background: var(--child-soft); }
+body.elder .av { width: 1.45em; height: 1.45em; }

@@ -106,7 +106,7 @@ class Message:
             "kind": self.kind,
             "mine": mine,
             "from": {"id": sender.id, "name": sender.name, "address_as": sender.address_as,
-                     "generation": sender.generation},
+                     "generation": sender.generation, "gender": sender.gender},
             "text": d.text,
             "lang": d.lang,
             "lang_name": LANGUAGES[d.lang],

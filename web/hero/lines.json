@@ -1,0 +1,22 @@
+{
+ "a1": {
+  "en": "Nani, did you eat? Please take your medicine at 8.",
+  "hi": "नानी, आपने खाना खाया? कृपया 8 बजे अपनी दवा ले लीजिएगा।",
+  "notes": []
+ },
+ "a2": {
+  "en": "Nani, did you eat? Come visit us soon.",
+  "hi": "नानी, आपने खाना खाया? जल्दी से हमसे मिलने आइए।",
+  "notes": []
+ },
+ "a3": {
+  "en": "Nani, I miss you so much. When can I call you?",
+  "hi": "नानी, मैं आपको बहुत याद करती हूँ। मैं आपको कब कॉल कर सकती हूँ?",
+  "notes": []
+ },
+ "nani": {
+  "hi": "हाँ बेटा, मैंने खाना खा लिया। आज मैंने सबके लिए खीर बनाई है। तुम कब आओगी?",
+  "en": "Yes dear, I've eaten. Today I made kheer for everyone. When will you come?",
+  "notes": []
+ }
+}
