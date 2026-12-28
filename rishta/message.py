@@ -178,7 +178,8 @@ def llm_translate(client, text: str, source_lang: str, target_lang: str, speaker
     system = (
         f"Translate this family-chat message from {name(source_lang)} into natural, "
         f"faithful {into}. It was written by {speaker.name}, {role}. "
-        "Spoken messages may lack punctuation. Translate only what is there: never add a name, "
+        "Spoken messages may lack punctuation. Where the message has punctuation, keep it: "
+        "commas, question marks and full stops in the same places. Translate only what is there: never add a name, "
         "a greeting, a sentence or a sign-off. " + spelling_hint(text, target_lang)
         + ("It is said to an elder of the family: use the respectful 'you' and its respectful verb "
            "forms throughout (आप with दीजिए, not दो), warm and everyday, never stiff. " if to_elder else "") +
@@ -228,6 +229,25 @@ def repeats(source_text: str, out: str) -> bool:
 
 def _lost_note(check: meaning.Check) -> dict:
     return {"kind": "flag", "text": f"May have lost: {', '.join(check.labels())}. Check the original"}
+
+
+GREETINGS = {"hi", "hello", "hey", "dear", "namaste", "नमस्ते", "vanakkam", "வணக்கம்", "namaskaram", "നമസ്കാരം"}
+
+
+def addressee_of(text: str, sender: Member, members: list[Member]) -> Member | None:
+    """The family member a message calls by name at its start ("Nani, did you eat?",
+    "नानी, ...", "Hi Annu!"), or None. Respect follows the person spoken to, so every
+    copy of a message to Nani stays respectful, whoever reads it."""
+    head = re.split(r"[,!?।.:;\n]", (text or "").strip(), maxsplit=1)[0]
+    words = [w for w in head.split() if w.lower().strip("'\"") not in GREETINGS]
+    if len(words) > 3:  # "Nani did you eat": a name with no comma comes first
+        words = words[:1]
+    head = " ".join(words)
+    if not head:
+        return None
+    hits = [m for m in members if m.id != sender.id
+            and any(w and meaning.spelled_in(w, head) for w in (m.address_as, m.name, *m.pet_names))]
+    return hits[0] if len(hits) == 1 else None
 
 
 def process_message(
@@ -284,6 +304,8 @@ def process_message(
 
     listeners = [m for m in members if m.id != sender.id]
     targets = sorted({m.lang for m in listeners if m.lang != source_lang})
+    addressee = addressee_of(source_text, sender, members)
+    to_elder_said = addressee is not None and addressee.generation < sender.generation
 
     # Names that must come through if said; address words are checked as kin words.
     names = list(dict.fromkeys(w for m in members for w in (m.name, *m.pet_names) if w))
@@ -298,7 +320,9 @@ def process_message(
         pieces, cost, was_mock = [], 0.0, False
         for part in parts:
             if settings["model"] == LLM_TRANSLATOR:
-                to_elder = any(m.lang == target and m.generation < sender.generation for m in listeners)
+                # said to someone by name: their place in the family decides; else the readers do
+                to_elder = to_elder_said if addressee else any(
+                    m.lang == target and m.generation < sender.generation for m in listeners)
                 text, c, m = llm_translate(client, part, source_lang, target, sender, members, to_elder)
                 cost += c
                 was_mock |= m
@@ -395,19 +419,20 @@ def process_message(
             continue
         out = translations[m.lang]
         notes = list(meaning_notes.get(m.lang, []))
+        to = addressee or m   # the person the words are said to, which may not be the reader
         if relate is None:
             text, changed, kept = out, False, False
         else:
             rel = relate(client, source_text=source_text, source_lang=source_lang,
                          translated=out, target_lang=m.lang, speaker=sender.person(),
-                         listener=m.person(), family=family)
+                         listener=to.person(), family=family)
             inr += rel.inr
             text, changed, kept = rel.text, rel.changed, rel.kept_original
             # "'Nani' was dropped" is decided by the meaning check below, which
             # also knows a name kept in the listener's own script (நானி)
             notes += [n for n in rel.notes if not n["text"].endswith("was dropped")]
-        if sender.generation < m.generation:  # calling a child: the kin word must fit them
-            text, fixes = meaning.fix_vocative_gender(text, m.lang, m.gender)
+        if sender.generation < to.generation:  # calling a child: the kin word must fit them
+            text, fixes = meaning.fix_vocative_gender(text, m.lang, to.gender)
             if sender.generation == 0 and m.lang == "en-IN":
                 text, more = meaning.fix_elder_endearment(text)
                 fixes = fixes + more

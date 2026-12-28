@@ -345,3 +345,19 @@ def test_spelling_hint_only_for_family_words_in_the_message():
     assert spelling_hint("I miss you so much, Ammamma.", "te-IN") == "Write Ammamma as అమ్మమ్మ. "
     assert spelling_hint("I will call you tonight after 9.", "te-IN") == ""
     assert spelling_hint("Ammamma, hi", "en-IN") == ""
+
+
+def test_karthiks_tamil_copy_of_a_message_to_nani_stays_respectful(client, monkeypatch):  # noqa: F811
+    # Ananya writes to Nani, and her cousin Karthik's Tamil copy
+    # came out casual (சாப்பிட்டியா). Respect follows the person spoken to, not the reader.
+    from rishta import relationship
+    casual = "நானி, சாப்பிட்டியா? சீக்கிரம் வந்து பாரு."
+    asked = []
+    def model_rewrite(text, tl, problems):   # stands in for the 105B rewrite
+        asked.append([f.kind for f in problems])
+        return LIVE_TA_NANI
+    monkeypatch.setattr(relationship, "_mock_rewrite", model_rewrite)
+    p, _ = run(client, monkeypatch, 1, ANANYA_SAYS, {(ANANYA_SAYS, "ta-IN"): casual})
+    assert asked and "informal_verb" in asked[0]
+    ta = p.deliveries["2"]
+    assert "சாப்பிட்டியா" not in ta.text and ta.changed

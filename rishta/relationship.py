@@ -214,7 +214,9 @@ def _problems(source, text, sl, tl, direction, speaker, listener, terms):
             if f.kind == "missing_kin" and listener.address_as and direction == "to_elder":
                 concepts = _translit_index().get(normalize(listener.address_as), (frozenset(), ""))[0]
                 if f.found.lower() == listener.address_as.lower() or (concepts and f.found in source):
-                    out.append(f)
+                    from rishta.meaning import spelled_in   # kept in another script: நானி is Nani
+                    if not spelled_in(listener.address_as, text):
+                        out.append(f)
     return out
 
 
