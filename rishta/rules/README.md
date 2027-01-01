@@ -19,6 +19,9 @@ network: `check.py` reads the JSON files in this folder.
 Two more lists in each file are used by `rishta/meaning.py`, which compares
 every translation with what the sender actually said:
 
+- `actions` (Hindi and English only): words for doing something (take, eat, drink),
+  neglecting it (forget, skip, stop) and remembering it. They show which verb a "don't"
+  belongs to, so "don't forget your medicine" can't pass as "don't take your medicine".
 - `health`: words for medicine, doctor, hospital, pain and fever, by `concept`.
   Indian-language forms match as word beginnings (மருந்தை counts as மருந்);
   English forms match whole words, also inside Indian-language text.

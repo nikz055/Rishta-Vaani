@@ -5,7 +5,7 @@ module checks the translation itself against the sender's words, before anyone
 hears it. Whatever was said must have a counterpart in the translation:
 
 - health words (medicine, doctor, pain, hospital, fever),
-- a "don't" / "not",
+- a "don't" / "not", and what it belongs to ("don't forget it" is not "don't take it"),
 - numbers,
 - family names and pet names (in any script: Annu, अन्नू, அன்னு),
 - kin words (नानी may become "Nani", "Grandma", நானி or பாட்டி, but must not vanish).
@@ -14,7 +14,7 @@ A kin word used to call a child must also match that child's gender
 (Tamil மகளே, "daughter", said to a grandson becomes மகனே).
 
 The word lists live in rishta/rules/*.json ("health", "vocative_gender",
-"kinship", "negation", "number_words"). Entries outside Hindi, Tamil and
+"kinship", "negation", "number_words", "actions"). Entries outside Hindi, Tamil and
 English have not yet been checked by a native speaker.
 """
 
@@ -33,6 +33,7 @@ from rishta.rules.check import (
     _numbers,
     lang_code,
     load_rules,
+    negation_at,
     normalize,
     tokenize,
 )
@@ -45,11 +46,12 @@ _SENTENCE_END = re.compile(r"(?<=[.?!।॥])\s+")
 
 @dataclass(frozen=True)
 class Loss:
-    kind: str      # "health" | "negation" | "number" | "name" | "kin" | "food"
+    kind: str      # "health" | "negation" | "advice" | "number" | "name" | "kin" | "food"
     what: str      # "medicine", "don't", "5", "Annu", "Nani"
 
     def label(self) -> str:
-        return {"negation": "a 'don't' or 'not'"}.get(self.kind, self.what)
+        return {"negation": "a 'don't' or 'not'",
+                "advice": "the right 'do' or 'don't'"}.get(self.kind, self.what)
 
 
 @dataclass
@@ -103,6 +105,128 @@ def health_concepts(text: str, lang: str) -> set[str]:
         if (form in toks) if whole else any(t.startswith(form) for t in toks):
             found.add(concept)
     return found
+
+
+# ---- what a "don't" belongs to -------------------------------------------------
+
+_CLAUSE_END = re.compile(r"[,.;:!?।॥\n\u2013\u2014]")
+# Words that can stand between an English "don't" and its verb: "don't you ever forget".
+_BEFORE_VERB = frozenset("""i you we he she they it to ever even please just also always be been so
+    really want need have has had going get yet""".split())
+
+
+@dataclass(frozen=True)
+class Advice:
+    """What a text says to do ("take it", "don't forget it") and to avoid ("don't take it",
+    "stop it"). Counted, because one message can say both."""
+    do: int = 0
+    avoid: int = 0
+    donts: int = 0             # every "don't", whatever verb it belongs to
+    kept: int = 0              # the ones that mean "do it": don't forget, don't skip
+    remember: bool = False
+
+
+@lru_cache(maxsize=None)
+def _actions(code: str) -> dict[str, dict]:
+    """word -> its entry in the "actions" list ({} for a language without one)."""
+    return {normalize(f): e for e in load_rules(code).get("actions", ()) for f in e["forms"]}
+
+
+def _negated_verb(text: str, toks, i: int, verbs: dict[int, dict], english: bool) -> int | None:
+    """Which verb the "don't" at toks[i] belongs to, or None if it is not one we know."""
+    def joined(a: int, b: int) -> bool:   # both exist, in the same clause
+        return 0 <= a and b < len(toks) and not _CLAUSE_END.search(text[toks[a].end:toks[b].start])
+
+    if english:       # the verb follows: "don't ever forget"; "don't worry and eat" is not about eating
+        letting = False
+        for j in range(i + 1, min(i + 6, len(toks))):
+            if not joined(i, j):
+                return None
+            if j in verbs:
+                return j
+            letting = letting or toks[j].norm in ("let", "lets")   # "don't let Papa eat"
+            if not letting and toks[j].norm not in _BEFORE_VERB:
+                return None
+        return None
+    if joined(i, i + 1) and toks[i + 1].norm == "तो":              # नहीं तो: "or else"
+        return None
+    for j in (i + 1, i - 1, i - 2, i + 2):    # मत भूलना, भूलना मत, भूल तो नहीं
+        if j in verbs and joined(min(i, j), max(i, j)):
+            if j == i - 2 and toks[i - 1].norm not in ("तो", "भी", "ही"):
+                continue
+            return j
+    return None
+
+
+def advice(text: str, lang: str) -> Advice | None:
+    """What a message says to do and to avoid, or None for a language without an "actions" list."""
+    code = lang_code(lang)
+    if not _actions(code):
+        return None
+    text = unicodedata.normalize("NFC", text)
+    toks = tokenize(text)
+    words = _actions(code) | (_actions("en") if code != "en" else {})
+    health = health_concepts(text, lang)
+    donts = [i for i in negation_at(toks, [_load(code)] + ([_load("en")] if code != "en" else []))
+             if toks[i].norm not in ("no", "nothing", "nobody", "none", "न")]
+    donts += [i for i, t in enumerate(toks[:-1]) if t.norm == "no" and toks[i + 1].norm.endswith("ing")]
+
+    def same_clause(a: int, b: int) -> bool:
+        return not _CLAUSE_END.search(text[toks[a].end:toks[b].start])
+
+    verbs, about = {}, {}      # about: "forget" -> the "take" in "forget to take"
+    for i, t in enumerate(toks):
+        entry = words.get(t.norm)
+        after = toks[i + 1].norm if i + 1 < len(toks) else ""
+        if (entry and entry.get("only_with", "") in health | {""}
+                and not any(after.startswith(normalize(w)) for w in entry.get("except_before", ()))):
+            verbs[i] = entry
+    for i, t in enumerate(toks):
+        entry = words.get(t.norm)
+        if entry and entry["action"] == "neglect":
+            step = 1 if t.text.isascii() else -1          # "stop eating", "खाना मत छोड़ना"
+            j = i + step
+            while 0 <= j < len(toks) and (j in donts or toks[j].norm == "to"):
+                j += step
+            if verbs.get(j, {}).get("action") == "do" and same_clause(min(i, j), max(i, j)):
+                verbs[i], about[i] = entry, j
+    negated = {_negated_verb(text, toks, i, verbs, toks[i].text.isascii()) for i in donts}
+
+    mentions: list[tuple[str, bool]] = []
+    last = None       # the verb before this one
+    for i in sorted(set(verbs) - set(about.values())):
+        kind, no = verbs[i]["action"], i in negated
+        if verbs[i].get("only_negated") and not no:
+            continue
+        # "खाना मत खाओ", "खा लेना": one thing to do, said with two words
+        if (last is not None and verbs[last]["action"] == kind and same_clause(last, i)
+                and all(k in donts for k in range(last + 1, i))):
+            no = mentions.pop()[1] or no
+        mentions.append((kind, no))
+        last = i
+    do = mentions.count(("do", False)) + mentions.count(("neglect", True))
+    avoid = mentions.count(("do", True)) + mentions.count(("neglect", False))
+    kept, remember = mentions.count(("neglect", True)), any(kind == "remember" for kind, _ in mentions)
+    return Advice(do, avoid, len(donts), kept, remember)
+
+
+def advice_turned(source: str, translated: str, source_lang: str, target_lang: str) -> bool:
+    """True if something to do became something to avoid, or the other way round.
+
+    Careful on purpose: it speaks up only when one side went up and the other went down, so
+    "don't forget it" may become "take it", and a part that was left out is not its business."""
+    s, t = advice(source, source_lang), advice(translated, target_lang)
+    if s is None or t is None:
+        return False
+    if (t.avoid > s.avoid and t.do < s.do) or (t.avoid < s.avoid and t.do > s.do):
+        return True
+    # "Don't forget to call" -> "don't call": a verb that is not in the lists
+    def only_reminds(a: Advice) -> bool:
+        return a.donts > 0 and a.kept == a.donts
+
+    def only_forbids(a: Advice) -> bool:
+        return a.donts > 0 and not a.kept and not a.remember
+    return (only_reminds(s) and only_forbids(t)) or (only_forbids(s) and only_reminds(t))
 
 
 # ---- names and kin words written in another script ---------------------------
@@ -301,6 +425,8 @@ def compare(source: str, translated: str, source_lang: str, target_lang: str,
     t_langs = [_load(tl)] + ([_load("en")] if tl != "en" else [])
     if _negations(source, s_langs)[0] and not _negations(translated, t_langs)[0]:
         losses.append(Loss("negation", "don't"))
+    elif advice_turned(source, translated, source_lang, target_lang):
+        losses.append(Loss("advice", "don't"))
     lost = _numbers(source, s_langs) - _numbers(translated, t_langs)
     if lost.get("1"):
         # "एक", "ஒரு", "one" also mean "a": "एक लड्डू" is "a laddoo". Only a 1 written

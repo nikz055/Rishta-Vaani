@@ -645,6 +645,11 @@ def _number_word(toks: list[Token], idx: int, text: str, langs: list[_Lang]):
     return None
 
 
+def negation_at(toks: list[Token], langs: list[_Lang]) -> list[int]:
+    """Where the negation words are ("मत", "don't"), as positions in `toks`."""
+    return sorted({i for L in langs for pat in L.negation for i, _ in _find(toks, pat, L)})
+
+
 def _negations(text: str, langs: list[_Lang]) -> tuple[int, list[str], list[str]]:
     toks = tokenize(text)
     hit, words, confs = set(), [], []
