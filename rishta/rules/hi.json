@@ -98,6 +98,15 @@
     {"concept": "pain", "forms": ["दर्द", "पीड़ा"], "confidence": "medium"},
     {"concept": "fever", "forms": ["बुखार", "ज्वर"], "confidence": "medium"}
   ],
+  "actions": [
+    {"action": "do", "forms": ["खाना", "खाने"], "except_before": ["के", "से", "में", "का", "की"], "confidence": "medium", "note": "खाने के बाद is after food, not eating."},
+    {"action": "do", "forms": ["खाओ", "खाइए", "खाइये", "खाइएगा", "खाया", "खाई", "खाए", "खाएं", "खायें", "खाऊं", "खाता", "खाते", "खाती", "खा"], "confidence": "medium"},
+    {"action": "do", "forms": ["पीना", "पीने", "पियो", "पिओ", "पीजिए", "पीजिये", "पीजिएगा", "पिया", "पी", "पीते", "पीती", "पीता", "पिएं"], "confidence": "medium"},
+    {"action": "do", "forms": ["लेना", "लेने", "लेनी", "लो", "लीजिए", "लीजिये", "लीजिएगा", "ली", "लिया", "ले", "लेते", "लेती", "लेता", "लें"], "only_with": "medicine", "except_before": ["आ", "जा"], "confidence": "medium", "note": "To take a medicine. लेते आना and ले जाना are to bring and to carry."},
+    {"action": "neglect", "forms": ["भूल", "भूलना", "भूलने", "भूलो", "भूलिए", "भूलिये", "भूलिएगा", "भूले", "भूली", "भूला", "भूलें", "भूलते", "भूलती"], "confidence": "medium"},
+    {"action": "neglect", "forms": ["छोड़ना", "छोड़ने", "छोड़ो", "छोड़िए", "छोड़िये", "छोड़िएगा", "छोड़", "छोड़ें", "छोड़ा", "छोड़ी", "छोड़ते", "बंद"], "only_with": "medicine", "confidence": "medium", "note": "To stop a medicine, not to drop someone off. Also counted right after a 'do' word: खाना मत छोड़ना."},
+    {"action": "remember", "forms": ["याद"], "confidence": "medium"}
+  ],
   "vocative_gender": [
     {"female": "बेटी", "male": "बेटा", "confidence": "medium", "fix_for": ["male"], "note": "बेटा is said lovingly to girls too, so only बेटी to a boy is changed."}
   ]

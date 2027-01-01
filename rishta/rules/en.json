@@ -59,6 +59,14 @@
     {"concept": "pain", "forms": ["pain", "pains", "ache", "aches", "aching", "hurt", "hurts", "hurting", "sore"], "confidence": "medium"},
     {"concept": "fever", "forms": ["fever", "temperature"], "confidence": "medium"}
   ],
+  "actions": [
+    {"action": "do", "forms": ["eat", "eats", "eating", "ate", "eaten", "drink", "drinks", "drinking", "drank"], "confidence": "medium"},
+    {"action": "do", "forms": ["take", "takes", "taking", "took", "taken"], "only_with": "medicine", "except_before": ["care", "rest"], "confidence": "medium"},
+    {"action": "neglect", "forms": ["forget", "forgets", "forgetting", "forgot", "forgotten", "skip", "skips", "skipping", "skipped"], "confidence": "medium"},
+    {"action": "neglect", "forms": ["stop", "stops", "stopping", "stopped", "quit", "avoid", "avoids", "avoiding"], "only_with": "medicine", "confidence": "medium", "note": "Also counted right before a 'do' word: stop eating."},
+    {"action": "neglect", "forms": ["miss", "fail"], "only_negated": true, "confidence": "medium", "note": "Don't miss your medicine. 'I miss you' is not about doing anything."},
+    {"action": "remember", "forms": ["remember"], "confidence": "medium"}
+  ],
   "vocative_gender": [
     {"female": "daughter", "male": "son", "confidence": "medium"},
     {"female": "granddaughter", "male": "grandson", "confidence": "medium"},

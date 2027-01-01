@@ -146,7 +146,7 @@ said.
 pip install -r requirements.txt
 cp .env.example .env                       # add your Sarvam API key
 python -m uvicorn server.main:app --port 8000
-MOCK=1 python -m pytest                    # 271 offline tests: no key, no network, no cost
+MOCK=1 python -m pytest                    # 309 offline tests: no key, no network, no cost
 ```
 
 `MOCK=1` runs everything with canned answers, so the screens work without a key or any

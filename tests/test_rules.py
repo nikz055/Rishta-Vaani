@@ -35,7 +35,7 @@ def blocking(findings):
 # ------------------------------------------------------------ rule files
 
 ENTRY_SECTIONS = ("pronouns", "verb_forms", "address_words", "stiff_words", "kinship",
-                  "negation", "number_words", "number_suffixes", "health")
+                  "negation", "number_words", "number_suffixes", "health", "actions")
 
 
 def test_a_rule_file_for_every_app_language():
